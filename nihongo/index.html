@@ -6,8 +6,7 @@
 <title>単語 聽寫練習</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<style>
-/* VOICE: Swiss International, playful — fat capsules and roundels on black, generous air.
+<style>/* VOICE: Swiss International, playful — fat capsules and roundels on black, generous air.
    IDEA: a sticker sheet of route capsules (the references): words live inside fat coloured pills.
    PICTURE: tumbling word-pills on open; black pictograms on flat colour tiles in lessons.
    COLOUR and TYPE: black ground; eight reference colours as flat fills. Inter Tight + Noto Sans JP, tracking 6%, leading 150%.
@@ -357,6 +356,113 @@ h2{margin-bottom:24px}
 .end .btn,.empty .btn{flex:1 1 0}
 .warn{border-radius:28px;padding:16px 16px 16px 22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== SYSTEM: one set of sizes for everything =====
+   heights  L 60 (buttons, options, rows) · M 44 (pills, nav, small buttons) · S 32 (tags, badges)
+   circles  44 · 60 · 120      radius  capsule 999 · container 28      outline 1.5px
+   type     L 18 · M 15 · S 13 (control labels)      gutter = page edge, everything starts on it */
+:root{--hL:60px;--hM:44px;--hS:32px;--rC:28px;--line:rgba(255,255,255,.3);--gut:max(5vw,20px)}
+main{padding-left:var(--gut);padding-right:var(--gut)}
+.bar{padding-left:var(--gut);padding-right:var(--gut)}
+nav{-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 20px),transparent);padding:2px 14px}
+nav a,.pill,.seg button,.chip{height:var(--hM);padding:0 18px;border:1.5px solid var(--line);font:600 15px/1 var(--f);letter-spacing:.06em}
+.pill,.seg button{font-family:var(--f)}
+nav a.on,.pill.on,.seg button.on{border-color:transparent}
+.pills,.seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;margin:0 calc(-1*var(--gut)) 40px;padding:0 var(--gut)}
+.pills::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
+.pill,.seg button{flex:none}
+.tag,.cat,.st,.eyebrow{height:var(--hS);padding:0 14px;font:600 13px/1 var(--f);border-width:1.5px}
+.eyebrow{margin-bottom:24px}
+.tags{gap:8px;margin-bottom:16px}
+.btn{height:var(--hL);padding:0 28px;border-width:1.5px;font:700 18px/1 var(--f)}
+.btn svg{width:18px;height:18px}
+.btn.ghost{border-color:var(--line)}
+.btn.sm,.warn .btn{height:var(--hM);padding:0 20px;font-size:15px}
+.circ,.slow,.acts .play,.acts .slow{width:var(--hL);height:var(--hL);border-width:1.5px}
+.slow,.acts .slow{font:700 15px/1 var(--f)}
+.circ svg,.acts .play svg{width:22px;height:22px}
+.circ.sm,.mini{width:var(--hM);height:var(--hM)}
+.play{width:120px;height:120px}.play svg{width:44px;height:44px}
+.plays{gap:16px;margin-bottom:40px}
+.prog{gap:16px;margin-bottom:40px}.track{height:10px}
+.q{font:700 24px/1.4 var(--f);margin-bottom:24px}
+/* options: one line each */
+.opts{gap:10px}
+.opt{height:var(--hL);min-height:0;padding:0 24px;border:1.5px solid var(--line);font:700 20px/1 var(--jp);white-space:nowrap;gap:16px}
+.opt>span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left;line-height:1.3}
+.opt small{font:600 15px/1 var(--jp)}
+.opt.zh{font:700 17px/1 var(--f)}
+.opts.pics .opt{height:auto;border-radius:var(--rC)}
+/* one container radius */
+.sq,.list,.pic,.face,.wt,.empty,.sheet>div,.note,.diff,.res .diff{border-radius:var(--rC)}
+.fb{border-radius:var(--rC) var(--rC) 0 0}
+.pic{border-radius:var(--rC)}
+/* word card */
+.wpill{max-width:100%;overflow:hidden;white-space:nowrap;min-height:0;padding:14px 32px 10px}
+.wpill .mo,.face .kana .mo,.wt .kana .mo{white-space:nowrap}
+.kana{white-space:nowrap}
+.beats{margin:12px 0 0}
+.mean{margin-top:32px}
+.kj{white-space:nowrap;overflow:hidden;max-width:100%}
+.acts{gap:12px;margin-top:48px}
+.acts .btn{max-width:none}
+.ex{margin-top:16px}
+.note{padding:16px 20px;border-width:1.5px;border-color:var(--line)}
+/* home */
+.sq{container-type:inline-size;padding:20px}
+.sq b{font-size:clamp(36px,32cqi,104px);white-space:nowrap}
+.sq>span{font:700 14px/1.4 var(--f)}
+.mrow .lb{white-space:nowrap;overflow:hidden;flex:0 1 auto}
+.mrow .arr{border-width:1.5px}
+.list .li{min-height:var(--hL);padding:0 20px}
+.li+.li::before{left:20px;right:20px}
+.li.col{padding:16px 20px}
+.sh{margin:0 0 12px 20px;font-size:13px}
+/* flashcards */
+.face{padding:28px}
+.face .big,.face .bigzh{white-space:nowrap;overflow:hidden;max-width:100%}
+.face .kana{display:block;overflow:hidden;max-width:100%}
+.grades{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.grades button{height:var(--hL);display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:700 17px/1 var(--f)}
+.grades small{margin:0;font:600 14px/1 var(--f);opacity:.75}
+.fcnav{margin-top:24px}
+/* feedback */
+.fb .ic{width:var(--hM);height:var(--hM)}.fb .ic svg{width:20px;height:20px}
+.fb h3{font-size:22px}
+.fb .w{white-space:nowrap;overflow:hidden}
+.diff{padding:16px 20px}
+.diff div{align-items:center}
+.diff p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:24px}
+.inp{height:72px;border-width:1.5px;padding:0 28px}
+.prev{margin-left:28px}
+/* word tiles */
+.wt{padding:20px;gap:16px}
+.wt .kana{display:block;white-space:nowrap;overflow:hidden;max-width:100%}
+.wt .j,.wt .z{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{height:28px;padding:0 12px;font-size:12px}
+.mk{width:var(--hS);height:var(--hS)}
+.res .jp{white-space:nowrap}
+.empty{padding:48px 24px}
+@media(max-width:600px){
+ main{padding-top:24px}
+ h2{font-size:34px;margin-bottom:24px}
+ .btn{height:var(--hL);padding:0 24px;font-size:17px}
+ .pill,.seg button,nav a{height:var(--hM);padding:0 16px;font-size:15px}
+ .pills,.seg{margin-bottom:32px}
+ .wc{gap:24px}.wc .pic{width:160px}
+ .pw .pic{width:180px}
+ .opt{height:var(--hL);font-size:20px;padding:0 24px}.opt.zh{font-size:17px}
+ .play{width:112px;height:112px}
+ .sqs{gap:8px}.sq{min-height:132px;padding:16px;border-radius:24px}.sq>span{font-size:12px}
+ .mrow{gap:14px;padding:12px 0}.mrow .lb{font-size:26px}
+ .grades{gap:8px}.grades button{height:var(--hL);font-size:17px;padding:0 20px}
+ .face{padding:24px;border-radius:var(--rC)}
+ .wt{padding:16px;border-radius:24px}.wt .kana{font-size:22px}
+ .fb>div{gap:12px 16px}
+}
+.sq b{display:block;overflow:hidden;font-size:clamp(48px,9vw,104px)}
+.legend{margin-top:16px}
+.blk h3{margin-bottom:16px}
+@media(max-width:760px){.two{row-gap:64px}}
 </style>
 </head>
 <body>
@@ -593,7 +699,13 @@ function burst(el){if(calm()||!el)return;const c=['var(--y)','var(--p)','var(--g
 function countUp(root=main){root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n;if(calm()||!to){el.textContent=to;return}const t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/700);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function render(html,cls='vin'){main.innerHTML=html;main.classList.remove('vin','xin');void main.offsetWidth;main.classList.add(cls);main.querySelectorAll('.stag').forEach(g=>[...g.children].forEach((e,i)=>e.style.setProperty('--i',i)));countUp();thumbs()}
 function thumbs(){document.querySelectorAll('.seg').forEach(s=>{let t=s.querySelector('.th');const fresh=!t;if(fresh){t=document.createElement('i');t.className='th';t.style.transition='none';s.prepend(t)}const on=s.querySelector('button.on');if(!on){t.style.width='0';return}t.style.width=on.offsetWidth+'px';t.style.transform=`translateX(${on.offsetLeft-3}px)`;if(fresh){void t.offsetWidth;t.style.transition=''}if(on.offsetLeft<s.scrollLeft||on.offsetLeft+on.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollTo({left:on.offsetLeft-24,behavior:'smooth'})})}
-addEventListener('resize',()=>thumbs());
+addEventListener('resize',()=>{thumbs();fitAll()});
+/* keep every word on one line: shrink type until it fits its box */
+const FIT='.sq b,.wpill,.face .kana,.face .big,.face .bigzh,.opt>span,.wt .kana,.diff p,.kj,.fb .w,.res .jp,.mrow .lb';
+function fitAll(){document.querySelectorAll(FIT).forEach(e=>{e.style.fontSize='';const w=e.clientWidth;if(!w)return;const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(let k=0;k<3&&e.scrollWidth>e.clientWidth+1;k++){fs=Math.max(base*.4,fs*e.clientWidth/e.scrollWidth*.97);e.style.fontSize=fs+'px'}})}
+let fitQ=0;const fitSoon=()=>{if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitAll()})};
+new MutationObserver(fitSoon).observe(document.body,{childList:true,subtree:true});
+document.fonts&&document.fonts.ready.then(fitAll);
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
 
 /* ---------- 圖示 ---------- */
@@ -628,7 +740,7 @@ audio2pic(w,el,done){const o=shuffle([w,...distract(w,3)]);
  el.innerHTML=`<p class="q">聽音選圖</p>${playBtns(w)}<div class="opts pics">${o.map(x=>`<button class="opt" style="${tc(x)}" aria-label="${esc(x.z)}">${pic(x)}</button>`).join('')}</div>`;
  autoPlay(w);choose(el,o.map(x=>x===w),ok=>done(ok))},
 audio2zh(w,el,done){const o=shuffle([w,...distract(w,3)]);
- el.innerHTML=`<p class="q">聽音選意思</p>${playBtns(w)}<div class="opts">${o.map(x=>`<button class="opt zh">${esc(x.z)}</button>`).join('')}</div>`;
+ el.innerHTML=`<p class="q">聽音選意思</p>${playBtns(w)}<div class="opts">${o.map(x=>`<button class="opt zh"><span>${esc(x.z)}</span></button>`).join('')}</div>`;
  autoPlay(w);choose(el,o.map(x=>x===w),ok=>done(ok))},
 spell(w,el,done,focus){const k=clean(w.k),o=shuffle([k,...confusers(k,3,focus)]);
  el.innerHTML=`<p class="q">哪一個拼法正確？</p>${playBtns(w)}<div class="opts">${o.map(x=>`<button class="opt sp"><span>${esc(x)}</span><small>${morae(x).length} 拍</small></button>`).join('')}</div>`;
@@ -801,7 +913,7 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
 <div class="sqs stag"><div class="sq" style="background:var(--y)"><span>已學單字</span><b data-n="${L.length}">0</b></div><div class="sq" style="background:var(--p)"><span>平均記憶度</span><b><span data-n="${Math.round(avg*100)}">0</span>%</b></div><div class="sq" style="background:#D2D2D2"><span>聽寫錯誤</span><b data-n="${tot}">0</b></div></div>
 <section class="blk" style="margin-top:0"><h3>${L.length?'不複習的話':'遺忘曲線'}</h3><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div>
 <div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--y)"></i>有複習</span><span><i style="background:var(--mute)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--mute);height:0"></i>90% 複習點</span></div></section>
-<div class="two" style="margin-top:12px"><section class="blk" style="margin:0"><h3>接下來 7 天</h3>
+<div class="two" style="margin-top:64px"><section class="blk" style="margin:0"><h3>接下來 7 天</h3>
 ${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</section>
 <section class="blk" style="margin:0"><h3>聽寫弱點</h3>
 ${Object.keys(CATS).filter(c=>c!=='other'||S.err.other).map((c,i)=>`<div class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${(S.err[c]||0)/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]||0}</em>${['sokuon','long','daku','youon','hatsuon'].includes(c)&&S.err[c]?`<button class="lnk fx" data-fx="${c}">專練這類 →</button>`:''}</div>`).join('')}</section></div>
@@ -813,9 +925,9 @@ ${Object.keys(CATS).filter(c=>c!=='other'||S.err.other).map((c,i)=>`<div class="
 <li><b>連濁</b><span>にし＋くち→にしぐち；新宿行き 讀 ゆき。</span></li>
 <li><b>清濁靠漢字記</b><span>駐車＝ちゅうしゃ，不是 じゅうしゃ。</span></li></ol></section>`);
  main.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{LD.focus=b.dataset.fx;LD.streak=0;location.hash='listen'});
- const s=$('#curve');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=26,pt=10,pb=28,X=d=>pl+(W-pl-pr)*d/14,Y=r=>pt+(H-pt-pb)*(1-r);
+ const s=$('#curve');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=4,pt=10,pb=28,X=d=>pl+(W-pl-pr)*d/14,Y=r=>pt+(H-pt-pb)*(1-r);
   let g='';[0,.5,.9,1].forEach(r=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(r)}" y2="${Y(r)}" stroke="${r===.9?'#777':'#2e2e2e'}" ${r===.9?'stroke-dasharray="4 5"':''}/><text x="${pl-10}" y="${Y(r)+4}" text-anchor="end" fill="#9c9c9c" font-size="12">${r*100}%</text>`);
-  (W<420?[0,7,14]:[0,1,3,7,14]).forEach(d=>g+=`<text x="${X(d)}" y="${H-6}" text-anchor="middle" fill="#9c9c9c" font-size="12">${d?d+' 天':'現在'}</text>`);
+  (W<420?[0,7,14]:[0,1,3,7,14]).forEach(d=>g+=`<text x="${X(d)}" y="${H-6}" text-anchor="${d===14?'end':d?'middle':'start'}" fill="#9c9c9c" font-size="12">${d?d+' 天':'現在'}</text>`);
   const pts=f=>{let p='';for(let t=0;t<=14;t+=.1)p+=(p?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1);return p};
   const path=(d,st,w,extra='')=>`<path d="${d}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round" pathLength="1" class="ln" ${extra}/>`;
   if(L.length){L.forEach(w=>{const c=S.c[w.id],a=(now-c.last)/DAY;g+=path(pts(t=>Math.pow(.9,(a+t)/Math.max(c.iv,.04))),w.col,1.4,'stroke-opacity=".7"')});
