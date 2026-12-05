@@ -467,6 +467,17 @@ nav a.on,.pill.on,.seg button.on{border-color:transparent}
    Kana/kanji fall back to Hiragino via lang="ja" so kanji keep Japanese shapes. */
 :root{--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter Tight","Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif;
 --jp:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif}
+/* stats: one switchable card */
+.tabs{margin-bottom:16px}
+.panel{background:var(--s1);border-radius:var(--rC);padding:20px}
+.panel[hidden]{display:none}
+.panel .fig{margin:0 0 16px}
+.panel .legend{margin:0}
+.panel .brow{grid-template-columns:minmax(0,6em) minmax(0,1fr) 2em 20px;padding:0;height:var(--hL);border-top:1px solid var(--hair);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink);font:600 15px/1 var(--f);text-align:left}
+.panel .brow:first-child{border-top:0}
+.panel .brow .go{display:grid;place-items:center;color:var(--mute)}.panel .brow .go svg{width:16px;height:16px}
+.panel button.brow:active{opacity:.6}
+.nil{color:var(--mute);height:var(--hL);display:flex;align-items:center;font:600 15px/1 var(--f)}
 </style>
 </head>
 <body>
@@ -911,24 +922,15 @@ function words(){const ws=deckWords(),now=Date.now();
  $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');words()}catch(e){toast('備份碼格式不對')}}}
 
 let ro=null;
+const ST={tab:"c"};
 function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.length?L.reduce((s,w)=>s+retention(S.c[w.id]),0)/L.length:0;
  const days=[...Array(7)].map((_,i)=>L.filter(w=>{const d=S.c[w.id].due;return i===0?d<dayAt(1):d>=dayAt(i)&&d<dayAt(i+1)}).length),mx=Math.max(1,...days);
  const tot=Object.values(S.err).reduce((a,b)=>a+b,0),em=Math.max(1,...Object.values(S.err)),wd=['日','一','二','三','四','五','六'];
  render(`<h2>記憶曲線</h2>${deckPills()}
 <div class="sqs stag"><div class="sq" style="background:var(--y)"><span>已學單字</span><b data-n="${L.length}">0</b></div><div class="sq" style="background:var(--p)"><span>平均記憶度</span><b><span data-n="${Math.round(avg*100)}">0</span>%</b></div><div class="sq" style="background:#D2D2D2"><span>聽寫錯誤</span><b data-n="${tot}">0</b></div></div>
-<section class="blk" style="margin-top:0"><h3>${L.length?'不複習的話':'遺忘曲線'}</h3><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div>
-<div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--y)"></i>有複習</span><span><i style="background:var(--mute)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--mute);height:0"></i>90% 複習點</span></div></section>
-<div class="two" style="margin-top:64px"><section class="blk" style="margin:0"><h3>接下來 7 天</h3>
-${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</section>
-<section class="blk" style="margin:0"><h3>聽寫弱點</h3>
-${Object.keys(CATS).filter(c=>c!=='other'||S.err.other).map((c,i)=>`<div class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${(S.err[c]||0)/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]||0}</em>${['sokuon','long','daku','youon','hatsuon'].includes(c)&&S.err[c]?`<button class="lnk fx" data-fx="${c}">專練這類 →</button>`:''}</div>`).join('')}</section></div>
-<section class="blk"><h3>聽寫陷阱</h3><ol class="tips">
-<li><b>一個假名＝一拍</b><span>っ、ん、ー、拉長的う／い 都各算一拍。しゅうり＝しゅ・う・り 3 拍。</span></li>
-<li><b>停一拍就是小っ</b><span>停頓後接 k／s／t／p 的音。カット＝カ・ッ・ト。</span></li>
-<li><b>長音的寫法</b><span>お段拉長寫う：しょうかい；え段寫い；片假名用ー：メートル。</span></li>
-<li><b>拗音是一拍</b><span>しゅ、ちゅ 是小字一拍；し・ゆ 是兩拍。</span></li>
-<li><b>連濁</b><span>にし＋くち→にしぐち；新宿行き 讀 ゆき。</span></li>
-<li><b>清濁靠漢字記</b><span>駐車＝ちゅうしゃ，不是 じゅうしゃ。</span></li></ol></section>`);
+<div class="seg tabs" role="tablist">${[["c","曲線"],["d","7 天"],["e","弱點"]].map(t=>`<button role="tab" class="${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="panel" data-p="c" ${ST.tab==="c"?"":"hidden"}><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div><div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--y)"></i>有複習</span><span><i style="background:var(--mute)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--mute);height:0"></i>90% 複習點</span></div></section>
+</div><div class="panel" data-p="d" ${ST.tab==="d"?"":"hidden"}>${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</div><div class="panel" data-p="e" ${ST.tab==="e"?"":"hidden"}>${(()=>{const ks=Object.keys(CATS).filter(c=>S.err[c]).sort((x,y)=>S.err[y]-S.err[x]);return ks.length?ks.map((c,i)=>{const fx=['sokuon','long','daku','youon','hatsuon'].includes(c);return`<${fx?`button data-fx="${c}"`:'div'} class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${S.err[c]/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]}</em>${fx?`<i class="go">${RIGHT}</i>`:'<i class="go"></i>'}</${fx?'button':'div'}>`}).join(''):'<p class="nil">還沒有錯誤</p>'})()}</div>`);
+ main.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;main.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));main.querySelectorAll('.panel').forEach(p=>{const on=p.dataset.p===ST.tab;p.hidden=!on;if(on){p.classList.remove('xin');void p.offsetWidth;p.classList.add('xin')}})});
  main.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{LD.focus=b.dataset.fx;LD.streak=0;location.hash='listen'});
  const s=$('#curve');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=4,pt=10,pb=28,X=d=>pl+(W-pl-pr)*d/14,Y=r=>pt+(H-pt-pb)*(1-r);
   let g='';[0,.5,.9,1].forEach(r=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(r)}" y2="${Y(r)}" stroke="${r===.9?'#777':'#2e2e2e'}" ${r===.9?'stroke-dasharray="4 5"':''}/><text x="${pl-10}" y="${Y(r)+4}" text-anchor="end" fill="#9c9c9c" font-size="12">${r*100}%</text>`);
