@@ -495,12 +495,54 @@ nav a.on,.pill.on,.seg button.on{border-color:transparent}
 .sq b small{font-size:.42em;margin-left:.08em;font-weight:800}
 .sq b{letter-spacing:-.01em}
 .splash .pl{translate:-50% -50%}.splash .foot p{letter-spacing:.4em}
+/* books */
+.books{border-bottom:1px solid var(--hair);margin-bottom:40px}
+.bk{display:flex;align-items:center;gap:12px;border-top:1px solid var(--hair)}
+.bsel{flex:1;min-width:0;display:flex;align-items:center;gap:16px;background:none;border:0;padding:16px 0;color:var(--ink);text-align:left}
+.bsel .no{width:var(--hM);height:var(--hM);flex:none;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--f);color:#111;font-variant-numeric:tabular-nums;transition:transform .35s var(--spr)}
+.bsel:active .no{transform:scale(.9)}
+.bt{flex:1;min-width:0;display:grid;gap:6px}
+.bt b{font:700 22px/1.2 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt small{font:600 13px/1 var(--f);color:var(--mute)}
+.ck{width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;transition:background .25s,border-color .25s,color .25s,transform .3s var(--spr)}
+.ck svg{width:16px;height:16px}
+.bk.on .ck,.fi.on .ck{background:var(--y);border-color:var(--y);color:#111;transform:scale(1.08)}
+.bk .arr{width:var(--hM);height:var(--hM);flex:none;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;color:var(--ink);transition:background .25s,color .25s,transform .3s var(--spr)}
+.bk .arr:hover{background:var(--ink);color:#111;transform:rotate(45deg)}
+.btn.wide{width:100%}
+.row.top{margin:0 0 24px}
+.lnk.del{color:var(--r)}
+/* import */
+.ph .xclose{width:var(--hM);height:var(--hM);border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.ph .xclose svg{width:18px;height:18px}
+.drop{display:block;cursor:pointer;margin:0}
+.dz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:240px;border:1.5px dashed var(--line);border-radius:var(--rC);padding:24px;text-align:center;color:var(--ink);transition:border-color .2s,background .2s}
+.drop:hover .dz{border-color:var(--ink)}
+.dz .plus{width:var(--hL);height:var(--hL);border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;margin-bottom:8px}
+.dz .plus svg{width:24px;height:24px}
+.dz b{font:700 18px/1.3 var(--f)}.dz small{font:600 13px/1.5 var(--f);color:var(--mute)}
+.dz img{width:100%;max-height:260px;object-fit:contain;border-radius:16px}
+.dz:has(img){flex-direction:row;flex-wrap:wrap;gap:8px}.dz:has(img) img{width:calc(50% - 4px);height:140px;object-fit:cover}
+.hint2{margin-top:16px;font:600 13px/1.5 var(--f);color:var(--mute)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(1turn)}}
+.found{border-bottom:1px solid var(--hair)}
+.fi{width:100%;display:grid;grid-template-columns:28px minmax(0,auto) minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;row-gap:4px;align-items:center;background:none;border:0;border-top:1px solid var(--hair);padding:14px 0;color:var(--ink);text-align:left;opacity:.45;transition:opacity .2s}
+.fi.on{opacity:1}
+.fi .ck{grid-row:1/3}
+.fk{font:700 22px/1.3 var(--jp);white-space:nowrap}
+.fj{font:600 15px/1.3 var(--jp);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz{grid-column:2/4;font:600 14px/1.3 var(--f);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tin{height:var(--hL);border-radius:999px;padding:0 24px;border-width:1.5px}
+.pill,.seg button,nav a{gap:6px;white-space:nowrap}
+.pill svg{width:16px;height:16px;flex:none}
+.ph .xclose{transition:background .25s,color .25s}.ph .xclose:hover{background:var(--ink);color:#111}
 </style>
 </head>
 <body>
 <header><div class="bar"><a class="logo" href="#home">単語</a>
 <nav aria-label="功能">
-<a href="#home">首頁</a><a href="#learn">學新字</a><a href="#review">複習</a><a href="#cards">單字卡</a><a href="#dictation">聽寫</a><a href="#listen">辨音</a><a href="#words">單字表</a><a href="#stats">記憶曲線</a>
+<a href="#home">首頁</a><a href="#learn">學新字</a><a href="#review">複習</a><a href="#cards">單字卡</a><a href="#dictation">聽寫</a><a href="#listen">辨音</a><a href="#books">單字本</a><a href="#stats">記憶曲線</a>
 </nav></div></header>
 <main id="main"></main>
 <div class="fb" id="fb" role="status" aria-live="polite"></div>
@@ -823,7 +865,7 @@ function endScreen(n,title,line,btns){render(`<div class="end"><div class="score
 
 /* ---------- 頁面 ---------- */
 function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.filter(isDue).length,strong=ws.filter(w=>seen(w)&&S.c[w.id].iv>=7).length;
- const items=[['學新單字','#learn',nw?nw+' 個':''],['今日複習','#review',due?due+' 個':''],['單字卡','#cards',''],['聽寫測驗','#dictation',''],['聽音辨字','#listen',''],['單字表','#words',ws.length+' 個'],['記憶曲線','#stats','']],pri=due?1:0;
+ const items=[['學新單字','#learn',nw?nw+' 個':''],['今日複習','#review',due?due+' 個':''],['單字卡','#cards',''],['聽寫測驗','#dictation',''],['聽音辨字','#listen',''],['單字本','#books',bookIds().length+' 本'],['記憶曲線','#stats','']],pri=due?1:0;
  render(`${!TTS||!voices.length?`<div class="warn"><span>${TTS?'還沒找到日文語音':'這個瀏覽器不支援語音'}</span><button class="btn ghost" id="vh">怎麼辦</button></div>`:''}
 <section class="hero"><h1>単語</h1><p class="meta">${esc(S.set.deck==='all'?'全部單字':deckName(S.set.deck))}<br>${ws.length} 個單字</p></section>
 <div class="sqs stag"><a class="sq" style="background:var(--y)" href="#review"><span>待複習</span><b data-n="${due}">0</b></a><a class="sq" style="background:#D2D2D2" href="#learn"><span>新單字</span><b data-n="${nw}">0</b></a><a class="sq" style="background:var(--o)" href="#stats"><span>記得穩</span><b data-n="${strong}">0</b></a></div>
@@ -923,22 +965,85 @@ function listen(first=true){const cats=['sokuon','long','daku','youon','hatsuon'
  const ex=$('#lx');ex.classList.remove('xin');void ex.offsetWidth;ex.classList.add('xin');
  EX.spell(w,ex,(ok,extra)=>{LD.n++;if(ok){LD.ok++;LD.streak++}else LD.streak=0;$('#sk').textContent=`連對 ${LD.streak}`;$('#pg').style.width=Math.min(100,LD.streak*10)+'%';showFb(ok,w,extra,()=>listen(false))},LD.focus)}
 
-function words(){const ws=deckWords(),now=Date.now();
- const st=w=>{const c=S.c[w.id];if(!c||!c.seen)return['新',''];if(c.due<=now)return['待複習',' due'];const d=Math.ceil((c.due-now)/DAY);return[d+' 天後',c.iv>=7?' ok':'']};
- render(`<div class="ph"><h2>單字表</h2><span>06<i>／07</i></span></div>${deckPills()}
-<div class="grid stag">${ws.map(w=>{const s=st(w);return`<button class="wt" style="${tc(w)}" data-say="${esc(say(w))}"><div class="top"><span class="wp">${pic(w)}</span><span class="st${s[1]}">${s[0]}</span></div><div><div class="kana jp"${morae(w.k).length>5?' style="font-size:19px"':''}>${pitch(w)}</div><div class="j">${esc(w.j)}</div><div class="z">${esc(w.z)}</div></div></button>`}).join('')}</div>
-<section class="blk"><h3>新增單字</h3><div class="two"><div><label for="dn">課別</label><input class="tin" id="dn" placeholder="第4課・3"></div><div></div></div>
-<label for="nw" style="margin-top:14px">一行一個：假名｜漢字｜中文｜聲調｜emoji</label><textarea id="nw" placeholder="えき｜駅｜車站｜1｜🚉&#10;きっぷ｜切符｜車票｜0"></textarea>
-<div class="row">${S.custom.length?'<button class="btn ghost" id="delc">刪除自訂單字</button>':''}<button class="btn pri" id="add" style="margin-left:auto">加入</button></div></section>
-<section class="blk"><h3>備份進度</h3><textarea id="bk" placeholder="貼上備份碼後按還原"></textarea><div class="row"><button class="btn ghost" id="rs">還原</button><button class="btn pri" id="cp" style="margin-left:auto">複製備份碼</button></div></section>`);
- $('#add').onclick=()=>{const name=$('#dn').value.trim()||'自訂單字',d='u-'+name;let n=0;
-  $('#nw').value.split('\n').forEach((l,i)=>{const p=l.split(/[|｜\t]/).map(x=>x.trim());if(!p[0])return;let z=p[2]||'',g;
-   const m=z.match(/[（(](I{1,2}|する)[）)]\s*$/);if(m){g=m[1]==='I'?1:m[1]==='II'?2:3;z=z.slice(0,m.index).trim()}
-   const w={id:'u'+Date.now().toString(36)+i,d,k:p[0],j:p[1]||'',z,a:p[3]!==undefined&&p[3]!==''&&!isNaN(+p[3])?+p[3]:null,e:p[4]||''};if(g)w.g=g;if(/な$|（な）/.test(w.j))w.na=1;S.custom.push(w);n++});
-  if(!n){toast('沒有讀到單字');return}S.decks[d]=name;save();rebuild();S.set.deck=d;toast(`加入 ${n} 個字`);words()};
- const dc=$('#delc');if(dc)dc.onclick=()=>{if(dc.dataset.sure){S.custom=[];S.decks={};S.set.deck='all';save();rebuild();words()}else{dc.dataset.sure=1;dc.textContent='再按一次確定'}};
+/* ---------- 單字本 ---------- */
+const PLUS=I('<path d="M12 5v14M5 12h14"/>');
+const bookIds=()=>[...new Set(WORDS.map(w=>w.d))];
+function books(){const ids=bookIds(),now=Date.now();
+ const row=(d,i)=>{const ws=d==='all'?WORDS:WORDS.filter(w=>w.d===d),due=ws.filter(isDue).length,on=S.set.deck===d;
+  return`<div class="bk${on?' on':''}"><button class="bsel" data-pick="${esc(d)}" aria-pressed="${on}"><span class="no" style="background:${d==='all'?'var(--ink)':COL[i%COL.length]}">${ws.length}</span><span class="bt"><b>${d==='all'?'全部一起':esc(deckName(d))}</b><small>${due?due+' 個待複習':ws.filter(seen).length?'今天沒有到期':'還沒開始'}</small></span><span class="ck">${CHK}</span></button>${d==='all'?'':`<a class="arr" href="#words" data-open="${esc(d)}" aria-label="看單字">${ARR}</a>`}</div>`};
+ render(`<div class="ph"><h2>單字本</h2><span>06<i>／07</i></span></div>
+<p class="sh">要複習哪一本</p><div class="books stag">${['all',...ids].map(row).join('')}</div>
+<a class="btn pri wide" href="#import">${PLUS} 匯入單字</a>
+<section class="blk"><p class="sh">備份</p><textarea id="bk" placeholder="貼上備份碼後按還原"></textarea><div class="row"><button class="btn ghost" id="rs">還原</button><button class="btn w" id="cp" style="margin-left:auto">複製備份碼</button></div></section>`);
+ main.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.set.deck=b.dataset.pick;save();FC.i=0;main.querySelectorAll('.bk').forEach(r=>{const on=r.querySelector('[data-pick]')===b;r.classList.toggle('on',on);r.querySelector('[data-pick]').setAttribute('aria-pressed',on)});sfx&&sfx(true)});
+ main.querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>{S.set.deck=a.dataset.open;save();FC.i=0});
  $('#cp').onclick=async()=>{const t=JSON.stringify(S);$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){$('#bk').select();toast('請手動複製')}};
- $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');words()}catch(e){toast('備份碼格式不對')}}}
+ $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');books()}catch(e){toast('備份碼格式不對')}}}
+
+function words(){const ws=deckWords(),now=Date.now(),d=S.set.deck,mine=d!=='all'&&!DECKS[d];
+ const st=w=>{const c=S.c[w.id];if(!c||!c.seen)return['新',''];if(c.due<=now)return['待複習',' due'];const n=Math.ceil((c.due-now)/DAY);return[n+' 天後',c.iv>=7?' ok':'']};
+ render(`<div class="ph"><h2>${d==='all'?'全部單字':esc(deckName(d))}</h2><span>${ws.length}<i> 字</i></span></div>
+<div class="row top"><a class="btn sm ghost" href="#books">${LEFT} 單字本</a><a class="btn sm pri" href="#import" style="margin-left:auto">${PLUS} 匯入</a></div>
+<div class="grid stag">${ws.map(w=>{const s=st(w);return`<button class="wt" style="${tc(w)}" data-say="${esc(say(w))}"><div class="top"><span class="wp">${pic(w)}</span><span class="st${s[1]}">${s[0]}</span></div><div><div class="kana jp">${pitch(w)}</div><div class="j">${esc(w.j)}</div>${w.z!==w.j?`<div class="z">${esc(w.z)}</div>`:''}</div></button>`}).join('')}</div>
+${mine?'<div class="row" style="justify-content:center;margin-top:64px"><button class="lnk del" id="delb">刪除這本單字本</button></div>':''}`);
+ const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='再按一次確定刪除'}}}
+
+/* ---------- AI 匯入 ---------- */
+const IMP={mode:'photo',files:[],text:'',items:null,target:null,busy:null};
+let AI=null,AIimg=null;
+(async()=>{try{if(!window.claude)return;AI=await claude.use('sample');if(AI){const l=await AI.limits().catch(()=>null);AIimg=l&&l.images||null}}catch(e){AI=null}if(location.hash==='#import')importer()})();
+const KANA=/^[～〜~]?[぀-ヿー・]+$/;
+function aiPrompt(text,nImg){return`你在幫一位台灣學生整理日文單字。老師考聽寫：老師唸單字，學生用假名寫出來。
+${nImg?`來源：附上的 ${nImg} 張照片（課本或單字表）。`:'來源：下面的文字。'}
+請把來源裡的每一個單字依原本順序列出。跳過例句、標題、頁碼、說明文字和重複的字；修正明顯的辨識錯誤。
+只回覆一個 JSON 陣列，每個元素：
+{"k":"聽寫時要寫的假名讀音（平假名；外來語用片假名；長音照正確寫法，例如 メートル、しょうかい；不要空格）","j":"來源中的漢字寫法，沒有就空字串","z":"簡短的繁體中文意思","a":"重音數字，來源有標或很確定才填，否則 null","g":"動詞第 I 類填 1、第 II 類填 2、する動詞或可接する的名詞填 3，其他 null","na":"な形容詞填 true，否則 false","e":"一個能表示意思的 emoji"}
+範例：[{"k":"ちゅうしゃ","j":"駐車","z":"停車","a":0,"g":3,"na":false,"e":"🅿️"}]${text?`
+
+文字：
+${text.slice(0,20000)}`:''}`}
+function cleanItems(v){if(!Array.isArray(v))return[];const have=new Set(WORDS.map(w=>w.k+'|'+w.j));const out=[],seenK=new Set();
+ v.forEach(x=>{if(!x||typeof x!=='object')return;const k=String(x.k||'').replace(/\s/g,'');if(!k||!KANA.test(k)||seenK.has(k))return;seenK.add(k);
+  const j=String(x.j||'').trim().slice(0,30),z=String(x.z||'').trim().slice(0,40),a=x.a===null||x.a===''||isNaN(+x.a)?null:+x.a,g=[1,2,3].includes(+x.g)?+x.g:null;
+  out.push({k,j,z,a,g,na:x.na===true,e:[...String(x.e||'')].slice(0,2).join(''),on:!have.has(k+'|'+j),dup:have.has(k+'|'+j)})});return out}
+function importer(){const ids=bookIds();if(IMP.target===null)IMP.target=S.set.deck!=='all'?S.set.deck:'new';
+ const canPhoto=!!(AI&&AIimg);if(!canPhoto&&IMP.mode==='photo')IMP.mode='text';
+ const items=IMP.items,picked=items?items.filter(x=>x.on).length:0;
+ render(`<div class="ph"><h2>匯入單字</h2><span><a href="#books" class="xclose" aria-label="關閉">${CLOSE}</a></span></div>
+<p class="sh">加到哪一本</p>
+<div class="pills">${ids.map(d=>`<button class="pill${IMP.target===d?' on':''}" data-tg="${esc(d)}">${esc(deckName(d))}</button>`).join('')}<button class="pill${IMP.target==='new'?' on':''}" data-tg="new">${PLUS} 新的單字本</button></div>
+${IMP.target==='new'?`<input class="tin" id="bn" placeholder="單字本名稱，例如 第5課" value="${esc(IMP.name||'')}" style="margin:-24px 0 40px">`:''}
+${items?`<p class="sh">找到 ${items.length} 個字</p><div class="found">${items.length?items.map((x,i)=>`<button class="fi${x.on?' on':''}" data-i="${i}"><span class="ck">${CHK}</span><span class="fk jp">${esc(x.k)}</span><span class="fj jp">${esc(x.j)}</span><span class="fz">${esc(x.z)}${x.dup?' · 已有':''}</span></button>`).join(''):'<p class="nil">沒有找到單字，換一張照片或貼上文字試試</p>'}</div>
+<div class="row"><button class="btn ghost" id="redo">重來</button><button class="btn pri" id="addb" style="margin-left:auto" ${picked?'':'disabled'}>加入 ${picked} 個字</button></div>`
+:`${AI?`<div class="seg" role="tablist">${canPhoto?`<button class="${IMP.mode==='photo'?'on':''}" data-md="photo">照片</button>`:''}<button class="${IMP.mode==='text'?'on':''}" data-md="text">文字</button></div>`:''}
+${IMP.mode==='photo'?`<label class="drop"><input type="file" id="ff" accept="${esc(AIimg.mediaTypes.join(','))}" multiple hidden><span class="dz">${IMP.files.length?IMP.files.map(f=>`<img alt="" src="${f.url}">`).join(''):`<span class="plus">${PLUS}</span><b>拍照或選圖片</b><small>課本、講義、單字表都可以</small>`}</span></label>`
+:`<textarea id="tx" placeholder="${AI?'貼上任何文字：課本內容、單字清單、筆記…':'一行一個：假名｜漢字｜中文｜聲調｜emoji\nえき｜駅｜車站｜1｜🚉'}">${esc(IMP.text)}</textarea>`}
+<div class="row"><button class="btn pri wide" id="gen" ${IMP.busy?'disabled':''}>${IMP.busy?'<span class="spin"></span> 辨識中':AI?'AI 產生單字':'加入'}</button>${IMP.busy?'<button class="btn ghost" id="stop">停止</button>':''}</div>
+${!AI?'<p class="hint2">在 Claude 裡開啟這個網頁就能用 AI 匯入。</p>':''}`}`);
+ main.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{IMP.target=b.dataset.tg;importer()});
+ const bn=$('#bn');if(bn)bn.oninput=()=>IMP.name=bn.value;
+ main.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{IMP.mode=b.dataset.md;importer()});
+ const tx=$('#tx');if(tx)tx.oninput=()=>IMP.text=tx.value;
+ const ff=$('#ff');if(ff)ff.onchange=()=>{const max=AIimg.maxCount||5;IMP.files.forEach(f=>URL.revokeObjectURL(f.url));IMP.files=[...ff.files].slice(0,max).map(f=>({f,url:URL.createObjectURL(f)}));if(ff.files.length>max)toast(`一次最多 ${max} 張`);importer()};
+ const stop=$('#stop');if(stop)stop.onclick=()=>IMP.busy&&IMP.busy.abort();
+ const gen=$('#gen');if(gen)gen.onclick=async()=>{
+  if(!AI){const n=addManual(IMP.text);if(n){IMP.text='';toast(`加入 ${n} 個字`);location.hash='words'}return}
+  const photo=IMP.mode==='photo';if(photo&&!IMP.files.length){toast('先選照片');return}if(!photo&&!IMP.text.trim()){toast('先貼上文字');return}
+  const ctl=new AbortController();IMP.busy=ctl;importer();
+  try{const v=await AI.json(aiPrompt(photo?'':IMP.text,photo?IMP.files.length:0),photo?{images:IMP.files.map(f=>f.f),signal:ctl.signal}:{signal:ctl.signal});IMP.items=cleanItems(v);sfx&&sfx(true)}
+  catch(e){const c=e&&e.code;if(c==='not_granted'||c==='sampling_disabled'||c==='not_declared'||c==='capability_disabled'){AI=null;toast('沒有開啟 AI 權限')}else if(c==='images_unavailable'){AIimg=null;toast('這裡不能傳照片，請改用文字')}else if(c!=='cancelled')toast({rate_limited:'用量太多，等一下再試',image_rejected:'這張照片讀不了，換一張',invalid_json:'沒讀懂，再試一次',refused:'這個內容沒辦法處理',session_expired:'請重新登入 Claude'}[c]||'出了點問題，再試一次')}
+  IMP.busy=null;if(location.hash==='#import')importer()};
+ main.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=IMP.items[+b.dataset.i];x.on=!x.on;b.classList.toggle('on',x.on);const n=IMP.items.filter(y=>y.on).length,a=$('#addb');a.textContent=`加入 ${n} 個字`;a.disabled=!n});
+ const redo=$('#redo');if(redo)redo.onclick=()=>{IMP.items=null;importer()};
+ const addb=$('#addb');if(addb)addb.onclick=()=>{const d=targetDeck();if(!d)return;let n=0;
+  IMP.items.filter(x=>x.on).forEach((x,i)=>{const w={id:'u'+Date.now().toString(36)+i,d,k:x.k,j:x.j,z:x.z||x.j,a:x.a,e:x.e};if(x.g)w.g=x.g;if(x.na)w.na=1;S.custom.push(w);n++});
+  save();rebuild();S.set.deck=d;save();IMP.items=null;IMP.files.forEach(f=>URL.revokeObjectURL(f.url));IMP.files=[];IMP.text='';IMP.target=null;IMP.name='';toast(`加入 ${n} 個字`);location.hash='words'}}
+function targetDeck(){if(IMP.target!=='new')return IMP.target;const name=(IMP.name||'').trim();if(!name){toast('幫單字本取個名字');const b=$('#bn');b&&b.focus();return null}const d='u-'+name;S.decks[d]=name;return d}
+function addManual(txt){const d=targetDeck();if(!d)return 0;let n=0;
+ txt.split('\n').forEach((l,i)=>{const p=l.split(/[|｜\t]/).map(x=>x.trim());if(!p[0])return;let z=p[2]||'',g;
+  const m=z.match(/[（(](I{1,2}|する)[）)]\s*$/);if(m){g=m[1]==='I'?1:m[1]==='II'?2:3;z=z.slice(0,m.index).trim()}
+  const w={id:'u'+Date.now().toString(36)+i,d,k:p[0],j:p[1]||'',z,a:p[3]!==undefined&&p[3]!==''&&!isNaN(+p[3])?+p[3]:null,e:p[4]||''};if(g)w.g=g;if(/な$|（な）/.test(w.j))w.na=1;S.custom.push(w);n++});
+ if(!n){toast('沒有讀到單字');return 0}save();rebuild();S.set.deck=d;save();IMP.target=null;return n}
 
 let ro=null;
 const ST={tab:"c"};
@@ -964,9 +1069,9 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
  ro=new ResizeObserver(draw);ro.observe(s)}
 
 /* ---------- 路由與事件 ---------- */
-const VIEWS={home,learn,review,cards,dictation,listen,words,stats};
+const VIEWS={home,learn,review,cards,dictation,listen,words,stats,books,import:importer};
 function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
- document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+v;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+ const nv=v==='words'||v==='import'?'books':v;document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+nv;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{if(e.target.closest('.seg'))setTimeout(thumbs);const s=e.target.closest('[data-say]');if(s){const b=s.classList.contains('slow')?s.parentElement.querySelector('.play'):s;speak(s.dataset.say,s.dataset.slow?.55:undefined,b)}
