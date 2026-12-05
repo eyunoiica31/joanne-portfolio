@@ -624,13 +624,14 @@ need:'<circle cx="32" cy="32" r="25" fill="currentColor"/><path d="M32 17v18" st
 const svgPic=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIC[k]}</svg>`;
 /* AI 畫的圖示：只留下幾何圖形，跟內建圖示同一種畫法 */
 const SHAPES={path:['d'],circle:['cx','cy','r'],rect:['x','y','width','height','rx'],line:['x1','y1','x2','y2'],polyline:['points'],polygon:['points'],ellipse:['cx','cy','rx','ry']};
-function cleanIcon(src){if(typeof src!=='string'||!src||src.length>4000)return'';try{
- const doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${src}</svg>`,'image/svg+xml');if(doc.querySelector('parsererror'))return'';
+function cleanIcon(src){if(typeof src!=='string'||!src||src.length>6000)return'';try{
+ src=src.replace(/^[\s\S]*?<svg[^>]*>/i,'').replace(/<\/svg>[\s\S]*$/i,'');const doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${src}</svg>`,'image/svg+xml');if(doc.querySelector('parsererror'))return'';
  let out='',n=0;doc.documentElement.querySelectorAll('*').forEach(e=>{const t=e.localName,ok=SHAPES[t];if(!ok||n>14)return;n++;
-  let a=ok.map(k=>{const v=e.getAttribute(k);if(v===null)return'';if(k==='d'||k==='points'){if(!/^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/.test(v))return'';}else if(!/^-?[\d.]+$/.test(v))return'';return` ${k}="${v}"`}).join('');
+  let a=ok.map(k=>{const v=e.getAttribute(k);if(v===null)return'';if(k==='d'||k==='points'){if(!/^[MmLlHhVvCcSsQqTtAaZz0-9.,\seE+-]+$/.test(v))return'';}else if(!/^-?[\d.]+(e-?\d+)?(px)?$/.test(v))return'';return` ${k}="${v}"`}).join('');
   const f=e.getAttribute('fill'),sk=e.getAttribute('stroke'),sw=e.getAttribute('stroke-width');
-  if(f==='currentColor')a+=' fill="currentColor"';else if(f==='paper')a+=' style="fill:var(--t)" stroke="none"';
-  if(sk==='paper')a+=' style="stroke:var(--t)"';else if(sk==='none')a+=' stroke="none"';
+  const dark=/^(currentColor|black|#000|#000000|#111|#111111)$/i,light=/^(paper|white|#fff|#ffffff|var\(--t\))$/i;
+  if(f&&dark.test(f))a+=' fill="currentColor"';else if(f&&light.test(f))a+=' style="fill:var(--t)" stroke="none"';
+  if(sk&&light.test(sk))a+=' style="stroke:var(--t)"';else if(sk==='none')a+=' stroke="none"';
   if(sw&&/^[\d.]+$/.test(sw)&&+sw<=10)a+=` stroke-width="${sw}"`;
   out+=`<${t}${a}/>`});return out}catch(e){return''}}
 const pic=(w,cls)=>w.p&&PIC[w.p]?svgPic(w.p,cls):w.s?`<svg class="${cls||''}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${w.s}</svg>`:`<span class="txt">${esc((w.j||w.k).replace(/[～~（(].*$/,'').slice(0,2))}</span>`;
@@ -1013,21 +1014,25 @@ function words(){const ws=deckWords(),now=Date.now(),d=S.set.deck,mine=d!=='all'
  const st=w=>{const c=S.c[w.id];if(!c||!c.seen)return['新',''];if(c.due<=now)return['待複習',' due'];const n=Math.ceil((c.due-now)/DAY);return[n+' 天後',c.iv>=7?' ok':'']};
  render(`<div class="ph"><h2 id="bt">${d==='all'?'全部單字':esc(deckName(d))}</h2>${d==='all'?'':`<button class="xclose" id="ren" aria-label="改名">${PEN}</button>`}<span>${ws.length}<i> 字</i></span></div>
 <div class="row top"><a class="btn sm ghost" href="#books">${LEFT} 單字本</a><a class="btn sm pri" href="#import" style="margin-left:auto">${PLUS} 匯入</a></div>
+${(()=>{const m=ws.filter(w=>!w.p&&!w.s&&S.custom.some(c=>c.id===w.id)).length;if(ICO.busy)return`<div class="icobar"><span class="spin"></span><span>畫圖示中 ${ICO.done}／${ICO.total}</span></div>`;return m&&AI?`<div class="icobar"><span>${m} 個字還沒有圖示</span><button class="btn sm pri" id="ico">畫上圖示</button></div>`:''})()}
 <div class="grid stag">${ws.map(w=>{const s=st(w);return`<button class="wt" style="${tc(w)}" data-say="${esc(say(w))}"><div class="top"><span class="wp">${pic(w)}</span><span class="st${s[1]}">${s[0]}</span></div><div><div class="kana jp">${pitch(w)}</div><div class="j">${esc(w.j)}</div>${w.z!==w.j?`<div class="z">${esc(w.z)}</div>`:''}</div></button>`}).join('')}</div>
-${AI&&ws.some(w=>!w.p&&!w.s)?'<div class="row" style="justify-content:center"><button class="btn ghost" id="ico">畫上圖示</button></div>':''}${mine?'<div class="row" style="justify-content:center;margin-top:64px"><button class="lnk del" id="delb">刪除這本單字本</button></div>':''}`);
- const ib=$('#ico');if(ib)ib.onclick=()=>drawIcons(ws.filter(w=>!w.p&&!w.s),ib);
+${mine?'<div class="row" style="justify-content:center;margin-top:64px"><button class="lnk del" id="delb">刪除這本單字本</button></div>':''}`);
+ const miss=ws.filter(w=>!w.p&&!w.s&&S.custom.some(c=>c.id===w.id)),ib=$('#ico');if(ib)ib.onclick=()=>drawIcons(miss);
+ if(miss.length&&AI&&!ICO.busy&&!ICO.tried.has(d)){ICO.tried.add(d);drawIcons(miss)}
  const rn=$('#ren');if(rn)rn.onclick=()=>renameAt($('#bt'),d,rn,words);
  const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='再按一次確定刪除'}}}
 
-async function drawIcons(list,btn){if(!AI||!list.length)return;btn.disabled=true;btn.innerHTML='<span class="spin"></span> 畫圖中';
- try{const v=await AI.json(`幫下面的日文單字各畫一個圖示。只回覆 JSON 陣列：[{"k":"假名","s":"圖示"}]。
-${ICONRULE}
-單字：
-${list.slice(0,40).map(w=>`${w.k}｜${w.j}｜${w.z}`).join('\n')}`);
-  let n=0;(Array.isArray(v)?v:[]).forEach(x=>{const w=list.find(y=>y.k===String(x&&x.k||'')),ic=cleanIcon(x&&x.s);if(w&&ic){const c=S.custom.find(y=>y.id===w.id);if(c){c.s=ic;delete c.e;n++}}});
-  save();rebuild();toast(n?`畫好 ${n} 個圖示`:'沒有畫出來，再試一次')}
- catch(e){if(e&&e.code!=='cancelled')toast(e&&e.code==='rate_limited'?'用量太多，等一下再試':'出了點問題，再試一次')}
- if(location.hash==='#words')words()}
+const ICO={busy:false,done:0,total:0,tried:new Set()};
+async function drawIcons(list){if(!AI||ICO.busy)return;list=list.filter(w=>S.custom.some(c=>c.id===w.id));if(!list.length)return;
+ ICO.busy=true;ICO.done=0;ICO.total=list.length;let got=0,fail=null;const paint=()=>{if(location.hash==='#words')words()};paint();
+ for(let i=0;i<list.length;i+=12){const part=list.slice(i,i+12);
+  try{const v=await AI.json(`幫下面每個日文單字各畫一個圖示，順序跟清單一樣。只回覆 JSON 陣列，每個元素 {"k":"假名","s":"圖示的 SVG 內容"}。\n${ICONRULE}\n單字（假名｜漢字｜中文）：\n${part.map(w=>`${w.k}｜${w.j}｜${w.z}`).join('\n')}`);
+   (Array.isArray(v)?v:[]).forEach((x,j)=>{if(!x)return;const w=part.find(y=>y.k===String(x.k||''))||part[j],ic=cleanIcon(String(x.s||x.svg||x.icon||''));if(w&&ic){const c=S.custom.find(y=>y.id===w.id);if(c){c.s=ic;delete c.e;got++}}});
+   save();rebuild()}
+  catch(e){fail=e&&e.code;if(fail==='not_granted'||fail==='sampling_disabled'){AI=null}if(fail!=='invalid_json'&&fail!=='upstream_error')break}
+  ICO.done=Math.min(list.length,i+12);paint()}
+ ICO.busy=false;paint();
+ if(fail==='rate_limited')toast('用量太多，等一下再試');else if(fail&&fail!=='cancelled'&&!got)toast('圖示沒有畫出來，再按一次');else if(got)toast(`畫好 ${got} 個圖示`)}
 /* ---------- AI 匯入 ---------- */
 const IMP={mode:'photo',files:[],text:'',items:null,target:null,busy:null};
 let AI=null,AIimg=null;
@@ -1042,9 +1047,8 @@ function aiPrompt(text,nImg){return`你在幫一位台灣學生整理日文單�
 ${nImg?`來源：附上的 ${nImg} 張照片（課本或單字表）。`:'來源：下面的文字。'}
 請把來源裡的每一個單字依原本順序列出。跳過例句、標題、頁碼、說明文字和重複的字；修正明顯的辨識錯誤。
 只回覆一個 JSON 陣列，每個元素：
-{"k":"聽寫時要寫的假名讀音（平假名；外來語用片假名；長音照正確寫法，例如 メートル、しょうかい；不要空格）","j":"來源中的漢字寫法，沒有就空字串","z":"簡短的繁體中文意思","a":"重音數字，來源有標或很確定才填，否則 null","g":"動詞第 I 類填 1、第 II 類填 2、する動詞或可接する的名詞填 3，其他 null","na":"な形容詞填 true，否則 false","s":"一個表示意思的圖示（規則見下）"}
-${ICONRULE}
-範例：[{"k":"さか","j":"坂","z":"坡道","a":2,"g":null,"na":false,"s":"<path d=\"M6 55h52V15Z\" fill=\"currentColor\"/><circle cx=\"22\" cy=\"34\" r=\"5\" fill=\"currentColor\"/>"}]${text?`
+{"k":"聽寫時要寫的假名讀音（平假名；外來語用片假名；長音照正確寫法，例如 メートル、しょうかい；不要空格）","j":"來源中的漢字寫法，沒有就空字串","z":"簡短的繁體中文意思","a":"重音數字，來源有標或很確定才填，否則 null","g":"動詞第 I 類填 1、第 II 類填 2、する動詞或可接する的名詞填 3，其他 null","na":"な形容詞填 true，否則 false"}
+範例：[{"k":"さか","j":"坂","z":"坡道","a":2,"g":null,"na":false}]${text?`
 
 文字：
 ${text.slice(0,20000)}`:''}`}
@@ -1082,8 +1086,8 @@ ${!AI?'<p class="hint2">在 Claude 裡開啟這個網頁就能用 AI 匯入。</
  main.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=IMP.items[+b.dataset.i];x.on=!x.on;b.classList.toggle('on',x.on);const n=IMP.items.filter(y=>y.on).length,a=$('#addb');a.textContent=`加入 ${n} 個字`;a.disabled=!n});
  const redo=$('#redo');if(redo)redo.onclick=()=>{IMP.items=null;importer()};
  const addb=$('#addb');if(addb)addb.onclick=()=>{const d=targetDeck();if(!d)return;let n=0;
-  IMP.items.filter(x=>x.on).forEach((x,i)=>{const w={id:'u'+Date.now().toString(36)+i,d,k:x.k,j:x.j,z:x.z||x.j,a:x.a,s:x.s};if(x.g)w.g=x.g;if(x.na)w.na=1;S.custom.push(w);n++});
-  save();rebuild();S.set.deck=d;save();IMP.items=null;IMP.files.forEach(f=>URL.revokeObjectURL(f.url));IMP.files=[];IMP.text='';IMP.target=null;IMP.name='';toast(`加入 ${n} 個字`);location.hash='words'}}
+  const added=[];IMP.items.filter(x=>x.on).forEach((x,i)=>{const w={id:'u'+Date.now().toString(36)+i,d,k:x.k,j:x.j,z:x.z||x.j,a:x.a,s:x.s};if(x.g)w.g=x.g;if(x.na)w.na=1;S.custom.push(w);added.push(w);n++});
+  save();rebuild();S.set.deck=d;save();IMP.items=null;IMP.files.forEach(f=>URL.revokeObjectURL(f.url));IMP.files=[];IMP.text='';IMP.target=null;IMP.name='';toast(`加入 ${n} 個字`);ICO.tried.add(d);location.hash='words';drawIcons(added.filter(w=>!w.s))}}
 function targetDeck(){if(IMP.target!=='new')return IMP.target;const name=(IMP.name||'').trim();if(!name){toast('幫單字本取個名字');const b=$('#bn');b&&b.focus();return null}const d='u-'+Date.now().toString(36);S.decks[d]=name;return d}
 function addManual(txt){const d=targetDeck();if(!d)return 0;let n=0;
  txt.split('\n').forEach((l,i)=>{const p=l.split(/[|｜\t]/).map(x=>x.trim());if(!p[0])return;let z=p[2]||'',g;
