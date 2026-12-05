@@ -492,6 +492,8 @@ nav a.on,.pill.on,.seg button.on{border-color:transparent}
 .sh::before{content:"";width:24px;height:3px;background:var(--ink);border-radius:2px}
 .motto{margin-top:64px;text-align:center;font:600 13px/1 var(--f);letter-spacing:.6em;color:var(--mute)}
 .motto i{font-style:normal;margin:0 .6em;opacity:.5}
+.sq b small{font-size:.42em;margin-left:.08em;font-weight:800}
+.sq b{letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -732,7 +734,9 @@ addEventListener('resize',()=>{thumbs();fitAll()});
 /* keep every word on one line: shrink type until it fits its box */
 const FIT='.sq b,.wpill,.face .kana,.face .big,.face .bigzh,.opt>span,.wt .kana,.diff p,.kj,.fb .w,.res .jp,.mrow .lb';
 const JPSEL='.jp,.kana,.wpill,.kj,.ex,.tag,.opt:not(.zh)>span,.inp,.diff p,.face .big,.wt .kana,.wt .j,.fb .w,.splash .pl,.pic .txt,.pc .txt,.prev,.res .jp,textarea';
-function fitAll(){document.querySelectorAll(JPSEL).forEach(e=>{if(e.lang!=='ja')e.lang='ja'});document.querySelectorAll(FIT).forEach(e=>{e.style.fontSize='';const w=e.clientWidth;if(!w)return;const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(let k=0;k<3&&e.scrollWidth>e.clientWidth+1;k++){fs=Math.max(base*.4,fs*e.clientWidth/e.scrollWidth*.97);e.style.fontSize=fs+'px'}})}
+function fitAll(){document.querySelectorAll(JPSEL).forEach(e=>{if(e.lang!=='ja')e.lang='ja'});document.querySelectorAll(FIT).forEach(e=>{e.style.fontSize='';const w=e.clientWidth;if(!w)return;const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(let k=0;k<3&&e.scrollWidth>e.clientWidth+1;k++){fs=Math.max(base*.4,fs*e.clientWidth/e.scrollWidth*.97);e.style.fontSize=fs+'px'}});
+ /* same row, same size: siblings share the smallest fitted size */
+ document.querySelectorAll('.sqs,.opts,.grid,.grades').forEach(g=>{const es=[...g.querySelectorAll(FIT)].filter(e=>e.clientWidth);if(es.length<2)return;const m=Math.min(...es.map(e=>parseFloat(getComputedStyle(e).fontSize)));es.forEach(e=>e.style.fontSize=m+'px')})}
 let fitQ=0;const fitSoon=()=>{if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitAll()})};
 new MutationObserver(fitSoon).observe(document.body,{childList:true,subtree:true});
 document.fonts&&document.fonts.ready.then(fitAll);
@@ -941,7 +945,7 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
  const days=[...Array(7)].map((_,i)=>L.filter(w=>{const d=S.c[w.id].due;return i===0?d<dayAt(1):d>=dayAt(i)&&d<dayAt(i+1)}).length),mx=Math.max(1,...days);
  const tot=Object.values(S.err).reduce((a,b)=>a+b,0),em=Math.max(1,...Object.values(S.err)),wd=['日','一','二','三','四','五','六'];
  render(`<div class="ph"><h2>記憶曲線</h2><span>07<i>／07</i></span></div>${deckPills()}
-<div class="sqs stag"><div class="sq" style="background:var(--y)"><span>已學單字</span><b data-n="${L.length}">0</b></div><div class="sq" style="background:var(--p)"><span>平均記憶度</span><b><span data-n="${Math.round(avg*100)}">0</span>%</b></div><div class="sq" style="background:#D2D2D2"><span>聽寫錯誤</span><b data-n="${tot}">0</b></div></div>
+<div class="sqs stag"><div class="sq" style="background:var(--y)"><span>已學單字</span><b data-n="${L.length}">0</b></div><div class="sq" style="background:var(--p)"><span>平均記憶度</span><b><span data-n="${Math.round(avg*100)}">0</span><small>%</small></b></div><div class="sq" style="background:#D2D2D2"><span>聽寫錯誤</span><b data-n="${tot}">0</b></div></div>
 <div class="seg tabs" role="tablist">${[["c","曲線"],["d","7 天"],["e","弱點"]].map(t=>`<button role="tab" class="${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="panel" data-p="c" ${ST.tab==="c"?"":"hidden"}><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div><div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--y)"></i>有複習</span><span><i style="background:var(--mute)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--mute);height:0"></i>90% 複習點</span></div></section>
 </div><div class="panel" data-p="d" ${ST.tab==="d"?"":"hidden"}>${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</div><div class="panel" data-p="e" ${ST.tab==="e"?"":"hidden"}>${(()=>{const ks=Object.keys(CATS).filter(c=>S.err[c]).sort((x,y)=>S.err[y]-S.err[x]);return ks.length?ks.map((c,i)=>{const fx=['sokuon','long','daku','youon','hatsuon'].includes(c);return`<${fx?`button data-fx="${c}"`:'div'} class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${S.err[c]/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]}</em>${fx?`<i class="go">${RIGHT}</i>`:'<i class="go"></i>'}</${fx?'button':'div'}>`}).join(''):'<p class="nil">還沒有錯誤</p>'})()}</div>`);
  main.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;main.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));main.querySelectorAll('.panel').forEach(p=>{const on=p.dataset.p===ST.tab;p.hidden=!on;if(on){p.classList.remove('xin');void p.offsetWidth;p.classList.add('xin')}})});
