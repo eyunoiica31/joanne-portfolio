@@ -463,6 +463,10 @@ nav a.on,.pill.on,.seg button.on{border-color:transparent}
 .legend{margin-top:16px}
 .blk h3{margin-bottom:16px}
 @media(max-width:760px){.two{row-gap:64px}}
+/* SF Pro everywhere on Apple devices (system font); Inter Tight / Noto as fallback elsewhere.
+   Kana/kanji fall back to Hiragino via lang="ja" so kanji keep Japanese shapes. */
+:root{--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter Tight","Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif;
+--jp:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif}
 </style>
 </head>
 <body>
@@ -702,7 +706,8 @@ function thumbs(){document.querySelectorAll('.seg').forEach(s=>{let t=s.querySel
 addEventListener('resize',()=>{thumbs();fitAll()});
 /* keep every word on one line: shrink type until it fits its box */
 const FIT='.sq b,.wpill,.face .kana,.face .big,.face .bigzh,.opt>span,.wt .kana,.diff p,.kj,.fb .w,.res .jp,.mrow .lb';
-function fitAll(){document.querySelectorAll(FIT).forEach(e=>{e.style.fontSize='';const w=e.clientWidth;if(!w)return;const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(let k=0;k<3&&e.scrollWidth>e.clientWidth+1;k++){fs=Math.max(base*.4,fs*e.clientWidth/e.scrollWidth*.97);e.style.fontSize=fs+'px'}})}
+const JPSEL='.jp,.kana,.wpill,.kj,.ex,.tag,.opt:not(.zh)>span,.inp,.diff p,.face .big,.wt .kana,.wt .j,.fb .w,.splash .pl,.pic .txt,.pc .txt,.prev,.res .jp,textarea';
+function fitAll(){document.querySelectorAll(JPSEL).forEach(e=>{if(e.lang!=='ja')e.lang='ja'});document.querySelectorAll(FIT).forEach(e=>{e.style.fontSize='';const w=e.clientWidth;if(!w)return;const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(let k=0;k<3&&e.scrollWidth>e.clientWidth+1;k++){fs=Math.max(base*.4,fs*e.clientWidth/e.scrollWidth*.97);e.style.fontSize=fs+'px'}})}
 let fitQ=0;const fitSoon=()=>{if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitAll()})};
 new MutationObserver(fitSoon).observe(document.body,{childList:true,subtree:true});
 document.fonts&&document.fonts.ready.then(fitAll);
