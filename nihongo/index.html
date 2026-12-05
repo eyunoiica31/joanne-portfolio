@@ -551,14 +551,35 @@ nav a.on,.pill.on,.seg button.on{border-color:transparent}
 .rename.sm{height:var(--hM);padding:0 16px;font:700 18px/1 var(--f)}
 .bk .bk{gap:8px}.bk{gap:4px}
 .bk .ph0{visibility:hidden;border-color:transparent}
+/* ===== iOS-style floating tab bar (Liquid Glass) ===== */
+main{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 32px),440px);height:64px;padding:4px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:999px;
+ background:rgba(38,38,40,.62);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.08),0 10px 36px rgba(0,0,0,.45);transition:transform .45s var(--spr),opacity .3s}
+.tabbar a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:999px;color:rgba(244,242,236,.62);text-decoration:none;font:600 11px/1 var(--f);letter-spacing:.02em;transition:color .25s}
+.tabbar a svg{width:26px;height:26px;transition:transform .35s var(--spr)}
+.tabbar a:active svg{transform:scale(.86)}
+.tabbar a.on{color:var(--y)}
+.tabbar .lens{position:absolute;z-index:0;left:0;top:4px;bottom:4px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1);transition:transform .45s var(--spr),width .45s var(--spr)}
+body.imm .tabbar{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.toast{top:calc(16px + env(safe-area-inset-top))}
+.phm{font:600 14px/1 var(--f);color:var(--mute);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+.hero a.meta{text-decoration:none}
+.next{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--s1);border-radius:var(--rC);padding:20px 20px 20px 24px;color:var(--ink);text-decoration:none;transition:transform .3s var(--spr)}
+.next:active{transform:scale(.98)}
+.next b{display:block;font:700 26px/1.2 var(--f)}.next small{display:block;margin-top:6px;font:600 14px/1 var(--f);color:var(--mute)}
+.next .arr{width:var(--hL);height:var(--hL);flex:none;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center}.next .arr svg{width:24px;height:24px}
+.sqs+.sh{margin-top:0}
+.fb{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+nav.tabbar{-webkit-mask-image:none;mask-image:none;overflow:visible;gap:0;padding:4px}
+nav.tabbar a,nav.tabbar a.on,nav.tabbar a:hover{height:auto;padding:0;border:0;background:none;flex:initial}
+nav.tabbar a.on{color:var(--y)}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="logo" href="#home">単語</a>
-<nav aria-label="功能">
-<a href="#home">首頁</a><a href="#learn">學新字</a><a href="#review">複習</a><a href="#cards">單字卡</a><a href="#dictation">聽寫</a><a href="#listen">辨音</a><a href="#books">單字本</a><a href="#stats">記憶曲線</a>
-</nav></div></header>
+
 <main id="main"></main>
+<nav class="tabbar" aria-label="主選單"><i class="lens" aria-hidden="true"></i><a href="#home" data-tab="home"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 13.2 14 4.5l10 8.7V23a1.5 1.5 0 0 1-1.5 1.5H17.5v-7h-7v7H5.5A1.5 1.5 0 0 1 4 23Z" fill="currentColor"/></svg><span>首頁</span></a><a href="#study" data-tab="study"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="9" y="3.5" width="15" height="18" rx="3.5" fill="currentColor" opacity=".45"/><rect x="4" y="7" width="15" height="18" rx="3.5" fill="currentColor"/></svg><span>學習</span></a><a href="#books" data-tab="books"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3.5" y="5" width="6" height="19" rx="1.6" fill="currentColor"/><rect x="11" y="3" width="6" height="21" rx="1.6" fill="currentColor"/><path d="M17.9 7.2l4.2-1.1a1.5 1.5 0 0 1 1.8 1.1l3.6 13.9a1.5 1.5 0 0 1-1.1 1.8l-4.2 1.1a1.5 1.5 0 0 1-1.8-1.1L16.8 9a1.5 1.5 0 0 1 1.1-1.8Z" transform="translate(-2.4 0)" fill="currentColor"/></svg><span>單字本</span></a><a href="#settings" data-tab="settings"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 8h20M4 14h20M4 20h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="8" r="3.2" fill="currentColor"/><circle cx="18" cy="14" r="3.2" fill="currentColor"/><circle cx="8" cy="20" r="3.2" fill="currentColor"/></svg><span>設定</span></a></nav>
 <div class="fb" id="fb" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -803,7 +824,10 @@ addEventListener('resize',()=>{thumbs();fitAll()});
 /* keep every word on one line: shrink type until it fits its box */
 const FIT='.sq b,.wpill,.face .kana,.face .big,.face .bigzh,.opt>span,.wt .kana,.diff p,.kj,.fb .w,.res .jp,.mrow .lb';
 const JPSEL='.jp,.kana,.wpill,.kj,.ex,.tag,.opt:not(.zh)>span,.inp,.diff p,.face .big,.wt .kana,.wt .j,.fb .w,.splash .pl,.pic .txt,.pc .txt,.prev,.res .jp,textarea';
-function fitAll(){document.querySelectorAll(JPSEL).forEach(e=>{if(e.lang!=='ja')e.lang='ja'});document.querySelectorAll(FIT).forEach(e=>{e.style.fontSize='';const w=e.clientWidth;if(!w)return;const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(let k=0;k<3&&e.scrollWidth>e.clientWidth+1;k++){fs=Math.max(base*.4,fs*e.clientWidth/e.scrollWidth*.97);e.style.fontSize=fs+'px'}});
+function setTab(t){const tb=$('.tabbar');if(!tb)return;let on=null;tb.querySelectorAll('a').forEach(a=>{const y=a.dataset.tab===t;a.classList.toggle('on',y);if(y){a.setAttribute('aria-current','page');on=a}else a.removeAttribute('aria-current')});
+ const lens=tb.querySelector('.lens');if(on&&lens){lens.style.width=on.offsetWidth+'px';lens.style.transform=`translateX(${on.offsetLeft}px)`}}
+addEventListener('resize',()=>setTab(TABOF(VIEWS[location.hash.slice(1)]?location.hash.slice(1):'home')));
+function fitAll(){document.body.classList.toggle('imm',!!main.querySelector('.prog .circ'));document.querySelectorAll(JPSEL).forEach(e=>{if(e.lang!=='ja')e.lang='ja'});document.querySelectorAll(FIT).forEach(e=>{e.style.fontSize='';const w=e.clientWidth;if(!w)return;const base=parseFloat(getComputedStyle(e).fontSize);let fs=base;for(let k=0;k<3&&e.scrollWidth>e.clientWidth+1;k++){fs=Math.max(base*.4,fs*e.clientWidth/e.scrollWidth*.97);e.style.fontSize=fs+'px'}});
  /* same row, same size: siblings share the smallest fitted size */
  document.querySelectorAll('.sqs,.opts,.grid,.grades').forEach(g=>{const es=[...g.querySelectorAll(FIT)].filter(e=>e.clientWidth);if(es.length<2)return;const m=Math.min(...es.map(e=>parseFloat(getComputedStyle(e).fontSize)));es.forEach(e=>e.style.fontSize=m+'px')})}
 let fitQ=0;const fitSoon=()=>{if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitAll()})};
@@ -875,7 +899,7 @@ const closeFb=()=>{$('#fb').classList.remove('show');fbNext=null};
 /* ---------- 練習流程 ---------- */
 let SES=null;
 function startSes(kind,queue,onEnd){SES={kind,queue,i:0,onEnd,missed:new Set(),graded:new Set(),right:0,first:0,combo:0};
- render(`<div class="stage"><div class="prog"><a class="circ" href="#home" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="cb"></span></div><div id="ex"></div></div>`);nextItem()}
+ render(`<div class="stage"><div class="prog"><a class="circ" href="#study" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="cb"></span></div><div id="ex"></div></div>`);nextItem()}
 function nextItem(){if(!SES)return;if(SES.i>=SES.queue.length){const s=SES;SES=null;$('#pg')&&($('#pg').style.width='100%');setTimeout(()=>s.onEnd(s),350);return}
  const it=SES.queue[SES.i],ex=$('#ex');$('#pg').style.width=Math.round(SES.i/SES.queue.length*100)+'%';
  ex.classList.remove('xin');void ex.offsetWidth;ex.classList.add('xin');
@@ -891,27 +915,38 @@ function endScreen(n,title,line,btns){render(`<div class="end"><div class="score
 
 /* ---------- 頁面 ---------- */
 function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.filter(isDue).length,strong=ws.filter(w=>seen(w)&&S.c[w.id].iv>=7).length;
- const items=[['學新單字','#learn',nw?nw+' 個':''],['今日複習','#review',due?due+' 個':''],['單字卡','#cards',''],['聽寫測驗','#dictation',''],['聽音辨字','#listen',''],['單字本','#books',bookIds().length+' 本'],['記憶曲線','#stats','']],pri=due?1:0;
+ const next=due?['今日複習',`${due} 個字到期了`,'#review']:nw?['學新單字',`還有 ${nw} 個新字`,'#learn']:['單字卡','今天的都完成了','#cards'];
  render(`${!TTS||!voices.length?`<div class="warn"><span>${TTS?'還沒找到日文語音':'這個瀏覽器不支援語音'}</span><button class="btn ghost" id="vh">怎麼辦</button></div>`:''}
-<section class="hero"><h1>単語</h1><p class="meta">${esc(S.set.deck==='all'?'全部單字':deckName(S.set.deck))}<br>${ws.length} 個單字</p></section>
+<section class="hero"><h1>単語</h1><a class="meta" href="#books">${esc(S.set.deck==='all'?'全部單字':deckName(S.set.deck))}<br>${ws.length} 個單字</a></section>
 <div class="sqs stag"><a class="sq" style="background:var(--y)" href="#review"><span>待複習</span><b data-n="${due}">0</b></a><a class="sq" style="background:#D2D2D2" href="#learn"><span>新單字</span><b data-n="${nw}">0</b></a><a class="sq" style="background:var(--o)" href="#stats"><span>記得穩</span><b data-n="${strong}">0</b></a></div>
-${deckPills()}
-<div class="menu stag">${items.map((m,i)=>`<a class="mrow" href="${m[1]}"><span class="no" style="background:${MC[i]}">0${i+1}</span><span class="lb">${m[0]}</span><span class="ct">${m[2]}</span><span class="arr">${ARR}</span></a>`).join('')}</div>
-<section class="set"><p class="sh">聲音</p><div class="list">
+<p class="sh">接下來</p><a class="next" href="${next[2]}"><span><b>${next[0]}</b><small>${next[1]}</small></span><span class="arr">${ARR}</span></a>
+<p class="motto">聽<i>｜</i>寫<i>｜</i>記</p>`);
+ const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
+
+function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.filter(isDue).length;
+ const items=[['學新單字','#learn',nw?nw+' 個':''],['今日複習','#review',due?due+' 個':''],['單字卡','#cards',''],['聽寫測驗','#dictation',''],['聽音辨字','#listen',''],['記憶曲線','#stats','']];
+ render(`<div class="ph"><h2>學習</h2><a class="phm" href="#books">${esc(S.set.deck==='all'?'全部單字':deckName(S.set.deck))}</a></div>
+<div class="menu stag">${items.map((m,i)=>`<a class="mrow" href="${m[1]}"><span class="no" style="background:${MC[i]}">0${i+1}</span><span class="lb">${m[0]}</span><span class="ct">${m[2]}</span><span class="arr">${ARR}</span></a>`).join('')}</div>`)}
+
+function settings(){render(`<div class="ph"><h2>設定</h2></div>
+<p class="sh">聲音</p><div class="list">
 <label class="li" for="vs"><span>日文語音</span><span class="val"><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select><span class="chev">${CHEV}</span></span></label>
 <div class="li col"><div class="lrow"><span>語速</span><span class="val" id="rv">${S.set.rate}×</span></div><div class="slider"><span>慢</span><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}" aria-label="語速" style="--v:${(S.set.rate-.5)/.7*100}%"><span>快</span></div></div>
 <div class="li"><span>答題音效</span><button class="sw" id="sf" aria-pressed="${S.set.sfx}" aria-label="答題音效"><i></i></button></div>
 <button class="li act" data-say="しゅうり、しょうかい、カット">試聽發音<span class="chev">${SPK}</span></button>
-<button class="li" id="hp">聽不到聲音？<span class="chev">${CHEV}</span></button></div></section><p class="motto">聽<i>｜</i>寫<i>｜</i>記</p>`);
+<button class="li" id="hp">聽不到聲音？<span class="chev">${CHEV}</span></button></div>
+<section class="blk"><p class="sh">備份</p><textarea id="bk" placeholder="貼上備份碼後按還原"></textarea><div class="row"><button class="btn ghost" id="rs">還原</button><button class="btn w" id="cp" style="margin-left:auto">複製備份碼</button></div></section>`);
  $('#vs').onchange=e=>{S.set.voice=e.target.value;save();speak('こんにちは')};
  $('#rt').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate+'×';e.target.style.setProperty('--v',(S.set.rate-.5)/.7*100+'%');save()};
  $('#sf').onclick=e=>{S.set.sfx=!S.set.sfx;save();e.currentTarget.setAttribute('aria-pressed',S.set.sfx);if(S.set.sfx)sfx(true)};
- $('#hp').onclick=()=>help('manual');const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
+ $('#hp').onclick=()=>help('manual');
+ $('#cp').onclick=async()=>{const t=JSON.stringify(S);$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){$('#bk').select();toast('請手動複製')}};
+ $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');settings()}catch(e){toast('備份碼格式不對')}}}
 
 function learn(){const nw=deckWords().filter(w=>!seen(w));
- if(!nw.length){render(`<div class="ph"><h2>學新單字</h2><span>01<i>／07</i></span></div>${deckPills()}<div class="empty"><h3>新字都學過了</h3><div class="row"><a class="btn pri" href="#review">去複習</a><a class="btn ghost" href="#dictation">聽寫測驗</a></div></div>`);return}
+ if(!nw.length){render(`<div class="ph"><h2>學新單字</h2><span>01<i>／06</i></span></div>${deckPills()}<div class="empty"><h3>新字都學過了</h3><div class="row"><a class="btn pri" href="#review">去複習</a><a class="btn ghost" href="#dictation">聽寫測驗</a></div></div>`);return}
  const batch=nw.slice(0,5);
- render(`<div class="ph"><h2>學新單字</h2><span>01<i>／07</i></span></div>${deckPills()}<div class="empty"><div class="prevgrid stag" style="justify-content:center">${batch.map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}</div><p class="big-n">${batch.length} 個新字</p><div class="row"><button class="btn pri" id="st">開始</button></div></div>`);
+ render(`<div class="ph"><h2>學新單字</h2><span>01<i>／06</i></span></div>${deckPills()}<div class="empty"><div class="prevgrid stag" style="justify-content:center">${batch.map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}</div><p class="big-n">${batch.length} 個新字</p><div class="row"><button class="btn pri" id="st">開始</button></div></div>`);
  $('#st').onclick=()=>{const q=[];batch.forEach(w=>q.push({t:'intro',w},{t:'pic2word',w}));
   q.push(...shuffle(batch.flatMap(w=>shuffle(['audio2pic','audio2zh','spell']).slice(0,2).map(t=>({t,w})))));
   q.push(...shuffle(batch).map(w=>({t:'dict',w})));
@@ -921,9 +956,9 @@ function learn(){const nw=deckWords().filter(w=>!seen(w));
 
 function review(){const all=deckWords().filter(seen),due=shuffle(all.filter(isDue)).slice(0,20);
  if(!due.length){const nx=all.map(w=>S.c[w.id].due).sort((a,b)=>a-b)[0];
-  render(`<div class="ph"><h2>今日複習</h2><span>02<i>／07</i></span></div>${deckPills()}<div class="empty">${all.length?`<h3>沒有到期的單字</h3><p class="mute">下一個：${new Date(nx).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="row"><button class="btn pri" id="early">提前複習 10 個</button><a class="btn ghost" href="#learn">學新字</a></div>`:`<h3>還沒有學過的單字</h3><div class="row"><a class="btn pri" href="#learn">學新字</a></div>`}</div>`);
+  render(`<div class="ph"><h2>今日複習</h2><span>02<i>／06</i></span></div>${deckPills()}<div class="empty">${all.length?`<h3>沒有到期的單字</h3><p class="mute">下一個：${new Date(nx).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="row"><button class="btn pri" id="early">提前複習 10 個</button><a class="btn ghost" href="#learn">學新字</a></div>`:`<h3>還沒有學過的單字</h3><div class="row"><a class="btn pri" href="#learn">學新字</a></div>`}</div>`);
   const e=$('#early');if(e)e.onclick=()=>run(all.slice().sort((a,b)=>retention(S.c[a.id])-retention(S.c[b.id])).slice(0,10));return}
- render(`<div class="ph"><h2>今日複習</h2><span>02<i>／07</i></span></div>${deckPills()}<div class="empty"><p class="big-n"><span data-n="${due.length}">0</span> 個到期</p><div class="row"><button class="btn pri" id="st">開始</button></div></div>`);
+ render(`<div class="ph"><h2>今日複習</h2><span>02<i>／06</i></span></div>${deckPills()}<div class="empty"><p class="big-n"><span data-n="${due.length}">0</span> 個到期</p><div class="row"><button class="btn pri" id="st">開始</button></div></div>`);
  $('#st').onclick=()=>run(due);
  function run(list){startSes('review',list.map(w=>({t:'dict',w})),s=>endScreen(s.right,`/ ${s.graded.size} 第一次就寫對`,'',`<a class="btn pri" href="#stats">記憶曲線</a><a class="btn ghost" href="#home">回首頁</a>`))}}
 
@@ -942,7 +977,7 @@ function drawCard(first,dir=1){const w=FC.list[FC.i];if(!w){render('<div class="
 <div><button class="mini" data-say="${esc(say(w))}" aria-label="播放">${SPK}</button></div></div></div></div>
 <div class="grades" ${FC.flip?'':'hidden'}>${['忘了','模糊','記得','簡單'].map((g,i)=>`<button class="g${i}" style="--i:${i}" data-g="${i}">${g}<small>${ivLabel(nextIv(c,i))}</small></button>`).join('')}</div>
 <div class="fcnav"><button class="circ" id="pvb" ${FC.i?'':'disabled'} aria-label="上一張">${LEFT}</button><span>${FC.i+1} / ${FC.list.length}</span><button class="circ" id="nx" ${FC.i<FC.list.length-1?'':'disabled'} aria-label="下一張">${RIGHT}</button></div>`;
- if(first)render(`<div class="ph"><h2>單字卡</h2><span>03<i>／07</i></span></div>${deckPills()}<div class="seg" role="group" aria-label="正面">${modes.map(m=>`<button class="${FC.mode===m[0]?'on':''}" data-mode="${m[0]}">${m[1]}</button>`).join('')}</div><div id="fcw"></div>`);
+ if(first)render(`<div class="ph"><h2>單字卡</h2><span>03<i>／06</i></span></div>${deckPills()}<div class="seg" role="group" aria-label="正面">${modes.map(m=>`<button class="${FC.mode===m[0]?'on':''}" data-mode="${m[0]}">${m[1]}</button>`).join('')}</div><div id="fcw"></div>`);
  const wrap=$('#fcw');wrap.innerHTML=html;wrap.style.animation='none';void wrap.offsetWidth;wrap.style.animation=first?'':`xin .4s var(--out) both`;if(dir<0&&!first)wrap.style.setProperty('animation-direction','normal');
  const flip=()=>{FC.flip=!FC.flip;$('#fc').classList.toggle('flip',FC.flip);$('.grades').hidden=!FC.flip;if(FC.flip)speak(say(w))};
  $('#fci').onclick=e=>{if(e.target.closest('[data-say]'))return;flip()};$('#fci').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
@@ -954,13 +989,13 @@ function drawCard(first,dir=1){const w=FC.list[FC.i];if(!w){render('<div class="
   if(FC.i<FC.list.length-1)go(1);else{endScreen(FC.list.length,'張卡片翻完了','',`<button class="btn pri" id="rs">再一輪</button><a class="btn ghost" href="#dictation">聽寫測驗</a>`);$('#rs').onclick=()=>{FC.i=0;cards()}}})}
 
 function dictation(){const n=S.set.count;
- render(`<div class="ph"><h2>聽寫測驗</h2><span>04<i>／07</i></span></div>${deckPills()}<div class="seg" role="group" aria-label="題數">${[10,20,0].map(c=>`<button class="${n===c?'on':''}" data-cnt="${c}">${c?c+' 題':'全部'}</button>`).join('')}</div>
+ render(`<div class="ph"><h2>聽寫測驗</h2><span>04<i>／06</i></span></div>${deckPills()}<div class="seg" role="group" aria-label="題數">${[10,20,0].map(c=>`<button class="${n===c?'on':''}" data-cnt="${c}">${c?c+' 題':'全部'}</button>`).join('')}</div>
 <div class="list setbox"><div class="li"><span>每題唸兩次</span><button class="sw" id="tw" aria-pressed="${S.set.twice}" aria-label="每題唸兩次"><i></i></button></div></div>
 <button class="btn pri" id="st">開始考試</button>`);
  main.querySelectorAll('[data-cnt]').forEach(b=>b.onclick=()=>{S.set.count=+b.dataset.cnt;save();main.querySelectorAll('[data-cnt]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#tw').onclick=e=>{S.set.twice=!S.set.twice;save();e.currentTarget.setAttribute('aria-pressed',S.set.twice)};
  $('#st').onclick=()=>{let l=shuffle(deckWords());if(S.set.count)l=l.slice(0,S.set.count);const ans=[];let i=0;
-  render(`<div class="stage"><div class="prog"><a class="circ" href="#home" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="pn" style="font-weight:800"></span></div><div id="ex"></div></div>`);
+  render(`<div class="stage"><div class="prog"><a class="circ" href="#study" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="pn" style="font-weight:800"></span></div><div id="ex"></div></div>`);
   const item=()=>{const w=l[i],ex=$('#ex');$('#pg').style.width=i/l.length*100+'%';$('#pn').textContent=`${i+1}/${l.length}`;
    ex.innerHTML=`<p class="q">第 ${i+1} 題</p>${playBtns(w)}<form id="df" autocomplete="off"><input class="inp" id="di" lang="ja" placeholder="假名或羅馬拼音" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答案"><p class="prev" id="pv"></p>
 <div class="row" style="margin-top:20px"><button class="btn pri" type="submit" style="margin-left:auto">${i<l.length-1?'下一題':'交卷'}</button></div></form>`;
@@ -984,7 +1019,7 @@ function listen(first=true){const cats=['sokuon','long','daku','youon','hatsuon'
  const pool=deckWords().filter(w=>!LD.focus||[...variants(clean(w.k)).values()].includes(LD.focus));
  const p=pool.length?pool:deckWords(),ws=p.map(w=>[w,1+(S.c[w.id]?S.c[w.id].lap:0)+(seen(w)?1-retention(S.c[w.id]):1)]);
  let r=Math.random()*ws.reduce((s,x)=>s+x[1],0),w=ws[0][0];for(const[x,q]of ws)if((r-=q)<=0){w=x;break}
- if(first||!$('#lx'))render(`<div class="stage"><div class="ph"><h2>聽音辨字</h2><span>05<i>／07</i></span></div><div class="seg" role="group" aria-label="專練">${[null,...cats].map(c=>`<button class="${LD.focus===c?'on':''}" data-f="${c||''}">${c?esc(CATS[c][0]):'全部'}</button>`).join('')}</div>
+ if(first||!$('#lx'))render(`<div class="stage"><div class="ph"><h2>聽音辨字</h2><span>05<i>／06</i></span></div><div class="seg" role="group" aria-label="專練">${[null,...cats].map(c=>`<button class="${LD.focus===c?'on':''}" data-f="${c||''}">${c?esc(CATS[c][0]):'全部'}</button>`).join('')}</div>
 <div class="prog"><div class="track"><i id="pg" style="width:0"></i></div><span id="sk" style="font-weight:800"></span></div><div id="lx"></div></div>`);
  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{LD.focus=b.dataset.f||null;LD.streak=0;listen()});
  const sk=$('#sk');sk.textContent=`連對 ${LD.streak}`;if(LD.streak>=3){sk.className='combo'}else sk.className='';$('#pg').style.width=Math.min(100,LD.streak*10)+'%';
@@ -1000,15 +1035,13 @@ const bookIds=()=>[...new Set(WORDS.map(w=>w.d))];
 function books(){const ids=bookIds(),now=Date.now();
  const row=(d,i)=>{const ws=d==='all'?WORDS:WORDS.filter(w=>w.d===d),due=ws.filter(isDue).length,on=S.set.deck===d;
   return`<div class="bk${on?' on':''}"><button class="bsel" data-pick="${esc(d)}" aria-pressed="${on}"><span class="no" style="background:${d==='all'?'var(--ink)':COL[i%COL.length]}">${ws.length}</span><span class="bt"><b>${d==='all'?'全部一起':esc(deckName(d))}</b><small>${due?due+' 個待複習':ws.filter(seen).length?'今天沒有到期':'還沒開始'}</small></span><span class="ck">${CHK}</span></button>${d==='all'?'<span class="pen ph0"></span><span class="arr ph0"></span>':`<button class="pen" data-ren="${esc(d)}" aria-label="改名">${PEN}</button><a class="arr" href="#words" data-open="${esc(d)}" aria-label="看單字">${ARR}</a>`}</div>`};
- render(`<div class="ph"><h2>單字本</h2><span>06<i>／07</i></span></div>
+ render(`<div class="ph"><h2>單字本</h2><span>${ids.length}<i> 本</i></span></div>
 <p class="sh">要複習哪一本</p><div class="books stag">${['all',...ids].map(row).join('')}</div>
-<a class="btn pri wide" href="#import">${PLUS} 匯入單字</a>
-<section class="blk"><p class="sh">備份</p><textarea id="bk" placeholder="貼上備份碼後按還原"></textarea><div class="row"><button class="btn ghost" id="rs">還原</button><button class="btn w" id="cp" style="margin-left:auto">複製備份碼</button></div></section>`);
+<a class="btn pri wide" href="#import">${PLUS} 匯入單字</a>`);
  main.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.set.deck=b.dataset.pick;save();FC.i=0;main.querySelectorAll('.bk').forEach(r=>{const on=r.querySelector('[data-pick]')===b;r.classList.toggle('on',on);r.querySelector('[data-pick]').setAttribute('aria-pressed',on)});sfx&&sfx(true)});
  main.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const d=b.dataset.ren,row=b.closest('.bk');renameAt(row.querySelector('.bt b'),d,b,books,'rename sm')});
  main.querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>{S.set.deck=a.dataset.open;save();FC.i=0});
- $('#cp').onclick=async()=>{const t=JSON.stringify(S);$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){$('#bk').select();toast('請手動複製')}};
- $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');books()}catch(e){toast('備份碼格式不對')}}}
+}
 
 function words(){const ws=deckWords(),now=Date.now(),d=S.set.deck,mine=d!=='all'&&!DECKS[d];
  const st=w=>{const c=S.c[w.id];if(!c||!c.seen)return['新',''];if(c.due<=now)return['待複習',' due'];const n=Math.ceil((c.due-now)/DAY);return[n+' 天後',c.iv>=7?' ok':'']};
@@ -1100,7 +1133,7 @@ const ST={tab:"c"};
 function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.length?L.reduce((s,w)=>s+retention(S.c[w.id]),0)/L.length:0;
  const days=[...Array(7)].map((_,i)=>L.filter(w=>{const d=S.c[w.id].due;return i===0?d<dayAt(1):d>=dayAt(i)&&d<dayAt(i+1)}).length),mx=Math.max(1,...days);
  const tot=Object.values(S.err).reduce((a,b)=>a+b,0),em=Math.max(1,...Object.values(S.err)),wd=['日','一','二','三','四','五','六'];
- render(`<div class="ph"><h2>記憶曲線</h2><span>07<i>／07</i></span></div>${deckPills()}
+ render(`<div class="ph"><h2>記憶曲線</h2><span>06<i>／06</i></span></div>${deckPills()}
 <div class="sqs stag"><div class="sq" style="background:var(--y)"><span>已學單字</span><b data-n="${L.length}">0</b></div><div class="sq" style="background:var(--p)"><span>平均記憶度</span><b><span data-n="${Math.round(avg*100)}">0</span><small>%</small></b></div><div class="sq" style="background:#D2D2D2"><span>聽寫錯誤</span><b data-n="${tot}">0</b></div></div>
 <div class="seg tabs" role="tablist">${[["c","曲線"],["d","7 天"],["e","弱點"]].map(t=>`<button role="tab" class="${ST.tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="panel" data-p="c" ${ST.tab==="c"?"":"hidden"}><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div><div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--y)"></i>有複習</span><span><i style="background:var(--mute)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--mute);height:0"></i>90% 複習點</span></div></section>
 </div><div class="panel" data-p="d" ${ST.tab==="d"?"":"hidden"}>${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</div><div class="panel" data-p="e" ${ST.tab==="e"?"":"hidden"}>${(()=>{const ks=Object.keys(CATS).filter(c=>S.err[c]).sort((x,y)=>S.err[y]-S.err[x]);return ks.length?ks.map((c,i)=>{const fx=['sokuon','long','daku','youon','hatsuon'].includes(c);return`<${fx?`button data-fx="${c}"`:'div'} class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${S.err[c]/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]}</em>${fx?`<i class="go">${RIGHT}</i>`:'<i class="go"></i>'}</${fx?'button':'div'}>`}).join(''):'<p class="nil">還沒有錯誤</p>'})()}</div>`);
@@ -1119,9 +1152,10 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
  ro=new ResizeObserver(draw);ro.observe(s)}
 
 /* ---------- 路由與事件 ---------- */
-const VIEWS={home,learn,review,cards,dictation,listen,words,stats,books,import:importer};
+const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,import:importer};
+const TABOF=v=>v==='home'?'home':v==='settings'?'settings':['books','words','import'].includes(v)?'books':'study';
 function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
- const nv=v==='words'||v==='import'?'books':v;document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+nv;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+ setTab(TABOF(v));
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{if(e.target.closest('.seg'))setTimeout(thumbs);const s=e.target.closest('[data-say]');if(s){const b=s.classList.contains('slow')?s.parentElement.querySelector('.play'):s;speak(s.dataset.say,s.dataset.slow?.55:undefined,b)}
