@@ -546,6 +546,11 @@ nav a.on,.pill.on,.seg button.on{border-color:transparent}
 .ph h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rename{flex:1;min-width:0;height:var(--hL);margin:0;border:1.5px solid var(--ink);border-radius:999px;background:none;padding:0 24px;font:700 26px/1 var(--f);color:var(--ink);outline:none}
 .ph .xclose{background:none;padding:0}.ph .xclose[hidden]{display:none}
+.bk .pen{width:var(--hM);height:var(--hM);flex:none;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--mute);transition:color .2s,background .2s}
+.bk .pen:hover{color:var(--ink);background:var(--s1)}.bk .pen svg{width:18px;height:18px}.bk .pen[hidden]{display:none}
+.rename.sm{height:var(--hM);padding:0 16px;font:700 18px/1 var(--f)}
+.bk .bk{gap:8px}.bk{gap:4px}
+.bk .ph0{visibility:hidden;border-color:transparent}
 </style>
 </head>
 <body>
@@ -986,16 +991,20 @@ function listen(first=true){const cats=['sokuon','long','daku','youon','hatsuon'
  EX.spell(w,ex,(ok,extra)=>{LD.n++;if(ok){LD.ok++;LD.streak++}else LD.streak=0;$('#sk').textContent=`連對 ${LD.streak}`;$('#pg').style.width=Math.min(100,LD.streak*10)+'%';showFb(ok,w,extra,()=>listen(false))},LD.focus)}
 
 /* ---------- 單字本 ---------- */
+function renameAt(el,d,btn,after,cls='rename'){const inp=document.createElement('input');inp.className=cls;inp.value=deckName(d);inp.maxLength=30;inp.setAttribute('aria-label','單字本名稱');el.replaceWith(inp);if(btn)btn.hidden=true;inp.focus();inp.select();
+ let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==deckName(d)){S.decks[d]=v;save();toast('已改名')}after()};
+ inp.onclick=e=>e.stopPropagation();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}
 const PEN=I('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="M13 7l4 4"/>'),PLUS=I('<path d="M12 5v14M5 12h14"/>');
 const bookIds=()=>[...new Set(WORDS.map(w=>w.d))];
 function books(){const ids=bookIds(),now=Date.now();
  const row=(d,i)=>{const ws=d==='all'?WORDS:WORDS.filter(w=>w.d===d),due=ws.filter(isDue).length,on=S.set.deck===d;
-  return`<div class="bk${on?' on':''}"><button class="bsel" data-pick="${esc(d)}" aria-pressed="${on}"><span class="no" style="background:${d==='all'?'var(--ink)':COL[i%COL.length]}">${ws.length}</span><span class="bt"><b>${d==='all'?'全部一起':esc(deckName(d))}</b><small>${due?due+' 個待複習':ws.filter(seen).length?'今天沒有到期':'還沒開始'}</small></span><span class="ck">${CHK}</span></button>${d==='all'?'':`<a class="arr" href="#words" data-open="${esc(d)}" aria-label="看單字">${ARR}</a>`}</div>`};
+  return`<div class="bk${on?' on':''}"><button class="bsel" data-pick="${esc(d)}" aria-pressed="${on}"><span class="no" style="background:${d==='all'?'var(--ink)':COL[i%COL.length]}">${ws.length}</span><span class="bt"><b>${d==='all'?'全部一起':esc(deckName(d))}</b><small>${due?due+' 個待複習':ws.filter(seen).length?'今天沒有到期':'還沒開始'}</small></span><span class="ck">${CHK}</span></button>${d==='all'?'<span class="pen ph0"></span><span class="arr ph0"></span>':`<button class="pen" data-ren="${esc(d)}" aria-label="改名">${PEN}</button><a class="arr" href="#words" data-open="${esc(d)}" aria-label="看單字">${ARR}</a>`}</div>`};
  render(`<div class="ph"><h2>單字本</h2><span>06<i>／07</i></span></div>
 <p class="sh">要複習哪一本</p><div class="books stag">${['all',...ids].map(row).join('')}</div>
 <a class="btn pri wide" href="#import">${PLUS} 匯入單字</a>
 <section class="blk"><p class="sh">備份</p><textarea id="bk" placeholder="貼上備份碼後按還原"></textarea><div class="row"><button class="btn ghost" id="rs">還原</button><button class="btn w" id="cp" style="margin-left:auto">複製備份碼</button></div></section>`);
  main.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.set.deck=b.dataset.pick;save();FC.i=0;main.querySelectorAll('.bk').forEach(r=>{const on=r.querySelector('[data-pick]')===b;r.classList.toggle('on',on);r.querySelector('[data-pick]').setAttribute('aria-pressed',on)});sfx&&sfx(true)});
+ main.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const d=b.dataset.ren,row=b.closest('.bk');renameAt(row.querySelector('.bt b'),d,b,books,'rename sm')});
  main.querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>{S.set.deck=a.dataset.open;save();FC.i=0});
  $('#cp').onclick=async()=>{const t=JSON.stringify(S);$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){$('#bk').select();toast('請手動複製')}};
  $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');books()}catch(e){toast('備份碼格式不對')}}}
@@ -1007,9 +1016,7 @@ function words(){const ws=deckWords(),now=Date.now(),d=S.set.deck,mine=d!=='all'
 <div class="grid stag">${ws.map(w=>{const s=st(w);return`<button class="wt" style="${tc(w)}" data-say="${esc(say(w))}"><div class="top"><span class="wp">${pic(w)}</span><span class="st${s[1]}">${s[0]}</span></div><div><div class="kana jp">${pitch(w)}</div><div class="j">${esc(w.j)}</div>${w.z!==w.j?`<div class="z">${esc(w.z)}</div>`:''}</div></button>`}).join('')}</div>
 ${AI&&ws.some(w=>!w.p&&!w.s)?'<div class="row" style="justify-content:center"><button class="btn ghost" id="ico">畫上圖示</button></div>':''}${mine?'<div class="row" style="justify-content:center;margin-top:64px"><button class="lnk del" id="delb">刪除這本單字本</button></div>':''}`);
  const ib=$('#ico');if(ib)ib.onclick=()=>drawIcons(ws.filter(w=>!w.p&&!w.s),ib);
- const rn=$('#ren');if(rn)rn.onclick=()=>{const h=$('#bt'),inp=document.createElement('input');inp.className='rename';inp.value=deckName(d);inp.maxLength=30;inp.setAttribute('aria-label','單字本名稱');h.replaceWith(inp);rn.hidden=true;inp.focus();inp.select();
-  let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==deckName(d)){S.decks[d]=v;save();toast('已改名')}words()};
-  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)};
+ const rn=$('#ren');if(rn)rn.onclick=()=>renameAt($('#bt'),d,rn,words);
  const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='再按一次確定刪除'}}}
 
 async function drawIcons(list,btn){if(!AI||!list.length)return;btn.disabled=true;btn.innerHTML='<span class="spin"></span> 畫圖中';
