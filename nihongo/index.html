@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>単語 聽寫練習</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* VOICE: Swiss International — flat, factual, generous spacing; a study tool.
    IDEA: transit signage — coloured roundels, heavy rules, flat pill tags, arrow circles.
@@ -266,17 +266,136 @@ input[type=range]{width:100%;accent-color:var(--y);height:32px}
 .warn .btn{border-color:#111;color:#111}.warn .btn:hover{background:#111;color:var(--o)}
 .toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-16px);background:var(--ink);color:#111;padding:8px 20px;border-radius:999px;font-weight:700;z-index:40;opacity:0;transition:opacity .25s,transform .35s var(--out);pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---- refinement: one size system, concentric radii, centred labels ---- */
+:root{--f:"Inter Tight","SF Pro Text","Helvetica Neue",Helvetica,Arial,"PingFang TC","Noto Sans TC",sans-serif;--hair:rgba(255,255,255,.12)}
+body{font-size:17px}
+h2{font:700 34px/1.5 var(--f);margin-bottom:20px}
+h3{font:600 22px/1.5 var(--f)}
+.q{font:600 22px/1.5 var(--f)}
+header{background:rgba(12,12,12,.78);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px);border-bottom:.5px solid var(--hair)}
+nav{gap:4px}
+nav a{display:inline-flex;align-items:center;height:34px;padding:0 14px;border:0;font:600 14px/1 var(--f);letter-spacing:.06em;color:var(--mute)}
+nav a:hover{color:var(--ink);background:var(--s1)}
+nav a.on{background:var(--ink);color:#111}
+.logo{font-size:20px}
+/* buttons */
+.btn{height:50px;min-height:0;padding:0 24px;border-width:1.5px;font:600 17px/1 var(--f);letter-spacing:.06em;gap:8px}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.sm{height:36px;padding:0 16px;font-size:15px}
+.btn.ghost{border-color:rgba(255,255,255,.28)}
+.btn.ghost:hover{border-color:var(--ink)}
+.row{gap:10px}
+.circ{width:44px;height:44px;border-width:1.5px}
+.circ svg{width:20px;height:20px}
+.pills{gap:6px;margin-bottom:24px}
+.pill{display:inline-flex;align-items:center;height:36px;min-height:0;padding:0 16px;border-width:1.5px;font:600 15px/1 var(--f);letter-spacing:.06em}
+.chip{height:36px;padding:0 16px;border-width:1.5px;font:600 15px/1 var(--f)}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-width:1.5px;border-color:rgba(255,255,255,.28);font:600 13px/1 var(--f)}
+.st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-width:1.5px;font:600 12px/1 var(--f)}
+/* segmented control with sliding thumb */
+.seg{position:relative;display:flex;flex-wrap:nowrap;gap:0;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;background:var(--s1);border-radius:999px;padding:3px;margin:0 0 24px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{position:relative;z-index:1;flex:none;height:34px;min-height:0;border:0;padding:0 16px;border-radius:999px;background:none;font:600 15px/1 var(--f);letter-spacing:.06em;color:var(--mute);transition:color .3s}
+.seg button:hover{background:none;color:var(--ink)}
+.seg button.on{background:none;color:#111}
+.seg .th{position:absolute;left:0;top:3px;height:34px;border-radius:999px;background:var(--ink);transition:transform .4s var(--out),width .4s var(--out)}
+/* home */
+.hero{border-bottom-width:1px;border-color:var(--hair);padding-bottom:20px}
+.sqs{gap:10px}
+.sq{border-radius:24px;padding:18px;min-height:164px}
+.sq>span{font:600 15px/1.5 var(--f)}
+.menu{border-bottom:1px solid var(--hair)}
+.mrow{border-top:1px solid var(--hair);padding:12px 0;gap:14px}
+.mrow:first-child{border-top-color:var(--ink)}
+.mrow .no{width:44px;height:44px;font:600 17px/1 var(--f)}
+.mrow .lb{font:700 clamp(24px,4vw,40px)/1.5 var(--f)}
+.mrow .ct{font:600 15px/1 var(--f)}
+.mrow .arr{width:40px;height:40px;border-width:1.5px}
+.arr svg{width:18px;height:18px}
+/* inset grouped list (settings) */
+.set{border-top:0;padding-top:0;margin-top:44px}
+.sh{font:600 13px/1.5 var(--f);color:var(--mute);margin:0 0 8px 16px}
+.list{background:var(--s1);border-radius:22px;overflow:hidden}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;background:none;border:0;color:var(--ink);font:500 17px/1.3 var(--f);letter-spacing:.06em;text-align:left;position:relative;margin:0;transition:background .2s}
+.li+.li::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--hair)}
+button.li:active,label.li:active{background:var(--s2)}
+.li.col{flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:12px 16px}
+.lrow{display:flex;justify-content:space-between;align-items:center}
+.val{color:var(--mute);display:flex;align-items:center;gap:6px;font:500 17px/1 var(--f)}
+.val select{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;width:auto;max-width:44vw;color:var(--mute);font:500 17px/1.3 var(--f);text-align:right;text-align-last:right;cursor:pointer}
+.chev{color:var(--mute);display:grid;place-items:center}.chev svg{width:16px;height:16px}
+.li.act{color:var(--y)}.li.act .chev{color:var(--y)}
+.slider{display:flex;align-items:center;gap:12px;font:500 13px/1 var(--f);color:var(--mute)}
+/* iOS slider */
+input[type=range]{--v:50%;-webkit-appearance:none;appearance:none;flex:1;height:32px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--y) var(--v),var(--s2) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-12px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--s2)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--y)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+/* iOS switch 51×31 */
+.sw{width:auto;min-height:0;flex:none}
+.sw i{width:51px;height:31px;border:0;background:#3a3a3c;border-radius:999px}
+.sw i::after{left:2px;top:2px;width:27px;height:27px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.sw[aria-pressed=true] i{background:var(--g)}.sw[aria-pressed=true] i::after{transform:translateX(20px);background:#fff}
+.setbox{max-width:420px;margin-bottom:28px}
+/* exercise */
+.track{height:6px}
+.combo{font:600 15px/1 var(--f)}
+.opts{gap:10px}
+.opt{min-height:60px;border-radius:20px;border-width:1.5px;padding:14px 20px;font:600 20px/1.3 var(--jp)}
+.opt small{font:500 13px/1.3 var(--f)}
+.opt.zh{font:600 17px/1.4 var(--f);border-radius:20px}
+.opt.sp{border-radius:20px;gap:2px}
+.opts.pics .opt{border-radius:24px}
+.pic{border-radius:32px}
+.play{width:120px;height:120px}
+.play svg{width:44px;height:44px}
+.slow{width:56px;height:56px;border-width:1.5px;font:600 14px/1 var(--f)}
+.mini{width:36px;height:36px}.mini svg{width:16px;height:16px}
+.prev{font-size:15px}
+/* word card / tiles */
+.introbar .play,.introbar .slow{width:50px;height:50px}.introbar .play svg{width:22px;height:22px}.introbar .slow{font-size:13px}
+.kj{font-size:24px}.zh{font-size:17px}
+.note{font-size:15px}
+.grid{gap:10px}
+.wt{border-radius:24px;padding:16px;min-height:220px}
+.wt .wp svg{width:48px;height:48px}
+/* feedback sheet */
+.fb{border-radius:28px 28px 0 0;padding:20px max(4vw,20px) calc(20px + env(safe-area-inset-bottom))}
+.fb .ic{width:44px;height:44px;border-width:1.5px}
+.fb .ic svg{width:20px;height:20px}
+.fb h3{font:700 20px/1.3 var(--f)}
+.fb .w{font:600 17px/1.5 var(--jp)}
+.diff{border-radius:16px}
+.cat{display:inline-flex;align-items:center;height:28px;padding:0 12px;font:600 13px/1 var(--f)}
+/* flashcards */
+.face{border-radius:32px;padding:24px}
+.grades{gap:8px}
+.grades button{height:60px;min-height:0;border-radius:18px;padding:0 4px;font:600 16px/1.2 var(--f);letter-spacing:.06em}
+.grades small{font:500 12px/1.3 var(--f);margin-top:2px}
+/* stats */
+.blk{border-top:1px solid var(--hair)}
+.brow{border-top:.5px solid var(--hair)}
+.brow .b{height:8px}
+.tips li{border-top:.5px solid var(--hair)}
+.tips li::before{width:32px;height:32px;font:600 15px/1 var(--f)}
+.tips li{padding-left:48px}
+.empty{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+select,textarea,.tin{border-width:1.5px;border-radius:16px}
+.sheet>div{border-radius:28px}
+.warn{border-radius:22px}
 @media(max-width:760px){.two{grid-template-columns:1fr;gap:0}.set .g{grid-template-columns:1fr}}
 @media(max-width:600px){.wc{grid-template-columns:1fr;gap:20px}.wc .pic{max-width:180px}
 .sqs{gap:8px}.sq{min-height:132px;padding:14px}.sq>span{font-size:13px}
-.mrow{gap:12px;padding:12px 0}.mrow .arr{width:40px;height:40px}
+.mrow{gap:12px}.mrow .no{width:40px;height:40px}.mrow .arr{width:36px;height:36px}
 .pw{grid-template-columns:1fr}.pw .pic{max-width:210px;margin:auto;width:100%}
-.opt{font-size:19px;min-height:60px;padding:10px 20px}.opt.zh{font-size:16px}
+.opt{font-size:18px;min-height:56px;padding:12px 18px}.opt.zh{font-size:16px}
 .play{width:112px;height:112px}
 .fb>div{grid-template-columns:auto minmax(0,1fr)}.fb .btn{grid-column:1/-1;grid-row:auto;width:100%}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wt{min-height:200px;padding:14px;border-radius:22px}
 .res thead{display:none}.res tr{display:grid;gap:6px;padding:12px 0}.res td{border:0;padding:0}.res tr+tr{border-top:1px solid var(--line)}
-.grades{gap:6px}.grades button{font-size:14px}}
+.grades{gap:6px}.grades button{font-size:15px}.end .btn,.empty .btn{flex:1 1 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -512,14 +631,16 @@ function burst(el){if(calm()||!el)return;const c=['var(--y)','var(--p)','var(--g
  for(let i=0;i<32;i++){const s=document.createElement('i'),a=Math.random()*Math.PI*2,d=90+Math.random()*170;s.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-70}px;--r:${Math.random()*720-360}deg;background:${c[i%6]};animation-delay:${Math.random()*90}ms${i%3?';border-radius:50%':''}`;box.appendChild(s)}
  el.appendChild(box);setTimeout(()=>box.remove(),1500)}
 function countUp(root=main){root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n;if(calm()||!to){el.textContent=to;return}const t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/700);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
-function render(html,cls='vin'){main.innerHTML=html;main.classList.remove('vin','xin');void main.offsetWidth;main.classList.add(cls);main.querySelectorAll('.stag').forEach(g=>[...g.children].forEach((e,i)=>e.style.setProperty('--i',i)));countUp()}
+function render(html,cls='vin'){main.innerHTML=html;main.classList.remove('vin','xin');void main.offsetWidth;main.classList.add(cls);main.querySelectorAll('.stag').forEach(g=>[...g.children].forEach((e,i)=>e.style.setProperty('--i',i)));countUp();thumbs()}
+function thumbs(){document.querySelectorAll('.seg').forEach(s=>{let t=s.querySelector('.th');const fresh=!t;if(fresh){t=document.createElement('i');t.className='th';t.style.transition='none';s.prepend(t)}const on=s.querySelector('button.on');if(!on){t.style.width='0';return}t.style.width=on.offsetWidth+'px';t.style.transform=`translateX(${on.offsetLeft-3}px)`;if(fresh){void t.offsetWidth;t.style.transition=''}if(on.offsetLeft<s.scrollLeft||on.offsetLeft+on.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollTo({left:on.offsetLeft-24,behavior:'smooth'})})}
+addEventListener('resize',()=>thumbs());
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
 
 /* ---------- 圖示 ---------- */
 const I=(d,f)=>`<svg viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const SPK=I('<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>');
 const ARR=I('<path d="M7 17 17 7M8 7h9v9"/>'),LEFT=I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),RIGHT=I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
- CHK=I('<path d="M5 12.5 10 17 19 7"/>'),XX=I('<path d="M6 6l12 12M18 6 6 18"/>'),CLOSE=I('<path d="M7 7l10 10M17 7 7 17"/>');
+ CHK=I('<path d="M5 12.5 10 17 19 7"/>'),CHEV=I('<path d="M9 5l7 7-7 7"/>'),XX=I('<path d="M6 6l12 12M18 6 6 18"/>'),CLOSE=I('<path d="M7 7l10 10M17 7 7 17"/>');
 
 /* ---------- 共用元件 ---------- */
 const tc=w=>`background:${w.col};--t:${w.col}`;const MC=['var(--y)','var(--p)','var(--g)','var(--o)','var(--b)','var(--r)','var(--y)'];
@@ -537,7 +658,7 @@ const autoPlay=w=>setTimeout(()=>speak(say(w)),350);
 
 /* ---------- 題型 ---------- */
 const EX={
-intro(w,el,done){el.innerHTML=`<p class="q">新單字</p>${wordCard(w)}<div class="row"><button class="play" style="width:72px;height:72px" data-say="${esc(say(w))}" aria-label="播放">${SPK}</button><button class="slow" data-say="${esc(say(w))}" data-slow="1" aria-label="慢速播放">0.5×</button><button class="btn pri" id="go" style="margin-left:auto">繼續</button></div>`;
+intro(w,el,done){el.innerHTML=`<p class="q">新單字</p>${wordCard(w)}<div class="row introbar"><button class="play" data-say="${esc(say(w))}" aria-label="播放">${SPK}</button><button class="slow" data-say="${esc(say(w))}" data-slow="1" aria-label="慢速播放">0.5×</button><button class="btn pri" id="go" style="margin-left:auto">繼續</button></div>`;
  autoPlay(w);$('#go').onclick=()=>done(true,null,true)},
 pic2word(w,el,done){const o=shuffle([w,...distract(w,3)]);
  el.innerHTML=`<p class="q">選出圖片的單字</p><div class="pw"><div class="pic" style="${tc(w)}">${pic(w)}</div><div class="opts">${o.map(x=>`<button class="opt"><span>${esc(clean(x.k))}</span><small>${esc(x.j)}</small></button>`).join('')}</div></div>`;
@@ -600,13 +721,14 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.fil
 <div class="sqs stag"><a class="sq" style="background:var(--y)" href="#review"><span>待複習</span><b data-n="${due}">0</b></a><a class="sq" style="background:#D2D2D2" href="#learn"><span>新單字</span><b data-n="${nw}">0</b></a><a class="sq" style="background:var(--o)" href="#stats"><span>記得穩</span><b data-n="${strong}">0</b></a></div>
 ${deckPills()}
 <div class="menu stag">${items.map((m,i)=>`<a class="mrow" href="${m[1]}"><span class="no" style="background:${MC[i]}">${i+1}</span><span class="lb">${m[0]}</span><span class="ct">${m[2]}</span><span class="arr">${ARR}</span></a>`).join('')}</div>
-<section class="set"><h3>聲音</h3><div class="g">
-<div><label for="vs">日文語音</label><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select></div>
-<div><label for="rt">語速 <span id="rv">${S.set.rate}</span></label><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}"></div>
-<button class="sw" id="sf" aria-pressed="${S.set.sfx}">答題音效<i></i></button>
-<div class="row" style="margin:0;justify-content:flex-end"><button class="btn ghost" id="hp">沒有聲音？</button><button class="btn pri" data-say="しゅうり、しょうかい、カット">${SPK} 試聽</button></div></div></section>`);
+<section class="set"><p class="sh">聲音</p><div class="list">
+<label class="li" for="vs"><span>日文語音</span><span class="val"><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select><span class="chev">${CHEV}</span></span></label>
+<div class="li col"><div class="lrow"><span>語速</span><span class="val" id="rv">${S.set.rate}×</span></div><div class="slider"><span>慢</span><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}" aria-label="語速" style="--v:${(S.set.rate-.5)/.7*100}%"><span>快</span></div></div>
+<div class="li"><span>答題音效</span><button class="sw" id="sf" aria-pressed="${S.set.sfx}" aria-label="答題音效"><i></i></button></div>
+<button class="li act" data-say="しゅうり、しょうかい、カット">試聽發音<span class="chev">${SPK}</span></button>
+<button class="li" id="hp">聽不到聲音？<span class="chev">${CHEV}</span></button></div></section>`);
  $('#vs').onchange=e=>{S.set.voice=e.target.value;save();speak('こんにちは')};
- $('#rt').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate;save()};
+ $('#rt').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate+'×';e.target.style.setProperty('--v',(S.set.rate-.5)/.7*100+'%');save()};
  $('#sf').onclick=e=>{S.set.sfx=!S.set.sfx;save();e.currentTarget.setAttribute('aria-pressed',S.set.sfx);if(S.set.sfx)sfx(true)};
  $('#hp').onclick=()=>help('manual');const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
 
@@ -657,7 +779,7 @@ function drawCard(first,dir=1){const w=FC.list[FC.i];if(!w){render('<div class="
 
 function dictation(){const n=S.set.count;
  render(`<h2>聽寫測驗</h2>${deckPills()}<div class="seg" role="group" aria-label="題數">${[10,20,0].map(c=>`<button class="${n===c?'on':''}" data-cnt="${c}">${c?c+' 題':'全部'}</button>`).join('')}</div>
-<div style="max-width:320px;margin-bottom:28px"><button class="sw" id="tw" aria-pressed="${S.set.twice}">每題唸兩次<i></i></button></div>
+<div class="list setbox"><div class="li"><span>每題唸兩次</span><button class="sw" id="tw" aria-pressed="${S.set.twice}" aria-label="每題唸兩次"><i></i></button></div></div>
 <button class="btn pri" id="st">開始考試</button>`);
  main.querySelectorAll('[data-cnt]').forEach(b=>b.onclick=()=>{S.set.count=+b.dataset.cnt;save();main.querySelectorAll('[data-cnt]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#tw').onclick=e=>{S.set.twice=!S.set.twice;save();e.currentTarget.setAttribute('aria-pressed',S.set.twice)};
@@ -748,7 +870,7 @@ function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';SES=null;sto
  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+v;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){const b=s.classList.contains('slow')?s.parentElement.querySelector('.play'):s;speak(s.dataset.say,s.dataset.slow?.55:undefined,b)}
+document.addEventListener('click',e=>{if(e.target.closest('.seg'))setTimeout(thumbs);const s=e.target.closest('[data-say]');if(s){const b=s.classList.contains('slow')?s.parentElement.querySelector('.play'):s;speak(s.dataset.say,s.dataset.slow?.55:undefined,b)}
  const d=e.target.closest('[data-deck]');if(d){S.set.deck=d.dataset.deck;save();FC.i=0;route()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(x=>x.remove());
  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
