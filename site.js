@@ -85,10 +85,12 @@ function paintDots(block, amount = 1) {
 function animateDots(block, duration = 1100) {
   if (reduceMotion) { paintDots(block, 1); return; }
   const start = performance.now();
+  block._animating = true;
   const step = now => {
     const t = clamp((now - start) / duration);
     paintDots(block, ease(t));
     if (t < 1) requestAnimationFrame(step);
+    else block._animating = false;
   };
   requestAnimationFrame(step);
 }
@@ -231,6 +233,7 @@ function onScroll() {
     const a = clamp(p);
     if (heroCenter) {
       heroCenter.style.opacity = (1 - clamp(a * 3)).toFixed(3);
+      heroCenter.style.visibility = a >= 0.34 ? 'hidden' : '';   // faded out: stop painting the big scaled canvas
       heroCenter.style.scale = (1 + a * 2.5).toFixed(3);
     }
     if (heroBottom) {
@@ -265,6 +268,25 @@ function onScroll() {
     });
   }
 }
+
+/* Safety net: when scrolling stops (or the tab/page comes back), redraw every dot sign in its
+   final state. Fast scroll-backs or a tab switch could leave a canvas half painted. */
+function settleDots() {
+  dotBlocks.forEach(block => {
+    const d = block._dots;
+    if (!d || block._animating) return;
+    let amount = null;
+    if (scrollDriven.has(block)) amount = clamp(block._progress || 0);
+    else if (block._revealed || reduceMotion) amount = 1;
+    if (amount === null) return;
+    d.shown = -1;
+    paintDots(block, amount);
+  });
+}
+let settleTimer;
+window.addEventListener('scroll', () => { clearTimeout(settleTimer); settleTimer = setTimeout(settleDots, 140); }, { passive: true });
+window.addEventListener('pageshow', () => { settleDots(); onScroll(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { settleDots(); onScroll(); } });
 
 if (hero || parallax.length) {
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
