@@ -380,7 +380,9 @@ if (lightbox && typeof lightbox.showModal === 'function') {
   lightbox.addEventListener('click', event => {
     if (event.target === lightbox) lightbox.close();
   });
-  lightbox.addEventListener('close', () => image.removeAttribute('src'));
+  lightbox.addEventListener('close', () => {
+    if (!lightbox.open) image.removeAttribute('src');
+  });
 }
 
 /* ───────── Calendar marquee: duplicate the strip for a seamless loop ───────── */
