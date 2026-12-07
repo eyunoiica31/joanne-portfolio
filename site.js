@@ -12,7 +12,7 @@ const dotBlocks = Array.from(document.querySelectorAll('.dot-type[data-text]'));
 function layoutDots(block) {
   const lines = block.dataset.text.split('|');
   const cols = Number(block.dataset.cols || 90);
-  const family = 'Outfit, "Noto Sans TC", system-ui, sans-serif';
+  const family = '"Inter Tight", "Noto Sans TC", system-ui, sans-serif';
   const probe = document.createElement('canvas').getContext('2d');
   probe.font = `800 100px ${family}`;
   const widest = Math.max(...lines.map(line => probe.measureText(line).width));
@@ -173,8 +173,7 @@ const parallax = Array.from(document.querySelectorAll('[data-speed]'));
 const flight = bubbles.map((b, i) => {
   const x = parseFloat(b.style.getPropertyValue('--x')) - 50;
   const y = parseFloat(b.style.getPropertyValue('--y')) - 50;
-  const len = Math.hypot(x, y) || 1;
-  return { el: b, dx: x / len, dy: y / len, depth: 0.7 + ((i * 37) % 10) / 10 };
+  return { el: b, x, y, r: Math.hypot(x, y) || 1, t: Math.atan2(y, x), depth: 0.7 + ((i * 37) % 10) / 10 };
 });
 
 let ticking = false;
@@ -187,12 +186,17 @@ function onScroll() {
     const p = clamp(-rect.top / (hero.offsetHeight - vh));
     const a = clamp(p);                    // phase A: fly-through
     const stageW = flyStage.clientWidth;
+    const unit = stageW / 100;
+    const swirl = ease(a) * 2.2;                  // the whole ring turns as it opens
     flight.forEach(f => {
       const k = a * a;
-      const z = 1 + k * 5.5 * f.depth;
-      const push = k * stageW * 0.95 * f.depth;
-      f.el.style.translate = `calc(-50% + ${(f.dx * push).toFixed(1)}px) calc(-50% + ${(f.dy * push).toFixed(1)}px)`;
-      f.el.style.scale = z.toFixed(3);
+      const r = (f.r + k * 95 * f.depth) * unit;
+      const t = f.t + swirl * (0.75 + f.depth * 0.35);
+      const dx = Math.cos(t) * r - f.x * unit;
+      const dy = Math.sin(t) * r - f.y * unit;
+      f.el.style.translate = `calc(-50% + ${dx.toFixed(1)}px) calc(-50% + ${dy.toFixed(1)}px)`;
+      f.el.style.scale = (1 + k * 5.5 * f.depth).toFixed(3);
+      f.el.style.rotate = `${(swirl * 40 * f.depth).toFixed(1)}deg`;
       f.el.style.opacity = (1 - clamp((a - 0.7) / 0.3)).toFixed(3);
       f.el.style.pointerEvents = a > 0.2 ? 'none' : '';
     });

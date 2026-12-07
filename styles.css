@@ -1,8 +1,9 @@
 @font-face {
-  font-family: Outfit;
-  src: url("assets/fonts/outfit-latin.woff2") format("woff2");
+  font-family: "Inter Tight";
+  src: url("assets/fonts/inter-tight-latin.woff2") format("woff2");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 800;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   font-display: swap;
 }
 @font-face {
@@ -34,7 +35,7 @@
   --sun: #ffb347;
   --text-muted: #4a4540;
   --line: #17130e26;
-  --sans: Outfit, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --sans: "Inter Tight", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --serif: "Instrument Serif", "Bodoni 72", Didot, Georgia, serif;
   --gutter: clamp(1rem, 4vw, 4rem);
   --radius: 1.75rem;
@@ -51,14 +52,15 @@ body {
   background: var(--grey) var(--dots);
   background-size: var(--dot-size);
   font-family: var(--sans);
-  line-height: 1.7;
+  line-height: 1.5;
+  letter-spacing: .04em;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 p, h1, h2, h3, h4, figure, dl, dd, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.5; letter-spacing: .04em; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 ::selection { background: var(--lilac); color: var(--ink); }
@@ -84,7 +86,7 @@ button { font: inherit; color: inherit; }
 .pill-nav a {
   display: inline-flex; align-items: center; min-height: 2.75rem;
   padding: .3rem 1.05rem; border-radius: 99px;
-  background: var(--paper); font-weight: 600; font-size: 1rem; letter-spacing: -.02em;
+  background: var(--paper); font-weight: 600; font-size: 1rem; letter-spacing: .04em;
   box-shadow: 0 0 0 1px #17130e14, 0 6px 16px #17130e1f;
   transition: transform .2s ease, background-color .2s ease;
 }
@@ -92,7 +94,7 @@ button { font: inherit; color: inherit; }
 .pill-nav a[aria-current] { background: var(--ink); color: var(--paper); }
 .pill-nav .pill-logo {
   background: var(--ink); color: var(--paper);
-  font-weight: 700; font-size: 1.3rem; letter-spacing: -.045em;
+  font-weight: 700; font-size: 1.3rem; letter-spacing: .04em;
   padding-inline: 1.05rem 1.15rem;
 }
 .pill-nav .pill-cta { background: var(--lilac); }
@@ -124,7 +126,7 @@ button { font: inherit; color: inherit; }
 .button .arrow::after { color: var(--ink); }
 .button-light .arrow, .button-lilac .arrow { background: var(--ink); }
 .button-light .arrow::after, .button-lilac .arrow::after { color: var(--paper); }
-.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 
 /* ───────── Dot-matrix type ───────── */
 .dot-type { display: block; width: 100%; color: var(--ink); }
@@ -280,7 +282,7 @@ button { font: inherit; color: inherit; }
 
 /* ───────── About ───────── */
 .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem 4rem; }
-.about-lead { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600; line-height: 1.35; }
+.about-lead { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600; line-height: 1.5; }
 .about-lead em { font-family: var(--serif); font-weight: 400; }
 .about-copy { display: grid; gap: 1rem; font-size: 1.02rem; }
 .approach { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 3rem; }
@@ -303,7 +305,7 @@ button { font: inherit; color: inherit; }
 }
 .page-hero .container { display: grid; gap: 1.5rem; }
 .page-hero .dot-type { max-width: 22rem; }
-.page-hero h1 { font-size: clamp(2rem, 5.2vw, 4rem); letter-spacing: -.02em; max-width: 22ch; }
+.page-hero h1 { font-size: clamp(2rem, 5.2vw, 4rem); letter-spacing: .04em; max-width: 22ch; }
 .page-hero .summary { max-width: 44rem; font-size: clamp(1.05rem, 1.6vw, 1.25rem); font-weight: 500; }
 .crumbs { display: flex; flex-wrap: wrap; gap: .4rem; }
 
@@ -340,7 +342,7 @@ button { font: inherit; color: inherit; }
 .case-top { padding-top: 7rem; background: var(--dots) 0 0 / var(--dot-size), linear-gradient(180deg, var(--grey) 0%, var(--grey) 50%, var(--orange-soft) 100%); }
 .case-heading { display: grid; gap: 1.5rem; padding-bottom: 2rem; }
 .case-intro { display: grid; gap: 1rem; }
-.case-intro h1 { font-size: clamp(2rem, 5.2vw, 4rem); letter-spacing: -.02em; }
+.case-intro h1 { font-size: clamp(2rem, 5.2vw, 4rem); letter-spacing: .04em; }
 .case-summary { max-width: 44rem; font-size: clamp(1.05rem, 1.6vw, 1.25rem); font-weight: 500; }
 .case-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .back-link { display: inline-flex; align-items: center; gap: .4rem; justify-self: start; min-height: 2.4rem; padding: .2rem 1rem; border-radius: 99px; background: var(--paper); font-weight: 600; font-size: .9rem; }
@@ -427,7 +429,7 @@ button { font: inherit; color: inherit; }
 .sticker figcaption {
   justify-self: start; margin: -1rem 0 0 1rem; position: relative; z-index: 1;
   padding: .3rem .9rem; border-radius: 99px; background: var(--ink); color: var(--paper);
-  font-size: .8rem; font-weight: 600; line-height: 1.4; max-width: calc(100% - 2rem);
+  font-size: .8rem; font-weight: 600; line-height: 1.5; max-width: calc(100% - 2rem);
 }
 
 /* Process timeline */
@@ -452,7 +454,7 @@ button { font: inherit; color: inherit; }
 /* Quote takes the page colour */
 .quote { position: relative; overflow: hidden; isolation: isolate; background: var(--bg); color: var(--fg); padding-top: clamp(2.8rem, 6vw, 4rem); }
 .quote::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle, #ffffff6b 1.2px, transparent 1.7px) 0 0 / 18px 18px; }
-.quote-mark { position: absolute; top: -.6rem; left: 1.2rem; font-family: var(--serif); font-style: italic; font-size: 7rem; line-height: 1; opacity: .35; }
+.quote-mark { position: absolute; top: -.6rem; left: 1.2rem; font-family: var(--sans); font-weight: 800; font-size: 6rem; line-height: 1; opacity: .35; }
 .quote p { max-width: 40rem; }
 
 /* Original report, folded away */
@@ -485,7 +487,7 @@ button { font: inherit; color: inherit; }
 .statement-circle { width: min(42vmin, 20rem); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 20px 60px #17130e40; will-change: transform; }
 .statement-circle img { width: 100%; height: 100%; object-fit: cover; }
 .hero-statement .dot-type { width: min(86vw, 52rem); }
-.statement-copy { grid-area: 3 / 1; font-size: clamp(1.15rem, 2.4vw, 1.7rem); font-weight: 600; line-height: 1.45; max-width: 44rem; opacity: 0; text-wrap: balance; }
+.statement-copy { grid-area: 3 / 1; font-size: clamp(1.15rem, 2.4vw, 1.7rem); font-weight: 600; line-height: 1.5; max-width: 44rem; opacity: 0; text-wrap: balance; }
 .hero-statement > :nth-child(1) { grid-area: 1 / 1; }
 .hero-statement > :nth-child(2) { grid-area: 2 / 1; }
 .hero-bottom { position: relative; z-index: 2; }
@@ -516,10 +518,10 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .pill-light { background: var(--paper); color: var(--ink); }
 .section-dark .section-sub p { color: #e9e2d6; }
 .calendar-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-.about-copy { max-width: 52rem; margin-top: 1.75rem; font-size: clamp(1.1rem, 1.8vw, 1.35rem); font-weight: 500; line-height: 1.75; }
+.about-copy { max-width: 52rem; margin-top: 1.75rem; font-size: clamp(1.1rem, 1.8vw, 1.35rem); font-weight: 500; line-height: 1.5; }
 
 /* original case pages: the uppercase eyebrow becomes a pill like everywhere else */
-.case-intro .eyebrow { justify-self: start; display: inline-flex; align-items: center; min-height: 2.2rem; padding: .2rem .9rem; border-radius: 99px; background: var(--lilac); font-size: .85rem; letter-spacing: 0; text-transform: none; }
+.case-intro .eyebrow { justify-self: start; display: inline-flex; align-items: center; min-height: 2.2rem; padding: .2rem .9rem; border-radius: 99px; background: var(--lilac); font-size: .85rem; letter-spacing: .04em; text-transform: none; }
 .case-heading { padding-top: .5rem; }
 
 /* ───────── Cut-out mockups: devices sit on the page, not in a white box ───────── */

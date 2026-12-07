@@ -18,7 +18,7 @@
 | `.nojekyll` | 讓 GitHub Pages 直接發佈這組靜態檔案 |
 | `README.md` | 專案架構、預覽和發佈方式 |
 
-三款網頁字體 Outfit、Noto Sans TC 和 Instrument Serif Italic 已放在 `assets/fonts/`。功能圖示使用系統字形，網站圖示則來自 `assets/mark.png`。
+網頁字體 Inter Tight、Noto Sans TC 和 Instrument Serif Italic 已放在 `assets/fonts/`。功能圖示使用系統字形，網站圖示則來自 `assets/mark.png`。
 
 ## 在本機預覽
 
