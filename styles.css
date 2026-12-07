@@ -827,3 +827,24 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .section-orange .section-sub h2.pill-dark { background: var(--paper); color: var(--ink); }
 .pill-nav a[href$="#ai"][aria-current]:not(:hover):not(:focus-visible) { color: var(--paper); }
 .pill-orange { color: var(--paper); }
+
+/* lightbox: the whole image fits the screen at once (portrait fills top to bottom), no white frame or scrolling */
+.lightbox {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+  border-radius: 0; background: transparent; overflow: hidden;
+  display: none; place-items: center;
+}
+.lightbox[open] { display: grid; }
+.lightbox::backdrop { background: #142019eb; }
+.lightbox-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2;
+  padding: .9rem 1rem; background: none; pointer-events: none;
+}
+.lightbox-top > * { pointer-events: auto; }
+.lightbox-top p { padding: .35rem .9rem; border-radius: 99px; background: var(--paper); color: var(--ink); }
+.lightbox-top p:empty { visibility: hidden; }
+.lightbox img {
+  width: auto; height: auto; max-width: calc(100vw - 2rem); max-height: 100dvh;
+  object-fit: contain; border-radius: .4rem; box-shadow: 0 20px 60px #0000004d;
+}
+@media (min-aspect-ratio: 1/1) { .lightbox img { max-width: calc(100vw - 18rem); } }
