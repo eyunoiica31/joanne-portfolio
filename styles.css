@@ -508,3 +508,16 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
   .hero-statement { display: none; }
   html.js [data-reveal] { opacity: 1; translate: none; transition: none; }
 }
+
+/* ───────── Clean-up: one way of titling sections ───────── */
+.section-sub { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.section-sub h2.pill { font-size: 1.05rem; min-height: 2.6rem; padding-inline: 1.2rem; }
+.section-sub p { font-size: 1.05rem; font-weight: 500; }
+.pill-light { background: var(--paper); color: var(--ink); }
+.section-dark .section-sub p { color: #e9e2d6; }
+.calendar-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.about-copy { max-width: 52rem; margin-top: 1.75rem; font-size: clamp(1.1rem, 1.8vw, 1.35rem); font-weight: 500; line-height: 1.75; }
+
+/* original case pages: the uppercase eyebrow becomes a pill like everywhere else */
+.case-intro .eyebrow { justify-self: start; display: inline-flex; align-items: center; min-height: 2.2rem; padding: .2rem .9rem; border-radius: 99px; background: var(--lilac); font-size: .85rem; letter-spacing: 0; text-transform: none; }
+.case-heading { padding-top: .5rem; }
