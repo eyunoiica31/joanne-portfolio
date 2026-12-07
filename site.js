@@ -185,7 +185,7 @@ function onScroll() {
   if (hero && !reduceMotion) {
     const rect = hero.getBoundingClientRect();
     const p = clamp(-rect.top / (hero.offsetHeight - vh));
-    const a = clamp(p / 0.42);                    // phase A: fly-through
+    const a = clamp(p);                    // phase A: fly-through
     const stageW = flyStage.clientWidth;
     flight.forEach(f => {
       const k = a * a;
@@ -193,7 +193,7 @@ function onScroll() {
       const push = k * stageW * 0.95 * f.depth;
       f.el.style.translate = `calc(-50% + ${(f.dx * push).toFixed(1)}px) calc(-50% + ${(f.dy * push).toFixed(1)}px)`;
       f.el.style.scale = z.toFixed(3);
-      f.el.style.opacity = (1 - clamp((a - 0.55) / 0.4)).toFixed(3);
+      f.el.style.opacity = (1 - clamp((a - 0.7) / 0.3)).toFixed(3);
       f.el.style.pointerEvents = a > 0.2 ? 'none' : '';
     });
     if (heroCenter) {

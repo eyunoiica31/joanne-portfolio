@@ -92,8 +92,8 @@ button { font: inherit; color: inherit; }
 .pill-nav a[aria-current] { background: var(--ink); color: var(--paper); }
 .pill-nav .pill-logo {
   background: var(--ink); color: var(--paper);
-  font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.45rem; letter-spacing: 0;
-  padding-inline: 1.1rem;
+  font-weight: 700; font-size: 1.3rem; letter-spacing: -.045em;
+  padding-inline: 1.05rem 1.15rem;
 }
 .pill-nav .pill-cta { background: var(--lilac); }
 .pill-nav .pill-cta[aria-current] { background: var(--ink); color: var(--lilac); }
@@ -387,7 +387,7 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 640px) {
   .pill-nav a { min-height: 2.35rem; padding: .2rem .75rem; font-size: .88rem; }
-  .pill-nav .pill-logo { font-size: 1.2rem; }
+  .pill-nav .pill-logo { font-size: 1.15rem; }
   .hero { padding-top: 8.5rem; }
   .page-hero, .case-top { padding-top: 9rem; }
   .hero-center .dot-type { width: 60%; }
@@ -468,7 +468,7 @@ button { font: inherit; color: inherit; }
 .page-body > .container > *, .block > *, .report { min-width: 0; }
 
 /* ───────── Scroll motion ───────── */
-.hero { height: 340vh; min-height: 0; display: block; padding: 0; overflow: visible; background: none; }
+.hero { height: 160vh; min-height: 0; display: block; padding: 0; overflow: visible; background: none; }
 .hero-sticky {
   position: sticky; top: 0; height: 100svh; overflow: hidden;
   display: grid; grid-template-rows: 1fr auto; padding-top: 5.5rem;
