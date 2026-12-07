@@ -1,43 +1,100 @@
-const navLinks = Array.from(document.querySelectorAll('[data-section-nav] a'));
-const navSections = navLinks.map(link => document.getElementById(link.hash.slice(1)));
+/* ───────── Dot-matrix type ─────────
+   <span class="dot-type" data-text="LINE ONE|LINE TWO" data-cols="120">fallback</span>
+   The text is drawn into a tiny canvas (one pixel per dot), then every
+   filled pixel is redrawn as a circle at full size. */
+const dotBlocks = Array.from(document.querySelectorAll('.dot-type[data-text]'));
 
-if (navSections.length) {
-  let framePending = false;
+function drawDots(block) {
+  const lines = block.dataset.text.split('|');
+  const cols = Number(block.dataset.cols || 90);
+  const weight = block.dataset.weight || '800';
+  const family = 'Outfit, "Noto Sans TC", system-ui, sans-serif';
 
-  function updateNavigation() {
-    const readingLine = Math.min(window.innerHeight * 0.3, 230);
-    let activeIndex = 0;
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = `${weight} 100px ${family}`;
+  const widest = Math.max(...lines.map(line => probe.measureText(line).width));
+  const fontSize = 100 * (cols - 2) / widest;
+  const lineHeight = Math.ceil(fontSize * 0.86);
+  const rows = lineHeight * lines.length + 2;
 
-    navSections.forEach((section, index) => {
-      if (section.getBoundingClientRect().top <= readingLine) activeIndex = index;
-    });
+  const tiny = document.createElement('canvas');
+  tiny.width = cols;
+  tiny.height = rows;
+  const t = tiny.getContext('2d', { willReadFrequently: true });
+  t.font = `${weight} ${fontSize}px ${family}`;
+  t.textBaseline = 'alphabetic';
+  t.fillStyle = '#000';
+  lines.forEach((line, i) => {
+    const w = t.measureText(line).width;
+    const align = block.dataset.align === 'left' ? 1 : (cols - w) / 2;
+    t.fillText(line, align, (i + 1) * lineHeight - fontSize * 0.08);
+  });
+  const pixels = t.getImageData(0, 0, cols, rows).data;
 
-    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
-      activeIndex = navSections.length - 1;
-    }
-
-    navLinks.forEach((link, index) => {
-      if (index === activeIndex) {
-        link.setAttribute('aria-current', 'location');
-      } else {
-        link.removeAttribute('aria-current');
+  const width = block.clientWidth || block.parentElement.clientWidth;
+  if (!width) return;
+  const cell = width / cols;
+  const ratio = window.devicePixelRatio || 1;
+  let canvas = block.querySelector('canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    block.append(canvas);
+  }
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(rows * cell * ratio);
+  canvas.style.aspectRatio = `${cols} / ${rows}`;
+  const c = canvas.getContext('2d');
+  c.scale(ratio, ratio);
+  c.fillStyle = getComputedStyle(block).color;
+  const radius = cell * 0.4;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (pixels[(y * cols + x) * 4 + 3] > 110) {
+        c.beginPath();
+        c.arc(x * cell + cell / 2, y * cell + cell / 2, radius, 0, Math.PI * 2);
+        c.fill();
       }
-    });
-    framePending = false;
-  }
-
-  function scheduleNavigationUpdate() {
-    if (!framePending) {
-      framePending = true;
-      window.requestAnimationFrame(updateNavigation);
     }
   }
-
-  window.addEventListener('scroll', scheduleNavigationUpdate, { passive: true });
-  window.addEventListener('resize', scheduleNavigationUpdate);
-  updateNavigation();
+  block.setAttribute('data-ready', '');
 }
 
+if (dotBlocks.length) {
+  const render = () => dotBlocks.forEach(drawDots);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(render);
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 150);
+  });
+}
+
+/* ───────── Navigation state on the home page ───────── */
+const navLinks = Array.from(document.querySelectorAll('[data-section-nav] a[href^="#"]'));
+const navSections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+
+if (navSections.length) {
+  let pending = false;
+  const update = () => {
+    const line = window.innerHeight * 0.35;
+    let active = -1;
+    navSections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= line) active = index;
+    });
+    navLinks.forEach((link, index) => {
+      if (index === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    pending = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!pending) { pending = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+}
+
+/* ───────── Image lightbox ───────── */
 const lightbox = document.querySelector('[data-lightbox]');
 
 if (lightbox && typeof lightbox.showModal === 'function') {
@@ -49,9 +106,10 @@ if (lightbox && typeof lightbox.showModal === 'function') {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       const thumbnail = link.querySelector('img');
+      const figcaption = link.closest('figure')?.querySelector('figcaption');
       image.src = link.href;
-      image.alt = thumbnail.alt;
-      caption.textContent = link.closest('figure').querySelector('figcaption').textContent;
+      image.alt = thumbnail ? thumbnail.alt : '';
+      caption.textContent = figcaption ? figcaption.textContent : (thumbnail ? thumbnail.alt : '');
       lightbox.showModal();
     });
   });
@@ -62,84 +120,12 @@ if (lightbox && typeof lightbox.showModal === 'function') {
   lightbox.addEventListener('close', () => image.removeAttribute('src'));
 }
 
-const showcase = document.querySelector('[data-showcase]');
-
-if (showcase) {
-  const slides = Array.from(showcase.querySelectorAll('[data-showcase-slide]'));
-  const controls = showcase.querySelector('[data-showcase-controls]');
-  const toggle = showcase.querySelector('[data-showcase-toggle]');
-  const playbackIcon = toggle.querySelector('.system-icon');
-  const position = showcase.querySelector('[data-showcase-position]');
-  const announcement = showcase.querySelector('[data-showcase-live]');
-  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let activeSlide = 0;
-  let autoplay = !motionPreference.matches;
-  let hovered = false;
-  let visible = !('IntersectionObserver' in window);
-  let timer;
-
-  function scheduleSlide() {
-    clearTimeout(timer);
-    if (autoplay && visible && !hovered && !document.hidden) {
-      timer = setTimeout(() => showSlide(1), 7200);
-    }
-  }
-
-  function setAutoplay(shouldPlay) {
-    autoplay = shouldPlay;
-    const label = autoplay ? '暫停輪播' : '播放輪播';
-    toggle.setAttribute('aria-label', label);
-    toggle.title = label;
-    playbackIcon.textContent = autoplay ? '‖' : '▸';
-    scheduleSlide();
-  }
-
-  function showSlide(step, announce = false) {
-    const previous = slides[activeSlide];
-    previous.hidden = true;
-    previous.removeAttribute('data-enter');
-    activeSlide = (activeSlide + step + slides.length) % slides.length;
-    const next = slides[activeSlide];
-    next.hidden = false;
-    next.setAttribute('data-enter', '');
-    position.textContent = `${activeSlide + 1} / ${slides.length}`;
-    if (announce) announcement.textContent = next.querySelector('h2').textContent;
-    scheduleSlide();
-  }
-
-  controls.hidden = false;
-  setAutoplay(autoplay);
-
-  controls.querySelectorAll('[data-showcase-step]').forEach(button => {
-    button.addEventListener('click', () => {
-      setAutoplay(false);
-      showSlide(Number(button.dataset.showcaseStep), true);
-    });
+/* ───────── Calendar marquee: duplicate the strip for a seamless loop ───────── */
+document.querySelectorAll('[data-marquee]').forEach(track => {
+  Array.from(track.children).forEach(child => {
+    const copy = child.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelectorAll('img').forEach(img => { img.alt = ''; });
+    track.append(copy);
   });
-  toggle.addEventListener('click', () => setAutoplay(!autoplay));
-
-  showcase.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    hovered = true;
-    scheduleSlide();
-  });
-  showcase.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse') return;
-    hovered = false;
-    scheduleSlide();
-  });
-  showcase.addEventListener('focusin', event => {
-    if (event.target.matches(':focus-visible')) setAutoplay(false);
-  });
-  document.addEventListener('visibilitychange', scheduleSlide);
-  motionPreference.addEventListener('change', event => {
-    if (event.matches) setAutoplay(false);
-  });
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      scheduleSlide();
-    }, { threshold: .33 }).observe(showcase);
-  }
-}
+});

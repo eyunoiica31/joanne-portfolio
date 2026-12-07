@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#edf1ee">
+  <meta name="theme-color" content="#bdbdbd">
   <meta name="description" content="從導覽、學習流程到視覺系統，重新設計政大數位學習資源的瀏覽體驗。">
   <title>政大數位知識城｜Joanne Wang</title>
   <link rel="icon" href="../assets/mark.png" type="image/png">
@@ -13,24 +13,21 @@
 <body class="case-page">
   <a class="skip-link" href="#main">跳至主要內容</a>
   <header class="site-header">
-    <div class="container topbar">
-      <a class="brand" href="../index.html#home" aria-label="Joanne Wang 首頁">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span>Joanne<span class="brand-dot">.</span></span>
-      </a>
-      <nav class="navigation" aria-label="主要導覽">
-        <a href="../index.html#expertise" aria-current="location">作品</a>
-        <a href="../index.html#about">關於我</a>
-        <a class="nav-contact" href="../index.html#contact">聯絡</a>
-      </nav>
-    </div>
+    <nav class="pill-nav" aria-label="主要導覽">
+      <a class="pill-logo" href="../index.html#home" aria-label="Joanne Wang 首頁">joanne</a>
+      <a href="../index.html#works" aria-current="page">作品</a>
+      <a href="../index.html#ai">AI共學</a>
+      <a href="../index.html#calendar">桌曆設計</a>
+      <a href="../index.html#about">關於我</a>
+      <a class="pill-cta" href="../index.html#contact">聯絡我</a>
+    </nav>
   </header>
 
   <main id="main">
     <article>
       <header class="case-top">
         <div class="container case-heading">
-          <a class="back-link icon-button" href="../index.html#expertise" aria-label="所有作品" title="所有作品"><span class="system-icon system-icon-chevron" aria-hidden="true">‹</span></a>
+          <a class="back-link icon-button" href="../index.html#works" aria-label="所有作品" title="所有作品">所有作品</a>
           <div class="case-intro">
             <p class="eyebrow">Web redesign · UI/UX design</p>
             <h1>政大數位知識城</h1>
@@ -78,8 +75,8 @@
     </article>
 
     <nav class="container case-next" aria-label="作品導覽">
-      <a class="icon-button" href="../index.html#expertise" aria-label="回到作品列表" title="回到作品列表"><span class="system-icon" aria-hidden="true">☰</span></a>
-      <a href="custom-timetable.html" aria-label="下一件作品：OpenNCCU 自定義課表" title="下一件作品：OpenNCCU 自定義課表"><span>OpenNCCU 自定義課表</span><span class="system-icon system-icon-chevron" aria-hidden="true">›</span></a>
+      <a class="icon-button" href="../index.html#works" aria-label="回到作品列表" title="回到作品列表">← 所有作品</a>
+      <a href="custom-timetable.html" aria-label="下一件作品：OpenNCCU 自定義課表" title="下一件作品：OpenNCCU 自定義課表"><span>OpenNCCU 自定義課表 →</span></a>
     </nav>
   </main>
 
@@ -91,7 +88,7 @@
   <dialog class="lightbox" data-lightbox aria-label="設計圖片預覽">
     <div class="lightbox-top">
       <p data-lightbox-caption></p>
-      <form method="dialog"><button class="button button-quiet icon-button" aria-label="關閉圖片預覽" title="關閉圖片預覽" autofocus><span class="system-icon system-icon-close" aria-hidden="true">×</span></button></form>
+      <form method="dialog"><button aria-label="關閉圖片預覽" title="關閉圖片預覽" autofocus>×</button></form>
     </div>
     <img alt="">
   </dialog>
