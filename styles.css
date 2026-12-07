@@ -413,7 +413,7 @@ button { font: inherit; color: inherit; }
 }
 
 /* ───────── Work pages v2: built-in visuals ───────── */
-.cover-9 { --bg: linear-gradient(100deg, #f2672a 0 14%, #ffb347 14% 28%, #f7d3dc 28% 42%, var(--lilac) 42% 56%, var(--cyan) 56% 70%, #9be3b0 70% 84%, #f4e2a1 84%); --orb: radial-gradient(circle, #fff 0 10%, #e4e0d4 45%, #9aa58a 70%, #9aa58a00 72%); }
+.cover-9 { --bg: linear-gradient(160deg, #2f6b4f 0%, #1f4d3a 55%, #142019 100%); --fg: var(--paper); --orb: radial-gradient(circle, #fff 0 10%, #e4e0d4 45%, #9aa58a 70%, #9aa58a00 72%); }
 .page-hero-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, .9fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem) !important; }
 .page-hero-text { display: grid; gap: 1.4rem; }
 .page-cover { border-radius: 2rem; box-shadow: 0 24px 60px #1420192e; rotate: 2deg; padding: 1.4rem 1.4rem 0; }
