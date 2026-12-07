@@ -399,23 +399,31 @@ document.querySelectorAll('[data-marquee]').forEach(track => {
 (() => {
   // a 5×5 arrow → made of dots: shaft + head
   const DOTS = [[-2,0],[-1,0],[0,0],[1,0],[2,0],[1,-1],[0,-2],[1,1],[0,2]];
-  const makeArrow = () => {
+  const makeDotIcon = (points = DOTS) => {
     const s = document.createElement('span');
     s.className = 'dot-arrow'; s.setAttribute('aria-hidden', 'true');
-    DOTS.forEach(([dx, dy], k) => {
+    points.forEach(([dx, dy], k) => {
       const i = document.createElement('i');
       i.style.setProperty('--dx', dx); i.style.setProperty('--dy', dy); i.style.setProperty('--k', k);
       s.appendChild(i);
     });
     return s;
   };
+  const cross = [[-2,-2],[2,-2],[-1,-1],[1,-1],[0,0],[-1,1],[1,1],[-2,2],[2,2]];
+  document.querySelectorAll('.lightbox-top button').forEach(button => {
+    const label = document.createElement('span');
+    label.className = 'close-label';
+    label.textContent = 'Close';
+    button.replaceChildren(label, makeDotIcon(cross));
+    button.setAttribute('aria-label', 'Close 關閉圖片預覽');
+  });
   document.querySelectorAll('.button').forEach(btn => {
     btn.querySelectorAll('.arrow').forEach(a => a.remove());
     const label = document.createElement('span');
     label.className = 'button-label';
     while (btn.firstChild) label.appendChild(btn.firstChild);
     label.textContent = label.textContent.trim();
-    btn.append(label, makeArrow());
+    btn.append(label, makeDotIcon());
     btn.classList.add('is-split');
   });
   document.querySelectorAll('.ai-card > a').forEach(card => {
@@ -423,7 +431,7 @@ document.querySelectorAll('[data-marquee]').forEach(track => {
     go.className = 'card-go'; go.setAttribute('aria-hidden', 'true');
     const label = document.createElement('span');
     label.className = 'button-label'; label.textContent = '看作業';
-    go.append(label, makeArrow());
+    go.append(label, makeDotIcon());
     card.appendChild(go);
   });
 })();

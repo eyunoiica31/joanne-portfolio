@@ -384,15 +384,24 @@ button { font: inherit; color: inherit; }
 .lightbox::backdrop { background: #17130ed9; }
 .lightbox-top { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1rem; background: var(--paper); z-index: 1; }
 .lightbox-top p { font-size: .9rem; font-weight: 600; }
+.lightbox-top form { flex: none; }
+.lightbox-top p { min-width: 0; overflow-wrap: anywhere; }
 .lightbox-top button {
-  position: relative; width: 2.6rem; aspect-ratio: 1; padding: 0; border: 0;
-  border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 0; cursor: pointer;
+  --b-bg: var(--ink); --b-fg: #99eafb;
+  display: inline-flex; align-items: center; padding: 0; border: 0; border-radius: 99px;
+  background: transparent; color: var(--b-fg); font: inherit; cursor: pointer;
 }
-.lightbox-top button::before, .lightbox-top button::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 1rem; height: 2px;
-  background: currentColor; transform: translate(-50%, -50%) rotate(45deg);
+.close-label {
+  display: grid; place-items: center; height: 2.8rem; padding-inline: .8rem; border-radius: 99px;
+  color: var(--b-fg); background: var(--b-bg); font-size: 1.13rem; font-weight: 650; line-height: 1;
+  transition: font-size .3s ease, padding-inline .3s ease;
 }
-.lightbox-top button::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.lightbox-top button .dot-arrow { width: 2.8rem; }
+@media (hover: hover) {
+  .lightbox-top button:hover .close-label { font-size: 1.85rem; padding-inline: .95rem; }
+  .lightbox-top button:hover .dot-arrow i { animation: dot-regroup .7s cubic-bezier(.3,1.4,.5,1) calc(var(--k) * 30ms) both; }
+}
+@media (prefers-reduced-motion: reduce) { .close-label { transition: none; } }
 .lightbox img { width: 100%; height: auto; }
 
 @media (max-width: 640px) {
