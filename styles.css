@@ -799,3 +799,11 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 
 /* hero logo is scaled up while scrolling: keep it on its own layer so it scales as a texture instead of re-rasterising */
 .hero-center { will-change: transform, scale, opacity; backface-visibility: hidden; }
+
+/* Keep the first frame quiet while the dot canvases and sphere initialize. */
+.landing-start .site-header { visibility: hidden; opacity: 0; }
+.landing-nav-ready .site-header { animation: landing-nav-in .55s ease-out; }
+@keyframes landing-nav-in { from { opacity: 0; } to { opacity: 1; } }
+.landing-start .bubble-stage:not(.is-sphere) .bubble,
+.landing-start .hero-bottom .dot-type:not([data-ready]) { visibility: hidden; }
+.landing-start .hero-center .dot-type:not([data-ready]) { color: #000; }

@@ -228,6 +228,7 @@ if (flyStage && !reduceMotion && sphere.length) {
   const playIntro = !window.scrollY && (!location.hash || location.hash === '#home');
   const start = performance.now();
   let introFinished = !playIntro;
+  let navPending = document.documentElement.classList.contains('landing-start');
   landingType.forEach(block => {
     layoutDots(block);
     block._revealed = true;
@@ -235,6 +236,10 @@ if (flyStage && !reduceMotion && sphere.length) {
   });
   const loop = time => {
     const rect = hero.getBoundingClientRect();
+    if (navPending && (introFinished || rect.top < -1 || time - start >= 1600)) {
+      document.documentElement.classList.replace('landing-start', 'landing-nav-ready');
+      navPending = false;
+    }
     if (rect.bottom > 0) {
       const p = clamp(-rect.top / (hero.offsetHeight - window.innerHeight));
       const elapsed = time - start;
