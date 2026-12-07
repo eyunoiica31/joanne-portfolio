@@ -176,9 +176,10 @@ const rand = seed => { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; re
 const golden = Math.PI * (3 - Math.sqrt(5));
 const sphere = bubbles.map((b, i, all) => {
   const n = all.length;
-  const yy = 1 - (2 * (i + 0.5)) / n;                     // fibonacci sphere direction
+  const slot = (i * (Math.round(n * 0.44) | 1)) % n;        // spread sizes evenly over the sphere (top and bottom alike)
+  const yy = 1 - (2 * (slot + 0.5)) / n;                     // fibonacci sphere direction
   const ring = Math.sqrt(1 - yy * yy);
-  const th = i * golden;
+  const th = slot * golden;
   const depth = 0.62 + rand(i + 1) * 0.38;                // some bubbles sit inside the shell
   return { el: b, x: Math.cos(th) * ring * depth, y: yy * depth, z: Math.sin(th) * ring * depth, size: parseFloat(b.style.getPropertyValue('--s')) || 8 };
 });
@@ -189,7 +190,7 @@ function placeSphere(p, time) {
   const f = R * 3;                                        // focal length
   const cam = f - p * (f + R * 0.5);                         // camera z: from outside, through, past the centre
   const turn = time * 0.00012 + p * 3.2;                  // idle spin + scroll spin
-  const tilt = 0.38;
+  const tilt = 0.2;
   const cy = Math.cos(turn), sy = Math.sin(turn), ct = Math.cos(tilt), st = Math.sin(tilt);
   sphere.forEach(b => {
     const x1 = b.x * cy + b.z * sy, z1 = -b.x * sy + b.z * cy;    // spin around Y
