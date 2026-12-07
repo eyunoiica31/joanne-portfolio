@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>単語 聽寫練習</title>
 <meta name="claude:search" content="A Japanese vocabulary drill app with a Traditional Chinese interface. Learners import word lists, flip picture flashcards, take spaced-repetition reviews and timed dictation quizzes, and track a daily streak. Dark screens with bright yellow, pink, orange and blue cards and pill buttons.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -656,6 +656,15 @@ button.tg-card .go svg{width:18px;height:18px}
 .sheet .tg-btn+.tg-btn{margin-top:var(--space-2)}
 .sheet .tg-btn[disabled]{opacity:.45}
 #mrg{margin-top:var(--space-3)}
+
+/* iPhone: no auto-zoom on focus, nothing wider than the screen */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+input,select,textarea{font-size:max(16px,1em)}
+select#vs{font-size:16px}
+main,main>*{min-width:0;max-width:100%}
+img,svg{max-width:100%}
 </style>
 </head>
 <body>
