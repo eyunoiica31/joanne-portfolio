@@ -715,7 +715,108 @@ function cleanIcon(src){if(typeof src!=='string'||!src||src.length>6000)return''
   if(sk&&light.test(sk))a+=' style="stroke:var(--t)"';else if(sk==='none')a+=' stroke="none"';
   if(sw&&/^[\d.]+$/.test(sw)&&+sw<=10)a+=` stroke-width="${sw}"`;
   out+=`<${t}${a}/>`});return out}catch(e){return''}}
-const pic=(w,cls)=>w.p&&PIC[w.p]?svgPic(w.p,cls):w.s?`<svg class="${cls||''}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${w.s}</svg>`:`<span class="txt">${esc((w.j||w.k).replace(/[～~（(].*$/,'').slice(0,2))}</span>`;
+/* ---------- 內建圖示庫：沒有圖的字，用假名或中文意思找一個 ---------- */
+const TT=(x,y,s,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="800" font-family="Inter Tight,Noto Sans JP,Helvetica,Arial,sans-serif" stroke="none" fill="currentColor">${t}</text>`;
+const CUT='style="stroke:var(--t)"',HOLE='style="fill:var(--t)" stroke="none"';
+const ICON={
+coin:`<circle cx="32" cy="32" r="25" fill="currentColor"/><path d="M22 18l10 13 10-13M32 31v17M23 35h18M23 42h18" ${CUT}/>`,
+salary:`<rect x="6" y="14" width="52" height="36" rx="6"/><path d="M6 22l26 16 26-16"/><circle cx="48" cy="48" r="12" fill="currentColor"/><path d="M43 42l5 6 5-6M48 48v7M44 51h8" ${CUT} stroke-width="3"/>`,
+coins:`<rect x="8" y="26" width="48" height="32" rx="10" fill="currentColor"/><path d="M24 34h16" ${CUT}/><circle cx="32" cy="12" r="9"/><path d="M32 8v8"/>`,
+tag:`<path d="M8 8h24l26 26-24 24L8 32Z" fill="currentColor"/><circle cx="20" cy="20" r="5" ${HOLE}/>`,
+chart:`<path d="M8 8v48h48"/><rect x="16" y="36" width="9" height="14" fill="currentColor"/><rect x="30" y="26" width="9" height="24" fill="currentColor"/><rect x="44" y="14" width="9" height="36" fill="currentColor"/>`,
+growth:`<path d="M8 8v48h48"/><path d="M16 44l12-12 9 8 16-18"/><path d="M42 20h12v12"/>`,
+circle3:`<circle cx="32" cy="32" r="24" stroke-dasharray="6 9"/><circle cx="32" cy="12" r="6" fill="currentColor"/><circle cx="14" cy="43" r="6" fill="currentColor"/><circle cx="50" cy="43" r="6" fill="currentColor"/>`,
+present:`<rect x="22" y="6" width="36" height="26" rx="3"/><path d="M30 15h20M30 23h12"/><circle cx="12" cy="24" r="6" fill="currentColor"/><path d="M4 58V44c0-6 4-10 8-10s8 4 8 10v14M14 38l10-8"/>`,
+school:`<path d="M6 58V28l26-14 26 14v30Z"/><path d="M32 14V4h12v6H32" fill="currentColor"/><rect x="25" y="40" width="14" height="18" fill="currentColor"/><circle cx="32" cy="28" r="4" fill="currentColor"/>`,
+cap:`<path d="M4 24 32 12l28 12-28 12Z" fill="currentColor"/><path d="M16 30v14c0 5 7 8 16 8s16-3 16-8V30"/><path d="M54 27v16"/>`,
+capup:`<path d="M4 30 28 20l24 10-24 10Z" fill="currentColor"/><path d="M14 35v10c0 4 6 7 14 7s14-3 14-7V35"/><path d="M54 6v24M47 13l7-7 7 7"/>`,
+walk:`<path d="M30 58V30l18-10 12 6v32Z"/><rect x="40" y="44" width="10" height="14" fill="currentColor"/><circle cx="12" cy="14" r="5" fill="currentColor"/><path d="M12 22v16l-6 18M12 38l6 18M5 30l7-6 7 6"/>`,
+book:`<path d="M32 14c-8-6-18-6-26-4v40c8-2 18-2 26 4 8-6 18-6 26-4V10c-8-2-18-2-26 4Z"/><path d="M32 14v40"/>`,
+scale:`<path d="M32 8v48M18 56h28M10 16h44"/><path d="M10 16 3 34h14Z M54 16l-7 18h14Z" fill="currentColor" stroke-width="3"/><circle cx="32" cy="10" r="4" fill="currentColor"/>`,
+leaf:`<path d="M32 6l5 10 7-4-2 14 9-5 4 8-6 5 3 4-14 3 2 8h-16l2-8-14-3 3-4-6-5 4-8 9 5-2-14 7 4Z" fill="currentColor" stroke-width="3"/><path d="M32 46v14"/>`,
+ear:`<path d="M10 40V30a22 22 0 0 1 44 0v10"/><rect x="6" y="36" width="12" height="20" rx="5" fill="currentColor"/><rect x="46" y="36" width="12" height="20" rx="5" fill="currentColor"/>`,
+ring:`<circle cx="32" cy="40" r="16"/><path d="M24 6h16l6 8-14 12-14-12Z" fill="currentColor" stroke-width="3"/>`,
+flame:`<path d="M32 4c6 12 20 18 20 34a20 20 0 0 1-40 0c0-9 5-14 9-18 0 7 3 11 7 12-3-10 0-20 4-28Z" fill="currentColor"/><path d="M32 56c-5 0-8-4-8-8 0-6 8-10 8-16 4 6 8 10 8 16 0 4-3 8-8 8Z" ${HOLE}/>`,
+answer:`<path d="M8 8h48v34H28L16 54V42H8Z"/><path d="M20 25l8 8 16-16"/>`,
+check:`<circle cx="32" cy="32" r="25" fill="currentColor"/><path d="M19 33l9 9 18-19" ${CUT} stroke-width="6"/>`,
+wrong:`<circle cx="32" cy="32" r="25" fill="currentColor"/><path d="M22 22l20 20M42 22 22 42" ${CUT} stroke-width="6"/>`,
+test:`<path d="M12 4h30l10 10v46H12Z"/><path d="M42 4v10h10"/><path d="M20 26l4 4 7-7M20 42l4 4 7-7M37 27h8M37 43h8"/>`,
+testjp:`<path d="M12 4h30l10 10v46H12Z"/><path d="M42 4v10h10"/>${TT(32,48,24,'日')}`,
+medal:`<path d="M20 4l6 22M44 4l-6 22"/><circle cx="32" cy="40" r="18" fill="currentColor"/><path d="M32 30l3 7h7l-6 5 2 8-6-4-6 4 2-8-6-5h7Z" ${HOLE}/>`,
+future:`<path d="M4 46h56"/><path d="M14 46a18 18 0 0 1 36 0" fill="currentColor"/><path d="M32 6v10M10 16l6 6M54 16l-6 6"/><path d="M14 56h36"/>`,
+target:`<circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="14"/><circle cx="32" cy="32" r="5" fill="currentColor"/>`,
+dream:`<path d="M40 8a22 22 0 1 0 16 34A18 18 0 0 1 40 8Z" fill="currentColor"/><path d="M50 8v10M45 13h10" stroke-width="3"/><circle cx="54" cy="28" r="2" fill="currentColor"/>`,
+brief:`<rect x="6" y="20" width="52" height="34" rx="6" fill="currentColor"/><path d="M24 20v-8h16v8"/><path d="M6 34h52" ${CUT}/>`,
+job:`<rect x="4" y="22" width="44" height="30" rx="5" fill="currentColor"/><path d="M18 22v-7h16v7"/><circle cx="48" cy="44" r="13" fill="currentColor"/><path d="M42 44l4 4 8-8" ${CUT} stroke-width="4"/>`,
+suit:`<path d="M20 6 6 16v42h52V16L44 6l-12 20Z"/><path d="M20 6l12 20 12-20M32 26v32" /><path d="M28 6h8l-4 10Z" fill="currentColor"/>`,
+dorm:`<path d="M6 26 32 8l26 18"/><path d="M12 22v36h40V22"/><path d="M18 46h28M18 46v-8h12v8M18 54v-8M46 54v-8"/>`,
+translate:`<rect x="4" y="6" width="30" height="26" rx="5" fill="currentColor"/>${TT(19,27,20,'A').replace('fill="currentColor"','style="fill:var(--t)"')}<rect x="30" y="32" width="30" height="26" rx="5"/>${TT(45,52,18,'あ')}`,
+search:`<circle cx="26" cy="26" r="18"/><path d="M39 39l18 18" stroke-width="7"/>`,
+confirm:`<circle cx="26" cy="26" r="18"/><path d="M39 39l18 18" stroke-width="7"/><path d="M18 26l6 6 11-11"/>`,
+talk:`<path d="M4 8h34v22H18l-8 8v-8H4Z" fill="currentColor"/><path d="M26 34h34v20h-6v8l-8-8H26Z"/>`,
+plane:`<path d="M30 6c3 0 4 3 4 6v12l22 12v6l-22-6v12l7 6v4l-11-3-11 3v-4l7-6V36L4 42v-6l22-12V12c0-3 1-6 4-6Z" fill="currentColor" stroke-width="2"/>`,
+door:`<path d="M8 58h48M14 58V6h30v52"/><path d="M14 6l20 6v50l-20-4Z" fill="currentColor"/><circle cx="29" cy="34" r="2.5" ${HOLE}/>`,
+loop:`<path d="M48 18A20 20 0 1 0 52 36"/><path d="M38 18h11V7"/><circle cx="32" cy="32" r="5" fill="currentColor"/>`,
+quit:`<rect x="6" y="8" width="26" height="48"/><path d="M14 32h4"/><path d="M38 32h22M51 23l9 9-9 9"/>`,
+guide:`<path d="M32 4v56M20 60h24"/><path d="M14 12h30l8 7-8 7H14Z" fill="currentColor"/><path d="M50 30H22l-8 7 8 7h28Z"/>`,
+choose:`<rect x="6" y="6" width="52" height="15" rx="7.5"/><rect x="6" y="25" width="52" height="15" rx="7.5" fill="currentColor"/><rect x="6" y="44" width="52" height="15" rx="7.5"/><path d="M16 32.5l4 4 8-8" ${CUT} stroke-width="4"/>`,
+lost:`<path d="M32 60V36L12 16M32 36l20-20"/><path d="M6 22V10h12M58 22V10H46"/>${TT(32,22,20,'?')}`,
+think:`<path d="M20 34a14 14 0 0 1 2-26 16 16 0 0 1 26 4 12 12 0 0 1 4 22Z" fill="currentColor"/><circle cx="18" cy="46" r="5" fill="currentColor"/><circle cx="10" cy="57" r="3" fill="currentColor"/>`,
+worry:`<path d="M20 34a14 14 0 0 1 2-26 16 16 0 0 1 26 4 12 12 0 0 1 4 22Z"/><path d="M22 22c3-6 7-6 8 0s5 6 8 0 5-6 8 0"/><circle cx="18" cy="46" r="5" fill="currentColor"/><circle cx="10" cy="57" r="3" fill="currentColor"/>`,
+stamp:`<path d="M24 6h16v14l6 8H18l6-8Z" fill="currentColor"/><rect x="10" y="30" width="44" height="10" rx="3" fill="currentColor"/><path d="M10 54h44"/>`,
+architect:`<path d="M6 58h52M12 58V32l18-14 18 14v26"/><path d="M48 6v52M48 6H28M28 6v8"/><rect x="24" y="40" width="12" height="18" fill="currentColor"/>`,
+design:`<path d="M44 6l14 14-30 30-16 4 4-16Z" fill="currentColor"/><path d="M14 56h44"/><path d="M38 12l14 14" ${CUT}/>`,
+form:`<path d="M10 4h32l10 10v46H10Z"/><path d="M18 20h20M18 30h26M18 40h12"/><path d="M50 30 34 54l-4 4 1-6 16-24Z" fill="currentColor" stroke-width="3"/>`,
+papers:`<path d="M20 4h26l10 10v38H20Z"/><path d="M14 12v46h34"/><path d="M8 20v42"/><path d="M28 22h20M28 32h20M28 42h12"/>`,
+office:`<rect x="10" y="6" width="44" height="30" rx="4"/><path d="M26 36l-4 10h20l-4-10"/><path d="M4 50h56M10 50v10M54 50v10"/>`,
+allday:`<circle cx="32" cy="32" r="25" fill="currentColor"/><path d="M32 7v50" ${CUT}/><path d="M32 7a25 25 0 0 1 0 50" ${HOLE}/><circle cx="32" cy="32" r="25"/>`,
+today:`<rect x="6" y="10" width="52" height="48" rx="6"/><path d="M6 24h52M20 4v12M44 4v12"/><circle cx="32" cy="41" r="10" fill="currentColor"/>`,
+star:`<path d="M32 4l7 18 19 1-15 12 5 19-16-11-16 11 5-19L6 23l19-1Z" fill="currentColor"/>`,
+mic:`<rect x="22" y="4" width="20" height="34" rx="10" fill="currentColor"/><path d="M12 28a20 20 0 0 0 40 0M32 48v10M22 58h20"/>`,
+review:`<path d="M32 26c-8-6-18-6-26-4v34c8-2 18-2 26 4 8-6 18-6 26-4V22c-8-2-18-2-26 4Z"/><path d="M32 26v34"/><path d="M44 10H22M28 4l-6 6 6 6"/>`,
+preview:`<path d="M32 26c-8-6-18-6-26-4v34c8-2 18-2 26 4 8-6 18-6 26-4V22c-8-2-18-2-26 4Z"/><path d="M32 26v34"/><path d="M20 10h22M36 4l6 6-6 6"/>`,
+sketch:`<rect x="4" y="12" width="40" height="46" rx="3"/><path d="M12 44c6-14 14-20 22-8"/><path d="M52 4l8 8-22 22-10 2 2-10Z" fill="currentColor" stroke-width="3"/>`,
+salon:`<circle cx="15" cy="48" r="8"/><circle cx="41" cy="48" r="8"/><path d="M19 41 40 6M37 41 16 6"/><path d="M52 6v52M52 14h8M52 22h8M52 30h8M52 38h8" stroke-width="3"/>`,
+airport:`<path d="M4 58h56"/><path d="M8 46 50 22c4-2 8 0 8 3l-36 22H8Z" fill="currentColor" stroke-width="2"/><path d="M22 30 14 22h8l12 6"/>`,
+tooth:`<path d="M14 8c6-4 12 2 18 2s12-6 18-2 6 18 2 24c-3 5-2 26-8 26s-6-16-12-16-6 16-12 16-5-21-8-26c-4-6-4-20 2-24Z" fill="currentColor"/>`,
+shamisen:`<rect x="16" y="34" width="32" height="24" rx="6" fill="currentColor"/><path d="M32 40V4M24 9h16M24 17h16"/><circle cx="32" cy="46" r="4" ${HOLE}/>`,
+kinds:`<circle cx="18" cy="18" r="12" fill="currentColor"/><rect x="36" y="6" width="22" height="22" rx="2"/><path d="M18 34 30 58H6Z"/><path d="M47 34l11 12-11 12-11-12Z" fill="currentColor"/>`,
+tap:`<path d="M6 16h28v12H6"/><path d="M34 16h6c6 0 10 4 10 10v4"/><path d="M20 16V8M12 8h16"/><path d="M50 40c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12Z" fill="currentColor" stroke-width="2"/>`,
+tempura:`<path d="M10 50c4-24 22-40 44-40-2 12-10 22-20 30-8 6-16 10-24 10Z" fill="currentColor"/><path d="M50 8l8-6M54 12l8-2" stroke-width="3"/><path d="M4 58h56"/>`,
+estate:`<path d="M6 30 28 12l22 18"/><path d="M12 26v30h32V26"/><circle cx="48" cy="44" r="7" fill="currentColor"/><path d="M48 51v9M48 56h5"/>`,
+cityhall:`<path d="M32 6 6 20h52Z" fill="currentColor"/><path d="M12 26v24M24 26v24M40 26v24M52 26v24M6 56h52"/>`,
+info:`<circle cx="32" cy="32" r="25" fill="currentColor"/><circle cx="32" cy="19" r="4" ${HOLE}/><path d="M32 30v18" ${CUT} stroke-width="6"/>`,
+towel:`<path d="M6 10h52"/><path d="M14 10v44h36V10" fill="currentColor"/><path d="M14 44h36" ${CUT} stroke-width="3"/>`,
+tea:`<path d="M8 28h48c0 16-10 26-24 26S8 44 8 28Z" fill="currentColor"/><path d="M20 58h24"/><path d="M40 6l-6 16M46 8l-8 16" stroke-width="3"/>`,
+center:`<circle cx="32" cy="26" r="20"/><circle cx="32" cy="26" r="8" fill="currentColor"/><path d="M32 46v12M18 58h28"/>`,
+field:`<rect x="4" y="12" width="56" height="40" rx="3"/><path d="M32 12v40"/><circle cx="32" cy="32" r="9"/><path d="M4 24h8v16H4M60 24h-8v16h8"/>`,
+soccer:`<rect x="4" y="12" width="56" height="40" rx="3"/><path d="M32 12v40"/><circle cx="32" cy="32" r="10" fill="currentColor"/><path d="M4 24h7v16H4M60 24h-7v16h7"/>`,
+person:`<circle cx="32" cy="16" r="10" fill="currentColor"/><path d="M12 58c0-14 8-24 20-24s20 10 20 24"/>`,
+people:`<circle cx="32" cy="14" r="8" fill="currentColor"/><circle cx="12" cy="22" r="6" fill="currentColor"/><circle cx="52" cy="22" r="6" fill="currentColor"/><path d="M18 58c0-12 6-20 14-20s14 8 14 20M2 50c0-10 4-16 10-16s8 4 9 8M62 50c0-10-4-16-10-16s-8 4-9 8"/>`,
+exchange:`<circle cx="14" cy="14" r="7" fill="currentColor"/><circle cx="50" cy="14" r="7" fill="currentColor"/><path d="M4 40c0-10 4-16 10-16s10 6 10 16M40 40c0-10 4-16 10-16s10 6 10 16"/><path d="M18 50h28M40 44l6 6-6 6M24 44l-6 6 6 6"/>`,
+eye:`<path d="M4 32c8-12 17-18 28-18s20 6 28 18c-8 12-17 18-28 18S12 44 4 32Z"/><circle cx="32" cy="32" r="10" fill="currentColor"/>`,
+eyeppl:`<path d="M6 20c6-9 14-13 26-13s20 4 26 13c-6 9-14 13-26 13S12 29 6 20Z"/><circle cx="32" cy="20" r="6" fill="currentColor"/><circle cx="14" cy="46" r="6" fill="currentColor"/><circle cx="32" cy="46" r="6" fill="currentColor"/><circle cx="50" cy="46" r="6" fill="currentColor"/><path d="M4 60c1-5 5-7 10-7s9 2 10 7M22 60c1-5 5-7 10-7s9 2 10 7M40 60c1-5 5-7 10-7s9 2 10 7" stroke-width="3"/>`,
+food:`<path d="M6 30h52c0 14-12 24-26 24S6 44 6 30Z" fill="currentColor"/><path d="M22 22c-3-5 3-8 0-14M32 22c-3-5 3-8 0-14M42 22c-3-5 3-8 0-14" stroke-width="3"/>`,
+house:`<path d="M6 30 32 8l26 22"/><path d="M12 26v32h40V26"/><rect x="26" y="40" width="12" height="18" fill="currentColor"/>`,
+clock:`<circle cx="32" cy="32" r="25"/><path d="M32 16v16l11 8"/>`,
+car:`<path d="M6 40l6-16c1-4 4-6 8-6h24c4 0 7 2 8 6l6 16v12H6Z" fill="currentColor"/><circle cx="18" cy="48" r="5" ${HOLE}/><circle cx="46" cy="48" r="5" ${HOLE}/>`,
+phone:`<rect x="16" y="4" width="32" height="56" rx="7"/><path d="M28 50h8"/>`,
+heart:`<path d="M32 56S6 40 6 22c0-8 6-14 13-14 6 0 10 3 13 8 3-5 7-8 13-8 7 0 13 6 13 14 0 18-26 34-26 34Z" fill="currentColor"/>`,
+sun:`<circle cx="32" cy="32" r="12" fill="currentColor"/><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6"/>`,
+rain:`<path d="M16 36a12 12 0 0 1 2-24 16 16 0 0 1 30 4 10 10 0 0 1 0 20Z" fill="currentColor"/><path d="M20 46l-4 10M34 46l-4 10M48 46l-4 10"/>`,
+music:`<path d="M22 46V12l32-6v34"/><circle cx="16" cy="46" r="8" fill="currentColor"/><circle cx="48" cy="40" r="8" fill="currentColor"/>`,
+shop:`<path d="M10 20h44l-4 36H14Z" fill="currentColor"/><path d="M22 26V16a10 10 0 0 1 20 0v10"/>`,
+gift:`<rect x="8" y="24" width="48" height="32" fill="currentColor"/><path d="M4 18h56v8H4Z"/><path d="M32 18v38" ${CUT}/><path d="M32 18c-6-12-18-10-14-2 2 2 8 2 14 2 6 0 12 0 14-2 4-8-8-10-14 2Z"/>`,
+sport:`<circle cx="32" cy="32" r="25"/><path d="M10 20c10 6 14 20 10 34M54 20c-10 6-14 20-10 34M7 32h50"/>`,
+};
+/* 期末單字：假名 → 圖示 */
+const LIB={きゅうりょう:'salary',サークル:'circle3',せつめいかい:'present',せんもんがっこう:'school',けんがくかい:'eyeppl',がくぶ:'book',けいざい:'chart',ほうりつ:'scale',カナダ:'leaf',ちょうかい:'ear',アクセサリー:'ring',いっしょうけんめい:'flame',こたえ:'answer',しけん:'test',しょうらい:'future',ビジネス:'brief',にほんごのうりょくしけん:'testjp',まちがい:'wrong',りょう:'dorm',もくひょう:'target',じゅぎょうりょう:'tag',ほんやく:'translate',しらべる:'search',けんがく:'eye',そうだん:'talk',ちょきん:'coins',りゅうがく:'plane',ひらく:'door',つづける:'loop',やめる:'quit',うける:'test',あんない:'guide',しんがく:'capup',つうがく:'walk',えらぶ:'choose',まよう:'lost',かんがえる:'think',きめる:'stamp',ごうかく:'medal',せんこう:'cap',なやむ:'worry',しゅうしょく:'job',かくにん:'confirm',ただしい:'check',けんちくか:'architect',デザイナー:'design',ゆめ:'dream',スーツ:'suit',がんしょ:'form',じむしつ:'office',しょるい:'papers',じゅう:'allday',きょうじゅう:'today',けいえい:'growth',たいけん:'star',がんばる:'flame',スピーチ:'mic',じゅけん:'test',ふくしゅう:'review',よしゅう:'preview',デッサン:'sketch',びよういん:'salon',くうこう:'airport',しか:'tooth',しみん:'people',しゃみせん:'shamisen',しゅるい:'kinds',すいどう:'tap',てんぷら:'tempura',ふどうさん:'estate',こうりゅうかい:'exchange',しょうがっこう:'school',しやくしょ:'cityhall',じょうほう:'info',タオル:'towel',さどう:'tea',センター:'center',じょう:'field',サッカーじょう:'soccer'};
+const LIBJ={料:'tag',中:'allday',場:'field'};
+/* 其他字：用中文意思猜一個 */
+const KW=[[/薪|工資|錢|費|元|價|貴|便宜|付/,'coin'],[/存/,'coins'],[/學校|大學|小學|中學|高中/,'school'],[/考試|測驗|應考/,'test'],[/及格|合格|得獎/,'medal'],[/書|課本|讀|學系/,'book'],[/文件|資料/,'papers'],[/飛機|出國|留學|旅行/,'plane'],[/機場/,'airport'],[/車|開車/,'car'],[/電話|手機/,'phone'],[/吃|飯|料理|菜|食/,'food'],[/茶|喝|咖啡/,'tea'],[/房|屋|住|家$/,'house'],[/時間|點鐘|分鐘|小時|早|晚/,'clock'],[/天氣|晴|太陽|熱/,'sun'],[/雨|雲/,'rain'],[/音樂|歌|唱/,'music'],[/買|店|商/,'shop'],[/禮物|送/,'gift'],[/運動|球|足球/,'sport'],[/場$/,'field'],[/喜歡|愛/,'heart'],[/說|講|商量|聊/,'talk'],[/演講|發表/,'mic'],[/聽/,'ear'],[/看|觀|參觀|見/,'eye'],[/找|查|調查/,'search'],[/確認|檢查/,'confirm'],[/想|考慮|思考/,'think'],[/煩惱|擔心/,'worry'],[/決定/,'stamp'],[/選/,'choose'],[/開/,'door'],[/繼續|持續/,'loop'],[/辭|停止|放棄/,'quit'],[/努力|加油/,'flame'],[/正確|對/,'check'],[/錯/,'wrong'],[/答/,'answer'],[/目標/,'target'],[/夢/,'dream'],[/將來|未來/,'future'],[/工作|公司|就業|職|商業/,'brief'],[/經濟/,'chart'],[/經營|成長/,'growth'],[/法/,'scale'],[/翻譯/,'translate'],[/寫|筆|設計|畫/,'design'],[/中心/,'center'],[/資訊|消息|情報/,'info'],[/水/,'tap'],[/牙/,'tooth'],[/人|者|師|員|生$|民/,'person'],[/們|大家|會$|社團/,'people'],[/今天|日|天/,'today'],[/種/,'kinds'],[/衣|西裝/,'suit']];
+const autoIcon=w=>{const k=clean(w.k||''),j=clean(w.j||'');return LIBJ[j]||LIB[k]||(KW.find(([r])=>r.test(w.z||''))||[])[1]||''};
+const icoSvg=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const pic=(w,cls)=>w.p&&PIC[w.p]?svgPic(w.p,cls):w.s?`<svg class="${cls||''}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${w.s}</svg>`:autoIcon(w)?icoSvg(autoIcon(w),cls||''):`<span class="txt">${esc((w.j||w.k).replace(/[～~（(].*$/,'').slice(0,2))}</span>`;
 
 /* ---------- 儲存 ---------- */
 const KEY='tango-v1';
@@ -1136,7 +1237,7 @@ function words(){const ws=deckWords(),now=Date.now(),d=S.set.deck,mine=d!=='all'
 ${(()=>{const m=ws.filter(w=>!w.p&&!w.s&&S.custom.some(c=>c.id===w.id)).length;if(ICO.busy)return`<div class="icobar"><span class="spin"></span><span class="num">畫圖示中 ${ICO.done} / ${ICO.total}</span></div>`;return m&&AI?`<div class="icobar"><span>${m} 個字還沒有圖示</span><button class="tg-btn tg-btn--sm" id="ico">畫上圖示</button></div>`:''})()}
 <div class="grid stag">${ws.map(w=>{const s=st(w);return`<button class="wt" style="${tc(w)}" data-say="${esc(say(w))}"><span class="top"><span class="wp">${pic(w)}</span><span class="st${s[1]}">${s[0]}</span></span><span class="wb"><span class="kana jp">${pitch(w)}</span><span class="j">${esc(w.j)}</span>${w.z!==w.j?`<span class="z">${esc(w.z)}</span>`:''}</span></button>`}).join('')}</div>
 ${mine?'<div class="row danger"><button class="tg-btn tg-btn--outline del" id="delb">刪除這本單字本</button></div>':''}`);
- const miss=ws.filter(w=>!w.p&&!w.s&&S.custom.some(c=>c.id===w.id)),ib=$('#ico');if(ib)ib.onclick=()=>drawIcons(miss);
+ const miss=ws.filter(w=>!w.p&&!w.s&&!autoIcon(w)&&S.custom.some(c=>c.id===w.id)),ib=$('#ico');if(ib)ib.onclick=()=>drawIcons(miss);
  if(miss.length&&AI&&!ICO.busy&&!ICO.tried.has(d)){ICO.tried.add(d);drawIcons(miss)}
  const rn=$('#ren');if(rn)rn.onclick=()=>renameAt($('#bt'),d,rn,words);
  const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='再按一次確定刪除';db.classList.remove('tg-btn--outline');db.style.setProperty('--line-c','var(--danger)')}}}
@@ -1206,7 +1307,7 @@ ${!AI?'<p class="hint2">在 Claude 裡開啟這個網頁就能用 AI 匯入。</
  const redo=$('#redo');if(redo)redo.onclick=()=>{IMP.items=null;importer()};
  const addb=$('#addb');if(addb)addb.onclick=()=>{const d=targetDeck();if(!d)return;let n=0;
   const added=[];IMP.items.filter(x=>x.on).forEach((x,i)=>{const w={id:'u'+Date.now().toString(36)+i,d,k:x.k,j:x.j,z:x.z||x.j,a:x.a,s:x.s};if(x.g)w.g=x.g;if(x.na)w.na=1;S.custom.push(w);added.push(w);n++});
-  save();rebuild();S.set.deck=d;save();IMP.items=null;IMP.files.forEach(f=>URL.revokeObjectURL(f.url));IMP.files=[];IMP.text='';IMP.target=null;IMP.name='';toast(`加入 ${n} 個字`);ICO.tried.add(d);location.hash='words';drawIcons(added.filter(w=>!w.s))}}
+  save();rebuild();S.set.deck=d;save();IMP.items=null;IMP.files.forEach(f=>URL.revokeObjectURL(f.url));IMP.files=[];IMP.text='';IMP.target=null;IMP.name='';toast(`加入 ${n} 個字`);ICO.tried.add(d);location.hash='words';drawIcons(added.filter(w=>!w.s&&!autoIcon(w)))}}
 function targetDeck(){if(IMP.target!=='new')return IMP.target;const name=(IMP.name||'').trim();if(!name){toast('幫單字本取個名字');const b=$('#bn');b&&b.focus();return null}const d='u-'+Date.now().toString(36);S.decks[d]=name;return d}
 function addManual(txt){const d=targetDeck();if(!d)return 0;let n=0;
  txt.split('\n').forEach((l,i)=>{const p=l.split(/[|｜\t]/).map(x=>x.trim());if(!p[0])return;let z=p[2]||'',g;
