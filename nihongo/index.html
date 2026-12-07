@@ -574,6 +574,31 @@ body.imm main{padding-bottom:160px}
 .prev{margin-left:var(--space-6)}
 input.field{border-radius:var(--radius-pill);padding:0 var(--space-5);height:52px}
 textarea.field{border-radius:var(--radius-md);padding:var(--space-4) var(--space-5)}
+
+/* current book: a rounded block, same shape as the book cards */
+.curbook{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-5);padding:var(--space-4);border:0;border-radius:var(--radius-md);background:var(--surface-raised)}
+.curbook .bk-ic{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line-yellow);color:var(--on-line)}
+.curbook .bk-ic svg{width:24px;height:24px}
+.curbook .cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-1)}
+.curbook .cb b{font:var(--type-title-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.curbook .cb small{font:var(--type-caption);color:var(--ink-muted)}
+.curbook .sw2{display:flex;align-items:center;gap:var(--space-1);font:var(--type-caption);color:var(--ink-muted);white-space:nowrap}
+.curbook .sw2 svg{width:16px;height:16px;grid-row:auto}
+
+/* placeholder: same size as the answer, centred in the field */
+.inp{line-height:normal}
+.inp::placeholder{font:inherit;color:var(--ink-faint);line-height:normal}
+.inp::placeholder{font-weight:500}
+
+/* route line: rounded at both ends; side items centred on the title line */
+.tg-route li:last-child::before{border-radius:0 0 6px 6px}
+.tg-route li:only-child::before{border-radius:6px}
+.today .rt{align-items:flex-start}
+.today .rt>.tg-btn{margin-top:-6px}
+.today .rt>.tg-bullet{margin-top:0}
+/* compact segmented control for on/off rows */
+.rw .tg-seg.sm{margin:0;flex:none}
+.rw .tg-seg.sm button{height:32px;min-width:48px;padding:0 var(--space-3)}
 </style>
 </head>
 <body>
@@ -926,6 +951,10 @@ function after(it,ok,extra,silent){const s=SES;if(!s)return;const go=()=>{if(SES
 function endScreen(n,title,line,btns){render(`<div class="end"><div class="score" data-n="${n}">0</div><h2>${title}</h2>${line?`<p class="mute">${line}</p>`:''}<div class="row">${btns}</div></div>`);setTimeout(()=>burst($('.end')),150);sfx(true)}
 
 /* ---------- 頁面 ---------- */
+const BOOKI=I('<path d="M3 5.5c3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0Z"/><path d="M21 5.5c-3-1.5-6-1.5-9 0v14c3-1.5 6-1.5 9 0Z"/>');
+/* on/off as a Segmented Control (the design system has no switch) */
+const onoff=(id,label,v)=>`<div class="tg-seg sm" role="tablist" aria-label="${label}" id="${id}"><button role="tab" aria-selected="${!v}" data-v="0">關</button><button role="tab" aria-selected="${!!v}" data-v="1">開</button></div>`;
+function bindOnoff(id,cb){const g=$('#'+id);if(!g)return;g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));cb(b.dataset.v==='1')})}
 const FLAME=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.2 2.6 4.8 4.3 6.6 1.6 1.7 2.7 3.6 2.7 6A7 7 0 0 1 5 15.1c0-2.4 1.1-4.3 2.6-5.6.2 1.7 1 2.9 2.3 3.4-.6-3.9.4-7.4 2.1-10.4Z" fill="currentColor"/></svg>`;
 function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isDue).length,learned=ws.filter(seen).length,sk=streak(),L=(S.log||{})[dkey(0)]||{};
  const hr=new Date().getHours(),hi=hr<5?'晚安':hr<11?'早安':hr<18?'午安':'晚安',ids=bookIds();
@@ -936,7 +965,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
  const cur=steps.findIndex(x=>!x.ok&&!x.wait);
  render(`${!TTS||!voices.length?`<div class="warn"><span>${TTS?'還沒找到日文語音':'這個瀏覽器不支援語音'}</span><button class="tg-btn tg-btn--sm tg-btn--outline" id="vh">怎麼辦</button></div>`:''}
 <header class="tg-header"><h1>${hi}<span>${cur<0?'今天都完成了':'開始今天的練習'}</span></h1><a class="streak" href="#stats" aria-label="連續學習 ${sk} 天"><span class="tg-bullet tg-bullet--lg" style="--line-c:${sk?'var(--line-orange)':'var(--line-gray)'}">${sk}</span><span class="tg-label">天</span></a></header>
-<a class="curbook" href="#books"><span class="tg-label">單字本</span><b>${esc(curBook())}</b><small class="num">${ws.length} 個字・學過 ${learned}</small>${CHEV}</a>
+<a class="curbook" href="#books" aria-label="目前單字本：${esc(curBook())}，換一本"><span class="bk-ic">${BOOKI}</span><span class="cb"><span class="tg-label">目前單字本</span><b>${esc(curBook())}</b><small class="num">${ws.length} 個字・學過 ${learned}</small></span><span class="sw2">換一本${CHEV}</span></a>
 <p class="sec tg-label">今天</p>
 <ol class="tg-route today stag" style="--line-c:var(--line-yellow)">${steps.map((x,i)=>`<li class="${x.ok?'done':i===cur?'now':'ahead'}"><span class="stop"></span><a class="rt" href="${x.h}"><span class="rtx"><b>${x.t}</b><small>${x.m}${x.d?'・'+x.d:''}</small></span>${i===cur?`<span class="tg-btn tg-btn--sm" style="--line-c:${x.c}">開始</span>`:x.ok?`<span class="tg-bullet tg-bullet--sm" style="--line-c:var(--line-green)" aria-label="完成">${CHK}</span>`:''}</a></li>`).join('')}</ol>
 <p class="sec tg-label">你的單字本</p>
@@ -955,13 +984,13 @@ function settings(){render(`${hdr('設定','聲音與備份')}
 <p class="sec tg-label">聲音</p><div class="rows">
 <label class="rw" for="vs"><span>日文語音</span><span class="val"><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select>${CHEV}</span></label>
 <div class="rw col"><div class="rwl"><span>語速</span><span class="val num" id="rv">${S.set.rate}×</span></div><div class="slider"><span>慢</span><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}" aria-label="語速" style="--v:${(S.set.rate-.5)/.7*100}%"><span>快</span></div></div>
-<div class="rw"><span>答題音效</span><button class="sw" id="sf" aria-pressed="${S.set.sfx}" aria-label="答題音效"><i></i></button></div>
+<div class="rw"><span>答題音效</span>${onoff('sf','答題音效',S.set.sfx)}</div>
 <button class="rw" data-say="しゅうり、しょうかい、カット"><span>試聽發音</span><span class="val">${SPK}</span></button>
 <button class="rw" id="hp"><span>聽不到聲音？</span><span class="val">${CHEV}</span></button></div>
 <p class="sec tg-label">備份</p><textarea class="field" id="bk" placeholder="貼上備份碼後按還原"></textarea><div class="row"><button class="tg-btn tg-btn--outline" id="rs">還原</button><button class="tg-btn tg-btn--ink" id="cp">複製備份碼</button></div>`);
  $('#vs').onchange=e=>{S.set.voice=e.target.value;save();speak('こんにちは')};
  $('#rt').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate+'×';e.target.style.setProperty('--v',(S.set.rate-.5)/.7*100+'%');save()};
- $('#sf').onclick=e=>{S.set.sfx=!S.set.sfx;save();e.currentTarget.setAttribute('aria-pressed',S.set.sfx);if(S.set.sfx)sfx(true)};
+ bindOnoff('sf',v=>{S.set.sfx=v;save();if(v)sfx(true)});
  $('#hp').onclick=()=>help('manual');
  $('#cp').onclick=async()=>{const t=JSON.stringify(S);$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){$('#bk').select();toast('請手動複製')}};
  $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');settings()}catch(e){toast('備份碼格式不對')}}}
@@ -1013,10 +1042,10 @@ function drawCard(first,dir=1){const w=FC.list[FC.i];if(!w){render('<div class="
 
 function dictation(){const n=S.set.count;
  render(`${hdr('聽寫測驗',esc(curBook()),'',step(4))}${deckPills()}<div class="tg-seg" role="tablist" aria-label="題數">${[10,20,0].map(c=>`<button role="tab" aria-selected="${n===c}" data-cnt="${c}">${c?c+' 題':'全部'}</button>`).join('')}</div>
-<div class="rows"><div class="rw"><span>每題唸兩次</span><button class="sw" id="tw" aria-pressed="${S.set.twice}" aria-label="每題唸兩次"><i></i></button></div></div>
+<div class="rows"><div class="rw"><span>每題唸兩次</span>${onoff('tw','每題唸兩次',S.set.twice)}</div></div>
 <button class="tg-btn wide" id="st" style="--line-c:${MODE.dictation}">開始考試</button>`);
  main.querySelectorAll('[data-cnt]').forEach(b=>b.onclick=()=>{S.set.count=+b.dataset.cnt;save();main.querySelectorAll('[data-cnt]').forEach(x=>x.setAttribute('aria-selected',x===b))});
- $('#tw').onclick=e=>{S.set.twice=!S.set.twice;save();e.currentTarget.setAttribute('aria-pressed',S.set.twice)};
+ bindOnoff('tw',v=>{S.set.twice=v;save()});
  $('#st').onclick=()=>{let l=shuffle(deckWords());if(S.set.count)l=l.slice(0,S.set.count);const ans=[];let i=0;
   render(`<div class="stage"><div class="prog"><a class="tg-disc circ" href="#study" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="pn" class="num"></span></div><div id="ex"></div></div>`);
   const item=()=>{const w=l[i],ex=$('#ex');$('#pg').style.width=i/l.length*100+'%';$('#pn').textContent=`${i+1}/${l.length}`;
