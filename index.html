@@ -8,6 +8,7 @@
   <title>王彥晴 Joanne Wang｜設計作品集</title>
   <link rel="icon" href="assets/mark.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("js")</script>
   <script src="site.js" defer></script>
 </head>
 <body>
@@ -23,8 +24,9 @@
     </nav>
   </header>
   <main id="main">
-    <section class="hero" id="home" aria-labelledby="hero-name">
-      <div class="bubble-stage">
+    <section class="hero" id="home" aria-labelledby="hero-name" data-hero>
+      <div class="hero-sticky">
+        <div class="bubble-stage" data-fly>
         <span class="bubble" style="--x:76.8%;--y:50.0%;--s:8%;--d:0.00s"><a class="bubble-link" href="work/digital-knowledge-base.html"><img src="assets/dkb-laptop.webp" alt="" loading="lazy"><span class="bubble-label">政大數位知識城</span><span class="sr-only">政大數位知識城</span></a></span>
         <span class="bubble" style="--x:28.8%;--y:69.4%;--s:15%;--d:6.27s"><a class="bubble-link" href="work6.html"><img src="assets/w6/poster1.jpg" alt="" loading="lazy"><span class="bubble-label">Animal Sounds</span><span class="sr-only">Animal Sounds</span></a></span>
         <span class="bubble orb orb-lilac" style="--x:52.6%;--y:20.0%;--s:11%;--d:5.54s" aria-hidden="true"></span>
@@ -58,19 +60,27 @@
         <span class="bubble" style="--x:6.0%;--y:61.6%;--s:8%;--d:6.10s"><a class="bubble-link" href="work7.html"><img src="assets/w7/poster3.jpg" alt="" loading="lazy"><span class="bubble-label">看不見的規則</span><span class="sr-only">看不見的規則</span></a></span>
         <span class="bubble" style="--x:74.8%;--y:11.5%;--s:15%;--d:5.37s"><a class="bubble-link" href="work9.html"><img src="assets/w9/cal03.jpg" alt="" loading="lazy"><span class="bubble-label">2027 設計風格桌曆</span><span class="sr-only">2027 設計風格桌曆</span></a></span>
         <div class="hero-center"><span class="dot-type" data-text="JW" data-cols="34" aria-hidden="true"><span class="dot-fallback">JW</span></span></div>
-      </div>
-      <div>
-        <div class="container hero-meta">
-          <h1 id="hero-name">王彥晴 Joanne Wang<span>UI/UX design · Visual communication</span></h1>
-          <p>政大廣告系，雙主修數位內容。點點泡泡裡都是我的作品，點一下就能看。</p>
         </div>
-        <div class="container hero-title">
-          <span class="dot-type" data-text="JOANNE WANG 2026 PORTFOLIO" data-cols="200" aria-hidden="true"><span class="dot-fallback">JOANNE WANG 2026 PORTFOLIO</span></span>
+        <div class="hero-statement" data-statement>
+          <div class="statement-circle"><img src="assets/hero-glass.webp" alt=""></div>
+          <span class="dot-type" data-text="DESIGN FOR|EVERYDAY LIFE" data-cols="120" data-scramble aria-hidden="true"><span class="dot-fallback">DESIGN FOR EVERYDAY LIFE</span></span>
+          <p class="statement-copy">從傳播與視覺出發，設計日常會用到的數位體驗。</p>
+          <p class="statement-copy statement-copy-2">UI/UX、視覺傳達，<br>以及和 AI 一起學習的設計練習。</p>
+        </div>
+        <div class="hero-bottom" data-hero-bottom>
+          <div class="container hero-meta">
+            <h1 id="hero-name">王彥晴 Joanne Wang<span>UI/UX design · Visual communication</span></h1>
+            <p>政大廣告系，雙主修數位內容。往下滑，或點點泡泡看作品。</p>
+          </div>
+          <div class="container hero-title">
+            <span class="dot-type" data-text="JOANNE WANG 2026 PORTFOLIO" data-cols="200" aria-hidden="true"><span class="dot-fallback">JOANNE WANG 2026 PORTFOLIO</span></span>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section" id="works" aria-labelledby="works-title">
+      <span class="float-orb orb orb-lilac" style="--x:88%;--y:8%;--s:9rem" data-speed="-0.25" aria-hidden="true"></span><span class="float-orb orb orb-sun" style="--x:4%;--y:62%;--s:5rem" data-speed="0.18" aria-hidden="true"></span>
       <div class="container">
         <div class="section-head">
           <span class="dot-type" data-text="SELECTED WORK" data-cols="110" data-align="left" aria-hidden="true"><span class="dot-fallback">SELECTED WORK</span></span>
@@ -80,19 +90,19 @@
           </div>
         </div>
         <ul class="case-grid">
-        <li class="case-card"><a href="work/digital-knowledge-base.html">
+        <li class="case-card" data-reveal><a href="work/digital-knowledge-base.html">
           <div class="case-thumb thumb-dkb"><img src="assets/dkb-laptop.webp" alt="" loading="lazy"></div>
           <div class="case-text"><h3>政大數位知識城<span class="arrow" aria-hidden="true"></span></h3><div class="pill-row"><span class="pill pill-lilac">Web redesign</span><span class="pill pill-lilac">UI/UX</span></div><p>重整導覽與內容層級，為數位學習資源設計更清楚的探索入口。</p></div>
         </a></li>
-<li class="case-card"><a href="work/custom-timetable.html">
+<li class="case-card" data-reveal><a href="work/custom-timetable.html">
           <div class="case-thumb thumb-timetable"><img src="assets/timetable-laptop.webp" alt="" loading="lazy"></div>
           <div class="case-text"><h3>自定義課表<span class="arrow" aria-hidden="true"></span></h3><div class="pill-row"><span class="pill pill-lilac">OpenNCCU</span><span class="pill pill-lilac">UI/UX</span></div><p>把社團、打工與個人行程排進同一張課表，讓一週的時間一目了然。</p></div>
         </a></li>
-<li class="case-card"><a href="work/campus-shuttle.html">
+<li class="case-card" data-reveal><a href="work/campus-shuttle.html">
           <div class="case-thumb thumb-shuttle"><img src="assets/shuttle-phones.webp" alt="" loading="lazy"></div>
           <div class="case-text"><h3>iOS 校園公車<span class="arrow" aria-hidden="true"></span></h3><div class="pill-row"><span class="pill pill-lilac">OpenNCCU</span><span class="pill pill-lilac">iOS design</span></div><p>整合班次、課表和上車提醒，讓學生更容易掌握搭車時機。</p></div>
         </a></li>
-<li class="case-card"><a href="work/career-month.html">
+<li class="case-card" data-reveal><a href="work/career-month.html">
           <div class="case-thumb thumb-career"><img src="assets/career-social-1.webp" alt="" loading="lazy"></div>
           <div class="case-text"><h3>2026 政大徵才月<span class="arrow" aria-hidden="true"></span></h3><div class="pill-row"><span class="pill pill-lilac">Visual communication</span></div><p>延伸年度主視覺，設計海報、工作證、拍貼機框與社群貼文。</p></div>
         </a></li>
@@ -101,6 +111,7 @@
     </section>
 
     <section class="section section-orange" id="ai" aria-labelledby="ai-title">
+      <span class="float-orb orb orb-cyan" style="--x:92%;--y:30%;--s:7rem" data-speed="-0.2" aria-hidden="true"></span><span class="float-orb orb orb-fire" style="--x:6%;--y:80%;--s:10rem" data-speed="0.25" aria-hidden="true"></span>
       <div class="container">
         <div class="section-head">
           <span class="dot-type" data-text="AI CO-LEARNING" data-cols="110" data-align="left" aria-hidden="true"><span class="dot-fallback">AI CO-LEARNING</span></span>
@@ -110,7 +121,7 @@
           </div>
         </div>
         <ol class="ai-grid">
-        <li class="ai-card"><a href="work1.html">
+        <li class="ai-card" data-reveal><a href="work1.html">
           <div class="ai-cover cover-1">
             <span class="ai-num">01</span>
             <span class="dot-type" data-text="ISE|EBIYA" data-cols="34" data-align="left" aria-hidden="true"><span class="dot-fallback">ISE EBIYA</span></span>
@@ -120,7 +131,7 @@
           <h3>伊勢 EBIYA</h3>
           <p>從品牌視覺出發，討論設計如何讓人理解地方文化。</p>
         </a></li>
-<li class="ai-card"><a href="work2.html">
+<li class="ai-card" data-reveal><a href="work2.html">
           <div class="ai-cover cover-2">
             <span class="ai-num">02</span>
             <span class="dot-type" data-text="DRAGON|HORN" data-cols="40" data-align="left" aria-hidden="true"><span class="dot-fallback">DRAGON HORN</span></span>
@@ -130,7 +141,7 @@
           <h3>龍角</h3>
           <p>視覺有完成度，不代表觀眾就能決定買什麼。</p>
         </a></li>
-<li class="ai-card"><a href="work3.html">
+<li class="ai-card" data-reveal><a href="work3.html">
           <div class="ai-cover cover-3">
             <span class="ai-num">03</span>
             <span class="dot-type" data-text="TYPE|FACE" data-cols="34" data-align="left" aria-hidden="true"><span class="dot-fallback">TYPE FACE</span></span>
@@ -140,7 +151,7 @@
           <h3>貓體與字體偏好</h3>
           <p>把概念與字形分開評價，找出自己的字體偏好。</p>
         </a></li>
-<li class="ai-card"><a href="work4.html">
+<li class="ai-card" data-reveal><a href="work4.html">
           <div class="ai-cover cover-4">
             <span class="ai-num">04</span>
             <span class="dot-type" data-text="CAVE|FIRE" data-cols="34" data-align="left" aria-hidden="true"><span class="dot-fallback">CAVE FIRE</span></span>
@@ -150,7 +161,7 @@
           <h3>山洞壁爐－曜</h3>
           <p>原始感與現代感並存的壁爐，讓我重新思考生活物件。</p>
         </a></li>
-<li class="ai-card"><a href="work5.html">
+<li class="ai-card" data-reveal><a href="work5.html">
           <div class="ai-cover cover-5">
             <span class="ai-num">05</span>
             <span class="dot-type" data-text="POST|ERS" data-cols="34" data-align="left" aria-hidden="true"><span class="dot-fallback">POST ERS</span></span>
@@ -160,7 +171,7 @@
           <h3>海報設計探索</h3>
           <p>兩張海報、兩種視覺語言：瑞士編輯風與實驗編輯風。</p>
         </a></li>
-<li class="ai-card"><a href="work6.html">
+<li class="ai-card" data-reveal><a href="work6.html">
           <div class="ai-cover cover-6">
             <span class="ai-num">06</span>
             <span class="dot-type" data-text="VRRRM" data-cols="36" data-align="left" aria-hidden="true"><span class="dot-fallback">VRRRM</span></span>
@@ -170,7 +181,7 @@
           <h3>Animal Sounds</h3>
           <p>把聲音變成視覺：從科技博物館延伸到動物叫聲海報。</p>
         </a></li>
-<li class="ai-card"><a href="work7.html">
+<li class="ai-card" data-reveal><a href="work7.html">
           <div class="ai-cover cover-7">
             <span class="ai-num">07</span>
             <span class="dot-type" data-text="THE|RULES" data-cols="36" data-align="left" aria-hidden="true"><span class="dot-fallback">THE RULES</span></span>
@@ -180,7 +191,7 @@
           <h3>看不見的規則</h3>
           <p>三種視覺方向，讓「看不見的規則」變得可見。</p>
         </a></li>
-<li class="ai-card"><a href="work8.html">
+<li class="ai-card" data-reveal><a href="work8.html">
           <div class="ai-cover cover-8">
             <span class="ai-num">08</span>
             <span class="dot-type" data-text="UI/UX|ONLINE" data-cols="42" data-align="left" aria-hidden="true"><span class="dot-fallback">UI/UX ONLINE</span></span>
@@ -230,6 +241,7 @@
     </section>
 
     <section class="section" id="about" aria-labelledby="about-title">
+      <span class="float-orb orb orb-silver" style="--x:90%;--y:20%;--s:8rem" data-speed="-0.22" aria-hidden="true"></span><span class="float-orb orb orb-lilac" style="--x:3%;--y:70%;--s:6rem" data-speed="0.2" aria-hidden="true"></span>
       <div class="container">
         <div class="section-head">
           <span class="dot-type" data-text="ABOUT ME" data-cols="110" data-align="left" aria-hidden="true"><span class="dot-fallback">ABOUT ME</span></span>

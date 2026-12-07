@@ -1,17 +1,20 @@
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = t => 1 - Math.pow(1 - t, 3);
+
 /* ───────── Dot-matrix type ─────────
    <span class="dot-type" data-text="LINE ONE|LINE TWO" data-cols="120">fallback</span>
-   The text is drawn into a tiny canvas (one pixel per dot), then every
-   filled pixel is redrawn as a circle at full size. */
+   The text is rasterised into a tiny canvas (one pixel per dot), and every
+   filled pixel becomes a circle. Each dot gets a reveal rank, so a block can
+   be painted partly: paintDots(block, 0.4) shows the first 40 % of dots. */
 const dotBlocks = Array.from(document.querySelectorAll('.dot-type[data-text]'));
 
-function drawDots(block) {
+function layoutDots(block) {
   const lines = block.dataset.text.split('|');
   const cols = Number(block.dataset.cols || 90);
-  const weight = block.dataset.weight || '800';
   const family = 'Outfit, "Noto Sans TC", system-ui, sans-serif';
-
   const probe = document.createElement('canvas').getContext('2d');
-  probe.font = `${weight} 100px ${family}`;
+  probe.font = `800 100px ${family}`;
   const widest = Math.max(...lines.map(line => probe.measureText(line).width));
   const fontSize = 100 * (cols - 2) / widest;
   const lineHeight = Math.ceil(fontSize * 0.86);
@@ -21,19 +24,26 @@ function drawDots(block) {
   tiny.width = cols;
   tiny.height = rows;
   const t = tiny.getContext('2d', { willReadFrequently: true });
-  t.font = `${weight} ${fontSize}px ${family}`;
-  t.textBaseline = 'alphabetic';
-  t.fillStyle = '#000';
+  t.font = `800 ${fontSize}px ${family}`;
   lines.forEach((line, i) => {
     const w = t.measureText(line).width;
-    const align = block.dataset.align === 'left' ? 1 : (cols - w) / 2;
-    t.fillText(line, align, (i + 1) * lineHeight - fontSize * 0.08);
+    const x = block.dataset.align === 'left' ? 1 : (cols - w) / 2;
+    t.fillText(line, x, (i + 1) * lineHeight - fontSize * 0.08);
   });
   const pixels = t.getImageData(0, 0, cols, rows).data;
+  const dots = [];
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (pixels[(y * cols + x) * 4 + 3] > 110) {
+        // sweep left → right with some noise, like a sign being switched on
+        dots.push({ x, y, rank: x / cols * 0.7 + Math.random() * 0.3 });
+      }
+    }
+  }
+  dots.sort((a, b) => a.rank - b.rank);
 
   const width = block.clientWidth || block.parentElement.clientWidth;
-  if (!width) return;
-  const cell = width / cols;
+  if (!width) return false;
   const ratio = window.devicePixelRatio || 1;
   let canvas = block.querySelector('canvas');
   if (!canvas) {
@@ -41,33 +51,193 @@ function drawDots(block) {
     canvas.setAttribute('aria-hidden', 'true');
     block.append(canvas);
   }
+  const cell = width / cols;
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(rows * cell * ratio);
   canvas.style.aspectRatio = `${cols} / ${rows}`;
-  const c = canvas.getContext('2d');
-  c.scale(ratio, ratio);
-  c.fillStyle = getComputedStyle(block).color;
-  const radius = cell * 0.4;
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      if (pixels[(y * cols + x) * 4 + 3] > 110) {
-        c.beginPath();
-        c.arc(x * cell + cell / 2, y * cell + cell / 2, radius, 0, Math.PI * 2);
-        c.fill();
-      }
-    }
-  }
+  block._dots = { dots, cell, ratio, canvas, shown: -1 };
   block.setAttribute('data-ready', '');
+  return true;
+}
+
+function paintDots(block, amount = 1) {
+  const d = block._dots;
+  if (!d) return;
+  const count = Math.round(d.dots.length * clamp(amount));
+  if (count === d.shown) return;
+  d.shown = count;
+  const c = d.canvas.getContext('2d');
+  c.setTransform(d.ratio, 0, 0, d.ratio, 0, 0);
+  c.clearRect(0, 0, d.canvas.width, d.canvas.height);
+  c.fillStyle = getComputedStyle(block).color;
+  const r = d.cell * 0.4;
+  // the newest 6 % of dots are drawn small, so the edge of the sweep shimmers
+  const soft = Math.max(1, Math.round(d.dots.length * 0.06));
+  for (let i = 0; i < count; i++) {
+    const dot = d.dots[i];
+    const fresh = amount < 1 && i > count - soft;
+    c.beginPath();
+    c.arc(dot.x * d.cell + d.cell / 2, dot.y * d.cell + d.cell / 2, fresh ? r * 0.55 : r, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+function animateDots(block, duration = 1100) {
+  if (reduceMotion) { paintDots(block, 1); return; }
+  const start = performance.now();
+  const step = now => {
+    const t = clamp((now - start) / duration);
+    paintDots(block, ease(t));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+const scrollDriven = new Set();   // blocks whose reveal follows the scroll position
+
+function setupDots() {
+  dotBlocks.forEach(block => {
+    if (!layoutDots(block)) return;
+    if (block.hasAttribute('data-scramble') && !reduceMotion) {
+      scrollDriven.add(block);
+      paintDots(block, block._progress || 0);
+    } else if (block._revealed || reduceMotion) {
+      paintDots(block, 1);
+    } else {
+      paintDots(block, 0);
+    }
+  });
 }
 
 if (dotBlocks.length) {
-  const render = () => dotBlocks.forEach(drawDots);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(render);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    setupDots();
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const block = entry.target;
+        if (entry.isIntersecting && !block._revealed && !scrollDriven.has(block)) {
+          block._revealed = true;
+          animateDots(block);
+          observer.unobserve(block);
+        }
+      });
+    }, { threshold: 0.25 }) : null;
+    dotBlocks.forEach(block => {
+      if (scrollDriven.has(block)) return;
+      if (observer) observer.observe(block);
+      else { block._revealed = true; paintDots(block, 1); }
+    });
+  });
   let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(render, 150);
+    resizeTimer = setTimeout(setupDots, 150);
   });
+}
+
+/* ───────── Reveal on scroll ───────── */
+const revealItems = Array.from(document.querySelectorAll('[data-reveal]'));
+if (revealItems.length) {
+  revealItems.forEach(el => {
+    const siblings = Array.from(el.parentElement.children).filter(c => c.hasAttribute('data-reveal'));
+    el.style.setProperty('--i', siblings.indexOf(el) % 6);
+  });
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealItems.forEach(el => el.classList.add('is-in'));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    revealItems.forEach(el => io.observe(el));
+  }
+}
+
+/* ───────── Scroll scene: hero fly-through + parallax ───────── */
+const hero = document.querySelector('[data-hero]');
+const flyStage = hero && hero.querySelector('[data-fly]');
+const bubbles = flyStage ? Array.from(flyStage.querySelectorAll('.bubble')) : [];
+const heroCenter = hero && hero.querySelector('.hero-center');
+const heroBottom = hero && hero.querySelector('[data-hero-bottom]');
+const statement = hero && hero.querySelector('[data-statement]');
+const statementCircle = statement && statement.querySelector('.statement-circle');
+const statementDots = statement && statement.querySelector('.dot-type');
+const copies = statement ? Array.from(statement.querySelectorAll('.statement-copy')) : [];
+const parallax = Array.from(document.querySelectorAll('[data-speed]'));
+
+// every bubble flies away from the centre at its own "depth"
+const flight = bubbles.map((b, i) => {
+  const x = parseFloat(b.style.getPropertyValue('--x')) - 50;
+  const y = parseFloat(b.style.getPropertyValue('--y')) - 50;
+  const len = Math.hypot(x, y) || 1;
+  return { el: b, dx: x / len, dy: y / len, depth: 0.7 + ((i * 37) % 10) / 10 };
+});
+
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const vh = window.innerHeight;
+
+  if (hero && !reduceMotion) {
+    const rect = hero.getBoundingClientRect();
+    const p = clamp(-rect.top / (hero.offsetHeight - vh));
+    const a = clamp(p / 0.42);                    // phase A: fly-through
+    const stageW = flyStage.clientWidth;
+    flight.forEach(f => {
+      const k = a * a;
+      const z = 1 + k * 5.5 * f.depth;
+      const push = k * stageW * 0.95 * f.depth;
+      f.el.style.translate = `calc(-50% + ${(f.dx * push).toFixed(1)}px) calc(-50% + ${(f.dy * push).toFixed(1)}px)`;
+      f.el.style.scale = z.toFixed(3);
+      f.el.style.opacity = (1 - clamp((a - 0.55) / 0.4)).toFixed(3);
+      f.el.style.pointerEvents = a > 0.2 ? 'none' : '';
+    });
+    if (heroCenter) {
+      heroCenter.style.opacity = (1 - clamp(a * 1.8)).toFixed(3);
+      heroCenter.style.scale = (1 + a * 1.4).toFixed(3);
+    }
+    if (heroBottom) {
+      const fade = clamp((p - 0.03) / 0.12);
+      heroBottom.style.opacity = (1 - fade).toFixed(3);
+      heroBottom.style.translate = `0 ${(fade * 60).toFixed(1)}px`;
+    }
+    if (statement) {
+      const b = clamp((p - 0.3) / 0.2);           // phase B: circle grows in
+      statement.style.opacity = clamp(b * 2).toFixed(3);
+      const drift = clamp((p - 0.86) / 0.14);     // phase D: everything floats up
+      statement.style.translate = `0 ${(-drift * vh * 0.35).toFixed(1)}px`;
+      if (statementCircle) {
+        statementCircle.style.scale = (0.25 + ease(b) * 0.75).toFixed(3);
+        statementCircle.style.rotate = `${((1 - b) * -40).toFixed(1)}deg`;
+      }
+      if (statementDots) {                         // phase C: the dot sign switches on
+        statementDots._progress = clamp((p - 0.42) / 0.2);
+        paintDots(statementDots, statementDots._progress);
+      }
+      if (copies[0]) copies[0].style.opacity = (clamp((p - 0.6) / 0.08) * (1 - clamp((p - 0.76) / 0.06))).toFixed(3);
+      if (copies[1]) copies[1].style.opacity = clamp((p - 0.8) / 0.06).toFixed(3);
+    }
+  }
+
+  if (!reduceMotion) {
+    parallax.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      const offset = (r.top + r.height / 2 - vh / 2) * Number(el.dataset.speed);
+      el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+    });
+  }
+}
+
+if (hero || parallax.length) {
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request);
+  onScroll();
 }
 
 /* ───────── Navigation state on the home page ───────── */
