@@ -600,6 +600,40 @@ textarea.field{border-radius:var(--radius-md);padding:var(--space-4) var(--space
 .rw .tg-seg.sm{margin:0;flex:none}
 .rw .tg-seg.sm button{height:32px;min-width:48px;padding:0 var(--space-3)}
 .curbook .bk-ic svg,.curbook .sw2 svg{grid-column:auto;grid-row:auto}.curbook .bk-ic svg{display:block}
+
+/* unified radius: every box uses --radius-lg, controls stay pill, dots stay round */
+.tg-card,.face,.sheet>div,.diff,.dz img,.pic,.bsel,.curbook,textarea.field,.field:not(input),.tg-tile,.wt,.opts.pics .opt,.dz{border-radius:var(--radius-lg)}
+.fb{border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.rename,input.field{border-radius:var(--radius-pill)}
+.rename{padding:var(--space-1) var(--space-4)}
+/* big greeting + streak numerals */
+.tg-header.hello{align-items:flex-start;margin-bottom:var(--space-4)}
+.tg-header.hello h1{font:var(--type-display-xl);letter-spacing:var(--track-display-xl)}
+.tg-header.hello h1 span{font:var(--type-body-l);font-weight:500;letter-spacing:0;margin-top:var(--space-3)}
+.streak{display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-1);color:var(--ink-faint);text-decoration:none}
+.streak.on{color:var(--ink)}
+.streak .big{font:var(--type-display-xl);letter-spacing:var(--track-display-xl);font-variant-numeric:tabular-nums}
+.streak.on .big{color:var(--accent)}
+.streak .cap{font:var(--type-caption);color:var(--ink-muted);margin-top:var(--space-3)}
+.streak .cap b{color:var(--ink);font-weight:700;margin-right:var(--space-1)}
+.run{display:flex;align-items:flex-end;gap:var(--space-3)}
+.run .big{font:var(--type-display-xl);font-size:96px;line-height:80px;letter-spacing:var(--track-display-xl);color:var(--accent);font-variant-numeric:tabular-nums}
+.run p{margin:0 0 var(--space-1)}
+/* Expense-style stacked cards */
+.tg-card{border-radius:var(--radius-lg);padding:var(--space-4) var(--space-5) calc(var(--space-5) + var(--radius-lg));grid-template-columns:1fr auto;grid-template-rows:auto auto;row-gap:var(--space-3);box-shadow:0 -1px 0 color-mix(in srgb,var(--on-line) 8%,transparent)}
+.tg-cards .tg-card+.tg-card{margin-top:calc(-1 * var(--radius-lg))}
+.tg-cards .tg-card:last-child{padding-bottom:var(--space-5)}
+.tg-card .key{width:44px;height:44px;box-shadow:none;background:color-mix(in srgb,var(--ink) 45%,transparent);font:var(--type-body-strong)}
+.bk.on .key{background:var(--on-line);color:var(--line-c)}
+.tg-card h4{display:flex;flex-direction:column-reverse;font:var(--type-title-3);font-weight:600;letter-spacing:0;align-self:end}
+.tg-card h4 small{font:var(--type-caption);opacity:.6;margin:0 0 2px}
+.tg-card .n{font:var(--type-title-3);font-weight:600;font-size:24px;line-height:28px;letter-spacing:var(--track-numeral)}
+.tg-card .go{align-self:start}
+.pen,.arr{width:40px;height:40px;box-shadow:none;background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.tg-card .n{justify-self:end}
+.tg-card .go:not(:empty){min-width:40px}
+button.tg-card .go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 45%,transparent)}
+button.tg-card .go svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -965,7 +999,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
   {t:'聽寫測驗',m:`${Math.min(10,ws.length)} 題`,d:'約 4 分鐘',h:'#dictation',ok:!!L.dict,c:MODE.dictation}];
  const cur=steps.findIndex(x=>!x.ok&&!x.wait);
  render(`${!TTS||!voices.length?`<div class="warn"><span>${TTS?'還沒找到日文語音':'這個瀏覽器不支援語音'}</span><button class="tg-btn tg-btn--sm tg-btn--outline" id="vh">怎麼辦</button></div>`:''}
-<header class="tg-header"><h1>${hi}<span>${cur<0?'今天都完成了':'開始今天的練習'}</span></h1><a class="streak" href="#stats" aria-label="連續學習 ${sk} 天"><span class="tg-bullet tg-bullet--lg" style="--line-c:${sk?'var(--line-orange)':'var(--line-gray)'}">${sk}</span><span class="tg-label">天</span></a></header>
+<header class="tg-header hello"><h1>${hi}<span>${cur<0?'今天都完成了':'開始今天的練習'}</span></h1><a class="streak${sk?' on':''}" href="#stats" aria-label="連續學習 ${sk} 天"><span class="big num">${sk}</span><span class="cap"><b>天</b>連續打卡</span></a></header>
 <a class="curbook" href="#books" aria-label="目前單字本：${esc(curBook())}，換一本"><span class="bk-ic">${BOOKI}</span><span class="cb"><span class="tg-label">目前單字本</span><b>${esc(curBook())}</b><small class="num">${ws.length} 個字・學過 ${learned}</small></span><span class="sw2">換一本${CHEV}</span></a>
 <p class="sec tg-label">今天</p>
 <ol class="tg-route today stag" style="--line-c:var(--line-yellow)">${steps.map((x,i)=>`<li class="${x.ok?'done':i===cur?'now':'ahead'}"><span class="stop"></span><a class="rt" href="${x.h}"><span class="rtx"><b>${x.t}</b><small>${x.m}${x.d?'・'+x.d:''}</small></span>${i===cur?`<span class="tg-btn tg-btn--sm" style="--line-c:${x.c}">開始</span>`:x.ok?`<span class="tg-bullet tg-bullet--sm" style="--line-c:var(--line-green)" aria-label="完成">${CHK}</span>`:''}</a></li>`).join('')}</ol>
@@ -1187,7 +1221,7 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
  const tot=Object.values(S.err).reduce((a,b)=>a+b,0),em=Math.max(1,...Object.values(S.err)),wd=['日','一','二','三','四','五','六'];
  render(`${hdr('記憶曲線',esc(curBook()),'',step(6))}${deckPills()}
 <div class="tg-cards stats stag"><article class="tg-card" style="--line-c:var(--line-yellow)"><span class="key">字</span><span class="go"></span><h4>已學單字<small>${ws.length} 個裡面</small></h4><span class="n" data-n="${L.length}">0</span></article><article class="tg-card" style="--line-c:var(--line-violet)"><span class="key">%</span><span class="go"></span><h4>平均記憶度<small>現在還記得的機率</small></h4><span class="n"><span data-n="${Math.round(avg*100)}">0</span>%</span></article><article class="tg-card" style="--line-c:var(--line-red)"><span class="key">錯</span><span class="go"></span><h4>聽寫錯誤<small>累計</small></h4><span class="n" data-n="${tot}">0</span></article></div>
-<p class="sec tg-label">連續學習</p><div class="run"><span class="tg-bullet tg-bullet--xl" style="--line-c:var(--line-orange)" data-n="${streak()}">0</span><p><b>天</b><span>連續學習</span></p></div>
+<p class="sec tg-label">連續學習</p><div class="run"><span class="big num" data-n="${streak()}">0</span><p><b>天</b><span>連續學習</span></p></div>
 <ul class="tg-index facts"><li><span class="t">練習天數</span><b class="num">${Object.keys(S.days||{}).length}</b></li><li><span class="t">完成練習</span><b class="num">${Object.values(S.log||{}).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0)}</b></li><li><span class="t">學過的字</span><b class="num">${L.length}</b></li></ul>
 <div class="tg-seg tabs" role="tablist">${[["c","曲線"],["d","7 天"],["e","弱點"]].map(t=>`<button role="tab" aria-selected="${ST.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="panel" data-p="c" ${ST.tab==="c"?"":"hidden"}><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div><div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--line-yellow)"></i>有複習</span><span><i style="background:var(--ink-muted)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--ink-muted);height:0"></i>90% 複習點</span></div></section>
 </div><div class="panel" data-p="d" ${ST.tab==="d"?"":"hidden"}>${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</div><div class="panel" data-p="e" ${ST.tab==="e"?"":"hidden"}>${(()=>{const ks=Object.keys(CATS).filter(c=>S.err[c]).sort((x,y)=>S.err[y]-S.err[x]);return ks.length?ks.map((c,i)=>{const fx=['sokuon','long','daku','youon','hatsuon'].includes(c);return`<${fx?`button data-fx="${c}"`:'div'} class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${S.err[c]/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]}</em>${fx?`<i class="go">${RIGHT}</i>`:'<i class="go"></i>'}</${fx?'button':'div'}>`}).join(''):'<p class="nil">還沒有錯誤</p>'})()}</div>`);
