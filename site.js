@@ -238,11 +238,15 @@ if (flyStage && !reduceMotion && sphere.length) {
     if (rect.bottom > 0) {
       const p = clamp(-rect.top / (hero.offsetHeight - window.innerHeight));
       const elapsed = time - start;
-      if (!introFinished && (p > 0.01 || elapsed >= 2600)) introFinished = true;
-      const phase = introFinished ? 1 : clamp((elapsed - 750) / 1850);
+      if (!introFinished && (p > 0.01 || elapsed >= 3600)) introFinished = true;
+      const phase = introFinished ? 1 : clamp((elapsed - 1100) / 2500);
       const spread = phase * phase * (3 - 2 * phase);
-      if (monogram) paintDots(monogram, introFinished ? 1 : ease(clamp(elapsed / 720)));
-      if (portfolioTitle) paintDots(portfolioTitle, introFinished ? 1 : ease(clamp((elapsed - 900) / 1650)));
+      if (monogram) {
+        if (!introFinished) monogram.style.filter = `brightness(${spread.toFixed(3)})`;
+        else if (monogram.style.filter) monogram.style.removeProperty('filter');
+        paintDots(monogram, introFinished ? 1 : ease(clamp(elapsed / 900)));
+      }
+      if (portfolioTitle) paintDots(portfolioTitle, introFinished ? 1 : ease(clamp((elapsed - 1250) / 2350)));
       placeSphere(p, time, spread);
     }
     requestAnimationFrame(loop);
