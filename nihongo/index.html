@@ -646,6 +646,10 @@ button.tg-card .go svg{width:18px;height:18px}
 .splash .foot h1 span:last-child{font-family:var(--font-display);font-weight:600;padding-left:1.1em;letter-spacing:var(--track-display-xl)}
 .splash .foot .tg-btn{min-width:0;padding:0 var(--space-6)}
 .splash .fine{align-self:stretch;display:flex;justify-content:space-between;margin:var(--space-8) 0 0;font:var(--type-caption);color:var(--ink-muted)}
+.sheet .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.sheet .tg-btn+.tg-btn{margin-top:var(--space-2)}
+.sheet .tg-btn[disabled]{opacity:.45}
+#mrg{margin-top:var(--space-3)}
 </style>
 </head>
 <body>
@@ -926,7 +930,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
   if(have.has(p[0]+'|'+(p[1]||'')))return;const w={id:'uk'+i,d,k:p[0],j:p[1]||'',z,a:p[3]!==''&&!isNaN(+p[3])?+p[3]:null};if(g)w.g=g;S.custom.push(w)});
  S.seeded=Object.assign({},S.seeded,{kimatsu:1});save()})();
 let WORDS=[];
-const rebuild=()=>{WORDS=BASE.map(w=>({d:'4-2',...w})).concat(S.custom);WORDS.forEach(w=>w.col=deckCol(w.d))};
+const rebuild=()=>{const rm=S.remap||{};WORDS=BASE.map(w=>{const x={d:'4-2',...w};if(rm[x.d])x.d=rm[x.d];return x}).concat(S.custom);WORDS.forEach(w=>w.col=deckCol(w.d))};
 const bookIds=()=>[...new Set(WORDS.map(w=>w.d))];
 function deckCol(d){return d==='all'?'var(--line-stone)':COL[Math.max(0,bookIds().indexOf(d))%COL.length]}
 rebuild();
@@ -1324,7 +1328,8 @@ function books(){const ids=bookIds();
   return`<article class="tg-card bk${on?' on':''}" style="--line-c:${deckCol(d)}"><button class="bsel" data-pick="${esc(d)}" aria-pressed="${on}" aria-label="選擇 ${esc(d==='all'?'全部一起':deckName(d))}"></button><span class="key">${on?CHK:d==='all'?'全':i}</span><span class="go">${d==='all'?'':`<button class="pen" data-ren="${esc(d)}" aria-label="改名">${PEN}</button><a class="arr" href="#words" data-open="${esc(d)}" aria-label="看單字">${ARR}</a>`}</span><h4><span class="bt">${d==='all'?'全部一起':esc(deckName(d))}</span><small>${due?due+' 個待複習':ws.filter(seen).length?'今天沒有到期':'還沒開始'}</small></h4><span class="n">${ws.length}</span></article>`};
  render(`${hdr('單字本',`${ids.length} 本`,disc('#import',PLUS,'匯入單字'))}
 <p class="sec tg-label">要複習哪一本</p><div class="tg-cards books stag">${['all',...ids].map(card).join('')}</div>
-<a class="tg-btn wide" href="#import">${PLUS} 匯入單字</a>`);
+<a class="tg-btn wide" href="#import">${PLUS} 匯入單字</a>${ids.length>1?`<button class="tg-btn tg-btn--outline wide" id="mrg">${MERGE} 合併單字本</button>`:''}`);
+ const mb=$('#mrg');if(mb)mb.onclick=()=>mergeSheet(ids);
  main.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.set.deck=b.dataset.pick;save();FC.i=0;sfx&&sfx(true);books()});
  main.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const d=b.dataset.ren,row=b.closest('.bk');renameAt(row.querySelector('.bt'),d,b,books,'rename sm')});
  main.querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>{S.set.deck=a.dataset.open;save();FC.i=0});
@@ -1340,7 +1345,28 @@ ${mine?'<div class="row danger"><button class="tg-btn tg-btn--outline del" id="d
  const miss=ws.filter(w=>!w.p&&!w.s&&!autoIcon(w)&&S.custom.some(c=>c.id===w.id)),ib=$('#ico');if(ib)ib.onclick=()=>drawIcons(miss);
  if(miss.length&&AI&&!ICO.busy&&!ICO.tried.has(d)){ICO.tried.add(d);drawIcons(miss)}
  const rn=$('#ren');if(rn)rn.onclick=()=>renameAt($('#bt'),d,rn,words);
- const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='再按一次確定刪除';db.classList.remove('tg-btn--outline');db.style.setProperty('--line-c','var(--danger)')}}}
+ const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];if(S.remap)for(const k in S.remap)if(S.remap[k]===d)delete S.remap[k];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='再按一次確定刪除';db.classList.remove('tg-btn--outline');db.style.setProperty('--line-c','var(--danger)')}}}
+
+/* ---------- 合併單字本 ---------- */
+const MERGE=I('<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8 6.5c5 0 7 2.5 7.6 4.4M8 17.5c5 0 7-2.5 7.6-4.4"/>');
+function mergeBooks(sel,name){const isC=d=>/^u/.test(d)&&!DECKS[d];let t=sel.find(isC)||'u-'+Date.now().toString(36);
+ S.remap=S.remap||{};sel.forEach(d=>{if(d===t)return;S.custom.forEach(w=>{if(w.d===d)w.d=t});for(const k in S.remap)if(S.remap[k]===d)S.remap[k]=t;if(!isC(d))S.remap[d]=t;delete S.decks[d]});
+ S.decks[t]=name;rebuild();
+ const keep={},drop=new Set();WORDS.filter(w=>w.d===t).forEach(w=>{const k=clean(w.k)+'|'+clean(w.j||'');const o=keep[k];if(!o){keep[k]=w;return}
+  const own=S.custom.some(c=>c.id===w.id);const [kp,rm]=own?[o,w]:[w,o];if(!S.custom.some(c=>c.id===rm.id)){keep[k]=w;return}
+  if(S.c[rm.id]&&!S.c[kp.id])S.c[kp.id]=S.c[rm.id];delete S.c[rm.id];drop.add(rm.id);keep[k]=kp});
+ S.custom=S.custom.filter(w=>!drop.has(w.id));S.set.deck=t;FC.i=0;save();rebuild();return{t,n:WORDS.filter(w=>w.d===t).length,dup:drop.size}}
+function mergeSheet(ids){const sel=[];const d=document.createElement('div');d.className='sheet';
+ const draw=()=>{const nm=d.querySelector('#mn'),typed=nm&&nm.dataset.typed?nm.value:'';
+  d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mh"><h3 id="mh">合併單字本</h3><p class="tg-label">選要合併的單字本</p>
+<div class="chips">${ids.map(x=>`<button class="tg-chip" style="--line-c:${deckCol(x)}" aria-pressed="${sel.includes(x)}" data-m="${esc(x)}">${esc(deckName(x))}・${WORDS.filter(w=>w.d===x).length}</button>`).join('')}</div>
+<p class="tg-label" style="margin-top:var(--space-5)">合併後的名字</p><input class="field" id="mn" maxlength="30" value="${esc(typed||(sel[0]?deckName(sel[0]):''))}"${typed?' data-typed="1"':''} placeholder="單字本名字">
+<button class="tg-btn" id="mgo"${sel.length<2?' disabled':''}>${sel.length<2?'至少選兩本':`合併 ${sel.length} 本`}</button><button class="tg-btn tg-btn--outline" id="mx">取消</button></div>`;
+  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const x=b.dataset.m,i=sel.indexOf(x);i<0?sel.push(x):sel.splice(i,1);draw()});
+  const n=d.querySelector('#mn');n.oninput=()=>{n.dataset.typed=1};
+  d.querySelector('#mx').onclick=()=>d.remove();
+  d.querySelector('#mgo').onclick=()=>{if(sel.length<2)return;const name=n.value.trim()||deckName(sel[0]);const r=mergeBooks(sel,name);d.remove();toast(`合併成「${name}」・${r.n} 個字${r.dup?`（重複的 ${r.dup} 個已合併）`:''}`);books()}};
+ draw();document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove()}}
 
 const ICO={busy:false,done:0,total:0,tried:new Set()};
 async function drawIcons(list){if(!AI||ICO.busy)return;list=list.filter(w=>S.custom.some(c=>c.id===w.id));if(!list.length)return;
