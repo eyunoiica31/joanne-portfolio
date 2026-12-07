@@ -364,7 +364,7 @@ button { font: inherit; color: inherit; }
 .case-content h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); display: flex; align-items: center; gap: .75rem; }
 .case-content h2::before { content: ""; width: .9rem; aspect-ratio: 1; border-radius: 50%; background: var(--orange); flex: none; }
 .case-content > section > p { max-width: 46rem; font-size: 1.05rem; }
-.case-decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.case-decisions, .case-gallery.case-gallery-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .case-decisions li { padding: 1.4rem; border-radius: var(--radius); background: var(--paper); display: grid; gap: .45rem; align-content: start; }
 .case-decisions h3 { font-size: 1.1rem; }
 .case-decisions p { color: var(--text-muted); font-size: .95rem; }
@@ -620,7 +620,7 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 
 /* Keep portrait pairs compact and give wide single images the content width. */
 .case-gallery, .case-gallery-pair { align-items: start; gap: 2rem 1.5rem; }
-.case-gallery-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 17rem)); justify-content: center; }
+
 .case-gallery figcaption, .case-gallery-pair figcaption { font-size: .8rem; }
 
 /* case-page mockups: one height for every project, devices grouped */
