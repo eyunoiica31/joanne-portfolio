@@ -558,6 +558,16 @@ body.imm main{padding-bottom:160px}
 .stag>*{animation:vin .5s var(--out) both;animation-delay:calc(var(--i,0)*45ms)}
 .vin,.xin,.stag>*{animation-fill-mode:backwards}
 @media (prefers-reduced-motion:reduce){.splash .pl{animation:none}}
+/* title hierarchy: smaller page titles, quiet second line */
+.tg-header h1{font:var(--type-title-2);letter-spacing:0}
+.tg-header h1 span{font:var(--type-body-l);font-weight:500;margin-top:var(--space-1)}
+.tg-header h1 .bt{font:var(--type-title-2)}
+.tg-header .rename{font:var(--type-title-2)}
+.tg-index .t{font:var(--type-title-3)}
+.menu li>a{min-height:56px}
+.q{font:var(--type-title-2)}
+
+@media (max-width:520px){.pw .opts{grid-template-columns:1fr}.pw .pic{max-width:200px}}
 </style>
 </head>
 <body>
