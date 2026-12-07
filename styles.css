@@ -807,16 +807,3 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .landing-start .bubble-stage:not(.is-sphere) .bubble,
 .landing-start .hero-bottom .dot-type:not([data-ready]) { visibility: hidden; }
 .landing-start .hero-center .dot-type:not([data-ready]) { color: #000; }
-
-/* Smaller editorial headings retain native glyphs for dense Chinese strokes. */
-.heading-run { min-width: 0; }
-.heading-word, .heading-letter { display: inline-block; }
-.heading-letter { transform-origin: center 78%; transform: translateX(0) scale(var(--sx), var(--sy)); }
-.heading-letter[data-variant="0"] { --sx: .86; --sy: .96; --slide: -.035em; font-weight: 600; }
-.heading-letter[data-variant="1"] { --sx: .99; --sy: 1.02; --slide: .045em; }
-.heading-letter[data-variant="2"] { --sx: 1.04; --sy: .94; --slide: .025em; font-weight: 800; }
-.heading-letter[data-variant="3"] { --sx: .91; --sy: 1; --slide: -.04em; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .heading-letter { transition: transform .35s ease-out; }
-  :is(h1, h2, h3):hover .heading-letter { transform: translateX(var(--slide)) scale(var(--sx), var(--sy)); }
-}
