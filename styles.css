@@ -286,11 +286,11 @@ button { font: inherit; color: inherit; }
 .about-lead em { font-family: var(--serif); font-weight: 400; }
 .about-copy { display: grid; gap: 1rem; font-size: 1.02rem; }
 .approach { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 3rem; }
-.approach li { padding: 1.4rem; border-radius: var(--radius); background: var(--paper); display: grid; gap: .5rem; align-content: start; }
+.approach li { grid-template-rows: auto 1fr auto; padding: 1.4rem; border-radius: var(--radius); background: var(--paper); display: grid; gap: .5rem; align-content: start; }
 .approach li .pill { justify-self: start; }
 .approach h3 { font-size: 1.2rem; }
 .approach p { color: var(--text-muted); font-size: .95rem; }
-.approach a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.approach a { justify-self: start; align-self: end; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ───────── Contact & footer ───────── */
 .contact-box { display: grid; gap: 2rem; justify-items: start; }
@@ -384,7 +384,14 @@ button { font: inherit; color: inherit; }
 .lightbox::backdrop { background: #17130ed9; }
 .lightbox-top { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1rem; background: var(--paper); z-index: 1; }
 .lightbox-top p { font-size: .9rem; font-weight: 600; }
-.lightbox-top button { width: 2.6rem; aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--ink); color: var(--paper); font-size: 1.3rem; cursor: pointer; }
+.lightbox-top button {
+  display: grid; place-items: center; width: 2.6rem; aspect-ratio: 1; padding: 0; border: 0;
+  border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 0; cursor: pointer;
+}
+.lightbox-top button::before, .lightbox-top button::after {
+  content: ""; grid-area: 1 / 1; width: 1rem; height: 2px; background: currentColor; transform: rotate(45deg);
+}
+.lightbox-top button::after { transform: rotate(-45deg); }
 .lightbox img { width: 100%; height: auto; }
 
 @media (max-width: 640px) {
@@ -600,6 +607,15 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
   .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1.25rem; gap: 1.25rem .9rem; }
   .stage .sticker figcaption { margin: -.7rem .35rem 0; max-width: calc(100% - .7rem); padding: .25rem .6rem; border-radius: .7rem; font-size: .68rem; line-height: 1.4; }
 }
+
+/* Each gallery row shares an image track and a caption track. */
+.stage > .sticker, .case-gallery-pair > figure {
+  align-self: stretch; grid-row: span 2; grid-template-rows: subgrid;
+}
+.stage > .sticker > a, .case-gallery-pair > figure > a { align-self: end; }
+.stage > .sticker > figcaption, .case-gallery-pair > figure > figcaption { align-self: start; }
+.stage > .sticker, html.js .stage > .sticker[data-reveal], html.js .stage > .sticker[data-reveal].is-in { rotate: none; }
+.stage > .sticker:hover, html.js .stage > .sticker[data-reveal].is-in:hover { translate: none; }
 
 /* ───────── Takeaway (replaces the quote box) ───────── */
 .takeaway {
