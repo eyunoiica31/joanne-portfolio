@@ -461,7 +461,12 @@ button { font: inherit; color: inherit; }
 .report { border-radius: var(--radius); background: var(--paper); }
 .report summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; cursor: pointer; font-weight: 700; font-size: 1.1rem; list-style: none; }
 .report summary::-webkit-details-marker { display: none; }
-.report summary .pill { background: var(--grey-2); }
+.report summary .pill { display: inline-flex; align-items: center; gap: .55rem; background: var(--grey-2); }
+.report summary .pill::after {
+  content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+.report[open] summary .pill::after { transform: translateY(.12rem) rotate(225deg); }
 .report[open] summary .pill { background: var(--ink); color: var(--paper); }
 .report-strip { display: flex; align-items: flex-start; gap: 1rem; overflow-x: auto; padding: 0 1.4rem 1.4rem; scroll-snap-type: x mandatory; }
 .report-strip a { position: relative; flex: 0 0 clamp(9rem, 18vw, 13rem); scroll-snap-align: start; border-radius: .6rem; overflow: hidden; box-shadow: 0 4px 14px #0000001f; }
