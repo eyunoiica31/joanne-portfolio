@@ -2,46 +2,59 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => 1 - Math.pow(1 - t, 3);
 
-/* ───────── Dot-matrix type ─────────
-   <span class="dot-type" data-text="LINE ONE|LINE TWO" data-cols="120">fallback</span>
-   The text is rasterised into a tiny canvas (one pixel per dot), and every
-   filled pixel becomes a circle. Each dot gets a reveal rank, so a block can
-   be painted partly: paintDots(block, 0.4) shows the first 40 % of dots. */
+/* Each row encodes five columns of an original seven-row sign alphabet. */
+const glyphRows = {
+  A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30],
+  C:[15,16,16,16,16,16,15], D:[30,17,17,17,17,17,30],
+  E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
+  G:[15,16,16,23,17,17,15], H:[17,17,17,31,17,17,17],
+  I:[31,4,4,4,4,4,31], J:[7,2,2,2,2,18,12],
+  K:[17,18,20,24,20,18,17], L:[16,16,16,16,16,16,31],
+  M:[17,27,21,21,17,17,17], N:[17,25,25,21,19,19,17],
+  O:[14,17,17,17,17,17,14], P:[30,17,17,30,16,16,16],
+  Q:[14,17,17,17,21,18,13], R:[30,17,17,30,20,18,17],
+  S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4],
+  U:[17,17,17,17,17,17,14], V:[17,17,17,17,10,10,4],
+  W:[17,17,17,21,21,27,17], X:[17,17,10,4,10,17,17],
+  Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31],
+  0:[14,17,19,21,25,17,14], 1:[4,12,4,4,4,4,14],
+  2:[14,17,1,2,4,8,31], 3:[30,1,1,14,1,1,30],
+  4:[2,6,10,18,31,2,2], 5:[31,16,16,30,1,1,30],
+  6:[14,16,16,30,17,17,14], 7:[31,1,2,4,8,8,8],
+  8:[14,17,17,14,17,17,14], 9:[14,17,17,15,1,1,14],
+  '/':[1,1,2,4,8,16,16], '-':[0,0,0,31,0,0,0]
+};
 const dotBlocks = Array.from(document.querySelectorAll('.dot-type[data-text]'));
+const pitches = [0.72, 1.02, 1.55, 0.88, 1.24, 0.82];
+const heights = [0.96, 0.85, 1, 0.92, 1, 0.9];
 
 function layoutDots(block) {
-  const lines = block.dataset.text.split('|');
-  const cols = Number(block.dataset.cols || 90);
-  const family = '"Inter Tight", "Noto Sans TC", system-ui, sans-serif';
-  const probe = document.createElement('canvas').getContext('2d');
-  probe.font = `800 100px ${family}`;
-  const widest = Math.max(...lines.map(line => probe.measureText(line).width));
-  const fontSize = 100 * (cols - 2) / widest;
-  const lineHeight = Math.ceil(fontSize * 0.86);
-  const rows = lineHeight * lines.length + 2;
-
-  const tiny = document.createElement('canvas');
-  tiny.width = cols;
-  tiny.height = rows;
-  const t = tiny.getContext('2d', { willReadFrequently: true });
-  t.font = `800 ${fontSize}px ${family}`;
-  lines.forEach((line, i) => {
-    const w = t.measureText(line).width;
-    const x = block.dataset.align === 'left' ? 1 : (cols - w) / 2;
-    t.fillText(line, x, (i + 1) * lineHeight - fontSize * 0.08);
-  });
-  const pixels = t.getImageData(0, 0, cols, rows).data;
+  const lines = block.dataset.text.split('|').map(line => Array.from(line, (ch, i) => {
+    const style = i % pitches.length;
+    return { glyph: glyphRows[ch], pitch: pitches[style], height: heights[style],
+      advance: ch === ' ' ? 2.7 : 5 * pitches[style] + 0.95, ring: style === 3, index: i };
+  }));
+  const widths = lines.map(line => line.reduce((sum, letter) => sum + letter.advance, 0));
+  const cols = Math.max(...widths) + 1;
+  const rows = lines.length * 8.4 - 0.7;
   const dots = [];
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      if (pixels[(y * cols + x) * 4 + 3] > 110) {
-        // sweep left → right with some noise, like a sign being switched on
-        dots.push({ x, y, rank: x / cols * 0.7 + Math.random() * 0.3 });
-      }
+  lines.forEach((line, row) => {
+    let left = 0.6 + (block.dataset.align === 'left' ? 0 : (Math.max(...widths) - widths[row]) / 2);
+    for (const letter of line) {
+      letter.glyph?.forEach((bits, y) => {
+        for (let x = 0; x < 5; x++) {
+          if (!(bits & (16 >> x))) continue;
+          const px = left + (x + 0.5) * letter.pitch;
+          dots.push({ x: px - 0.5, y: row * 8.4 + 6.35 - (6-y) * letter.height,
+            rx: letter.pitch * 0.455, ry: letter.height * 0.423, ring: letter.ring,
+            slide: Math.sin(letter.index * 1.45 + 0.5) * 0.25 + (x - 2) * 0.045,
+            rank: px / cols * 0.85 + Math.random() * 0.15 });
+        }
+      });
+      left += letter.advance;
     }
-  }
+  });
   dots.sort((a, b) => a.rank - b.rank);
-
   const width = block.clientWidth || block.parentElement.clientWidth;
   if (!width) return false;
   const ratio = window.devicePixelRatio || 1;
@@ -65,21 +78,80 @@ function paintDots(block, amount = 1) {
   if (!d) return;
   if (landingType.has(block)) block._landingAmount = amount;
   const count = Math.round(d.dots.length * clamp(amount));
-  if (count === d.shown) return;
+  d.amount = amount;
+  const hover = block._typeHover || 0;
+  if (count === d.shown && hover === d.lastHover) return;
+  d.lastHover = hover;
   d.shown = count;
   const c = d.canvas.getContext('2d');
   c.setTransform(d.ratio, 0, 0, d.ratio, 0, 0);
   c.clearRect(0, 0, d.canvas.width, d.canvas.height);
   c.fillStyle = getComputedStyle(block).color;
-  const r = d.cell * 0.4;
+  c.strokeStyle = c.fillStyle;
   // the newest 6 % of dots are drawn small, so the edge of the sweep shimmers
   const soft = Math.max(1, Math.round(d.dots.length * 0.06));
   for (let i = 0; i < count; i++) {
     const dot = d.dots[i];
     const fresh = amount < 1 && i > count - soft;
     c.beginPath();
-    c.arc(dot.x * d.cell + d.cell / 2, dot.y * d.cell + d.cell / 2, fresh ? r * 0.55 : r, 0, Math.PI * 2);
-    c.fill();
+    const size = d.cell * (fresh ? 0.65 : 1);
+    const ring = dot.ring && size >= 3;
+    const inset = ring ? 0.83 : 1;
+    c.ellipse((dot.x + 0.5 + dot.slide * hover) * d.cell, (dot.y + 0.5) * d.cell,
+      size * dot.rx * inset, size * dot.ry * inset, 0, 0, Math.PI * 2);
+    if (ring) {
+      c.lineWidth = size * 0.15;
+      c.stroke();
+    } else c.fill();
+  }
+}
+
+// Keep native headings selectable and preserve links, icons and existing line-break groups.
+for (const heading of document.querySelectorAll('h1:not(.sr-only), h2:not(.sr-only), h3:not(.sr-only)')) {
+  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.textContent.trim()) nodes.push(walker.currentNode);
+  }
+  let index = 0;
+  for (const node of nodes) {
+    const run = document.createElement('span');
+    run.className = 'heading-run';
+    for (const token of node.textContent.match(/\s+|[a-zA-Z0-9]+|./gu) || []) {
+      if (!token.trim()) { run.append(token); continue; }
+      const word = document.createElement('span');
+      word.className = 'heading-word';
+      for (const ch of token) {
+        const letter = document.createElement('span');
+        letter.className = 'heading-letter';
+        letter.dataset.variant = index++ % 4;
+        letter.textContent = ch;
+        word.append(letter);
+      }
+      run.append(word);
+    }
+    node.replaceWith(run);
+  }
+}
+
+if (!reduceMotion && matchMedia('(hover: hover)').matches) {
+  for (const block of dotBlocks) {
+    const target = block.closest('.hero-center')?.parentElement || block;
+    let frame;
+    const glide = goal => {
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      const from = block._typeHover || 0;
+      const step = now => {
+        const t = clamp((now - start) / 420);
+        block._typeHover = from + (goal - from) * ease(t);
+        if (block._dots) paintDots(block, block._dots.amount ?? 0);
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    target.addEventListener('pointerenter', () => glide(1));
+    target.addEventListener('pointerleave', () => glide(0));
   }
 }
 
@@ -236,22 +308,22 @@ if (flyStage && !reduceMotion && sphere.length) {
   });
   const loop = time => {
     const rect = hero.getBoundingClientRect();
-    if (navPending && (introFinished || rect.top < -1 || time - start >= 1600)) {
+    if (navPending && (introFinished || rect.top < -1 || time - start >= 2400)) {
       document.documentElement.classList.replace('landing-start', 'landing-nav-ready');
       navPending = false;
     }
     if (rect.bottom > 0) {
       const p = clamp(-rect.top / (hero.offsetHeight - window.innerHeight));
       const elapsed = time - start;
-      if (!introFinished && (p > 0.01 || elapsed >= 3600)) introFinished = true;
-      const phase = introFinished ? 1 : clamp((elapsed - 1100) / 2500);
+      if (!introFinished && (p > 0.01 || elapsed >= 5000)) introFinished = true;
+      const phase = introFinished ? 1 : clamp((elapsed - 1450) / 3550);
       const spread = phase * phase * (3 - 2 * phase);
       if (monogram) {
         if (!introFinished) monogram.style.filter = `brightness(${spread.toFixed(3)})`;
         else if (monogram.style.filter) monogram.style.removeProperty('filter');
-        paintDots(monogram, introFinished ? 1 : ease(clamp(elapsed / 900)));
+        paintDots(monogram, introFinished ? 1 : ease(clamp(elapsed / 1150)));
       }
-      if (portfolioTitle) paintDots(portfolioTitle, introFinished ? 1 : ease(clamp((elapsed - 1250) / 2350)));
+      if (portfolioTitle) paintDots(portfolioTitle, introFinished ? 1 : ease(clamp((elapsed - 1700) / 3300)));
       placeSphere(p, time, spread);
     }
     requestAnimationFrame(loop);
