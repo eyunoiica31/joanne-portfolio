@@ -247,7 +247,7 @@ button { font: inherit; color: inherit; }
 .ai-cover .dot-type .dot-fallback { font-size: 1.8rem; }
 .ai-cover-img {
   position: absolute; right: -8%; bottom: -8%; width: 62%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
-  box-shadow: 0 0 0 .45rem var(--ring, #fffcf6cc), 0 14px 30px #00000033;
+  box-shadow: 0 14px 30px #00000033;
   transition: transform .5s cubic-bezier(.2,.8,.2,1);
 }
 .ai-cover-img img { width: 100%; height: 100%; object-fit: cover; }
@@ -424,8 +424,8 @@ button { font: inherit; color: inherit; }
 
 .sticker { position: relative; display: grid; gap: 0; rotate: var(--r, 0deg); transition: rotate .4s cubic-bezier(.2,.8,.2,1), translate .4s cubic-bezier(.2,.8,.2,1); }
 .sticker:hover { rotate: 0deg; translate: 0 -6px; }
-.sticker a { display: block; padding: .55rem; border-radius: 1.1rem; background: var(--paper); box-shadow: 0 2px 0 #17130e14, 0 18px 40px #17130e33; }
-.sticker img { width: 100%; height: auto; border-radius: .6rem; }
+.sticker a { display: block; overflow: hidden; border-radius: 1.1rem; box-shadow: 0 2px 0 #17130e14, 0 18px 40px #17130e33; }
+.sticker img { width: 100%; height: auto; }
 .sticker figcaption {
   justify-self: start; margin: -1rem 0 0 1rem; position: relative; z-index: 1;
   padding: .3rem .9rem; border-radius: 99px; background: var(--ink); color: var(--paper);
@@ -442,7 +442,7 @@ button { font: inherit; color: inherit; }
 .step-text .pill { justify-self: start; }
 .step-text h3 { font-size: clamp(1.1rem, 2vw, 1.35rem); }
 .step-text p { color: var(--text-muted); }
-.step-pics { grid-column: 2; display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 1.5rem .5rem 0; }
+.step-pics { grid-column: 2; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 1.25rem; padding: 1.5rem .5rem 0; }
 .step-pics .sticker { flex: 0 1 15rem; }
 .step-pics .sticker figcaption { display: none; }
 @media (min-width: 900px) {
@@ -463,7 +463,7 @@ button { font: inherit; color: inherit; }
 .report summary::-webkit-details-marker { display: none; }
 .report summary .pill { background: var(--grey-2); }
 .report[open] summary .pill { background: var(--ink); color: var(--paper); }
-.report-strip { display: flex; gap: 1rem; overflow-x: auto; padding: 0 1.4rem 1.4rem; scroll-snap-type: x mandatory; }
+.report-strip { display: flex; align-items: flex-start; gap: 1rem; overflow-x: auto; padding: 0 1.4rem 1.4rem; scroll-snap-type: x mandatory; }
 .report-strip a { position: relative; flex: 0 0 clamp(9rem, 18vw, 13rem); scroll-snap-align: start; border-radius: .6rem; overflow: hidden; box-shadow: 0 4px 14px #0000001f; }
 .report-strip span { position: absolute; left: .5rem; bottom: .5rem; padding: 0 .55rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: .75rem; font-weight: 700; }
 .step-pics .sticker { max-width: 17rem; }
@@ -565,19 +565,19 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 }
 .screen {
   display: block; border-radius: 1rem; overflow: hidden; background: var(--paper);
-  box-shadow: 0 0 0 1px #17130e14, 0 24px 40px #17130e2e; transition: transform .3s ease;
+  box-shadow: 0 0 0 1px #17130e14, 0 24px 40px #17130e2e;
 }
-.screen:hover { transform: translateY(-4px) rotate(-.4deg); }
+
 .screen-bar { display: flex; gap: .35rem; padding: .6rem .8rem; background: var(--paper); border-bottom: 1px solid #17130e12; }
 .screen-bar i { width: .6rem; aspect-ratio: 1; border-radius: 50%; background: #17130e26; }
 .screen-bar i:first-child { background: var(--orange); }
 .screen img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
-.compare-after .screen { transform: translateY(1.5rem); }
-.compare-after .screen:hover { transform: translateY(calc(1.5rem - 4px)) rotate(.4deg); }
+
+
 @media (max-width: 720px) {
   .compare { grid-template-columns: 1fr; }
   .compare-arrow { rotate: 90deg; justify-self: center; }
-  .compare-after .screen, .compare-after .screen:hover { transform: none; }
+
 }
 
 /* ───────── Hero sphere (JS) ───────── */
@@ -585,13 +585,12 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .bubble-stage.is-sphere .hero-center { z-index: 6000; }
 .hero { height: 260vh; }
 
-/* ───────── Even gallery tiles: every work gets the same-size slot ───────── */
+/* ───────── Gallery columns follow the available width ───────── */
 .stage {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 16rem));
   justify-content: center; align-items: start;
 }
-.stage .sticker a { aspect-ratio: 4 / 5; display: grid; place-items: center; }
-.stage .sticker img { width: 100%; height: 100%; object-fit: contain; border-radius: .6rem; }
+.stage .sticker:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 32rem); }
 @media (max-width: 520px) {
   .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1.25rem; gap: 1.25rem .9rem; }
   .stage .sticker figcaption { margin: -.7rem .35rem 0; max-width: calc(100% - .7rem); padding: .25rem .6rem; border-radius: .7rem; font-size: .68rem; line-height: 1.4; }
@@ -619,24 +618,30 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .pill-nav { align-items: center; }
 @media (hover: none) { .pill-nav a:hover { font-size: inherit; min-height: 2.75rem; padding-inline: 1.05rem; } }
 
-/* case-page galleries: same even tile size as the work pages */
-.case-gallery, .case-gallery-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 17rem)); justify-content: start; gap: 2rem 1.5rem; }
-.case-gallery a:not(.cutout), .case-gallery-pair a { aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--paper); }
-.case-gallery a:not(.cutout) img, .case-gallery-pair a img { width: 100%; height: 100%; object-fit: contain; }
+/* Keep portrait pairs compact and give wide single images the content width. */
+.case-gallery, .case-gallery-pair { align-items: start; gap: 2rem 1.5rem; }
+.case-gallery-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 17rem)); justify-content: center; }
 .case-gallery figcaption, .case-gallery-pair figcaption { font-size: .8rem; }
 
 /* case-page mockups: one height for every project, devices grouped */
-.case-cover, .case-cover.project-media-career, .case-cover.project-media-timetable {
+.case-cover, .case-cover.project-media-timetable {
   display: flex; justify-content: center; align-items: flex-end; gap: 0;
   height: clamp(17rem, 40vw, 31rem); padding: 1rem 0 2.5rem; box-sizing: content-box;
 }
-.case-cover img, .case-cover.project-media-career img { height: 100%; max-height: none; width: auto; min-width: 0; max-width: 100%; object-fit: contain; flex: 0 1 auto; }
+.case-cover img { height: 100%; max-height: none; width: auto; min-width: 0; max-width: 100%; object-fit: contain; flex: 0 1 auto; }
 .case-cover .timetable-mobile { height: 74%; max-height: none; margin-left: -9%; position: relative; z-index: 1; }
 .case-cover.project-media-timetable .timetable-device { margin-right: 0; }
-.case-cover .career-social { height: 80%; margin-left: -2%; }
-.case-cover .career-social-back { position: relative; z-index: 0; }
-.case-cover .career-social-front { position: relative; z-index: 1; margin-left: -4%; }
-.case-cover .career-poster { position: relative; z-index: 2; }
+.case-cover.project-media-career {
+  display: grid; grid-template-columns: minmax(0, .41fr) repeat(2, minmax(0, .8fr));
+  width: min(100% - var(--gutter) * 2, 66rem); height: auto;
+  align-items: center; gap: clamp(1rem, 3vw, 2.5rem);
+}
+.case-cover.project-media-career img { width: 100%; height: auto; max-height: none; }
+.case-cover.project-media-career .career-social { border-radius: 1rem; }
+@media (max-width: 36rem) {
+  .case-cover.project-media-career { grid-template-columns: minmax(0, 17rem); }
+  .case-cover.project-media-career .career-poster { width: auto; height: 15rem; }
+}
 
 /* icon-only back buttons */
 .back-icon {
@@ -718,21 +723,33 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 }
 
 /* timetable case: two tiles fill the full content width, images fill their tiles (no left-hugging, no white bars) */
-.case-gallery.case-gallery-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; align-items: start; gap: 1.5rem; }
-.case-gallery-wide a:not(.cutout) { aspect-ratio: 1047 / 644; display: block; }
-.case-gallery-wide a:not(.cutout) img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.case-gallery-wide a.cutout { display: block; width: 100%; min-width: 0; aspect-ratio: auto; }
-.case-gallery-wide a.cutout img { display: block; width: 100%; height: auto; }
-@media (max-width: 40rem) { .case-gallery.case-gallery-wide { grid-template-columns: minmax(0, 1fr); } }
+.case-gallery.case-gallery-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch; gap: .5rem 1.5rem;
+}
+.case-gallery-wide figure {
+  grid-row: span 2; grid-template-rows: subgrid; row-gap: inherit;
+}
+.case-gallery-wide a { align-self: center; }
+.case-gallery-wide a:not(.cutout) {
+  background: transparent;
+  mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent),
+              linear-gradient(to bottom, transparent, black 2%, black 98%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 40rem) {
+  .case-gallery.case-gallery-wide { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
+  .case-gallery-wide figure { grid-row: auto; grid-template-rows: auto auto; row-gap: .5rem; }
+}
 
 /* DKB before/after: tops of both windows line up (shared rows), no stagger, frame matches the screenshot ratio */
 .compare { grid-template-rows: auto auto; column-gap: clamp(1rem, 2.5vw, 2rem); row-gap: 1rem; }
-.compare-col { grid-row: span 2; grid-template-rows: subgrid; gap: 1rem; }
+.compare-col { align-self: stretch; grid-row: 1 / span 2; grid-template-rows: subgrid; gap: 1rem; }
 .compare-arrow { grid-row: 2; grid-column: 2; }
 .compare-col:not(.compare-after) { grid-column: 1; }
 .compare-after { grid-column: 3; }
-.compare-after .screen, .compare-after .screen:hover { transform: none; }
-.compare-after .screen:hover { transform: translateY(-4px) rotate(.4deg); }
+
+
 .screen img { aspect-ratio: 640 / 722; }
 @media (max-width: 720px) {
   .compare { grid-template-rows: none; }
