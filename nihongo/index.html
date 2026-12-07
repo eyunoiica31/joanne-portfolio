@@ -634,6 +634,15 @@ textarea.field{border-radius:var(--radius-md);padding:var(--space-4) var(--space
 .tg-card .go:not(:empty){min-width:40px}
 button.tg-card .go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 45%,transparent)}
 button.tg-card .go svg{width:18px;height:18px}
+
+/* splash: one layer, hello-again style */
+.splash .foot{background:none;border:0;top:auto;bottom:0;display:flex;flex-direction:column;align-items:center;gap:var(--space-5);padding:0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));pointer-events:none}
+.splash .foot>*{pointer-events:auto}
+.splash .foot h1{margin:0;display:flex;flex-direction:column;font:var(--type-display);font-size:64px;line-height:56px;letter-spacing:var(--track-display);text-transform:none}
+.splash .foot h1 span:first-child{font-family:var(--font-jp)}
+.splash .foot h1 span:last-child{font-family:var(--font-display);font-weight:600;padding-left:1.1em;letter-spacing:var(--track-display-xl)}
+.splash .foot .tg-btn{min-width:0;padding:0 var(--space-6)}
+.splash .fine{align-self:stretch;display:flex;justify-content:space-between;margin:var(--space-8) 0 0;font:var(--type-caption);color:var(--ink-muted)}
 </style>
 </head>
 <body>
@@ -1354,14 +1363,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
  if(/^[1-4]$/.test(e.key)){const g=main.querySelector(`[data-g="${+e.key-1}"]`);if(g&&!g.closest('[hidden]')){g.click();return}const o=main.querySelectorAll('.opts:not(.done) .opt');if(o.length===4&&!fbNext)o[+e.key-1].click()}
  if(e.key===' '&&$('#fci')&&document.activeElement!==$('#fci')){e.preventDefault();$('#fci').click()}
  if(e.key==='ArrowRight'&&$('#nx')&&!$('#nx').disabled)$('#nx').click();if(e.key==='ArrowLeft'&&$('#pvb')&&!$('#pvb').disabled)$('#pvb').click()});
-function splash(){const W=innerWidth,H=innerHeight,cols=W<600?2:W<1000?3:4,rows=8,n=cols*rows,pool=shuffle(WORDS),ws=[...Array(n)].map((_,i)=>pool[i%pool.length]),d=document.createElement('div');d.className='splash';
- const area=H*.7,cw=W/cols;
+function splash(){const W=innerWidth,H=innerHeight,cols=W<600?2:W<1000?3:4,rows=6,n=cols*rows,pool=shuffle(WORDS),ws=[...Array(n)].map((_,i)=>pool[i%pool.length]),d=document.createElement('div');d.className='splash';
+ const area=H*.5,cw=W/cols;
  d.innerHTML=ws.map((w,i)=>{const col=i%cols,row=i/cols|0,x=cw*(col+.5)+(Math.random()-.5)*cw*.35,y=row*(area/rows)+(Math.random()-.5)*28,r=Math.round(Math.random()*110-55);
   return`<button class="pl" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;background:${["var(--line-yellow)","var(--line-orange)","var(--line-pink)","var(--line-blue)"][i%4]};--r:${r}deg;--dx:${Math.round(Math.random()*120-60)}px;--i:${i};animation-delay:${i*55}ms" data-w="${esc(say(w))}">${esc(clean(w.k))}</button>`}).join('')+
-  `<div class="foot"><p class="tg-wordmark">Tango<br>Drill</p><h1>単語</h1><p class="sub">聽・寫・記</p><div class="row"><button class="tg-btn" id="go1">開始</button><button class="tg-btn tg-btn--outline" id="go2">略過</button></div></div>`;
+  `<div class="foot"><h1><span>単語.</span><span>tango</span></h1><button class="tg-btn tg-btn--sm" id="go1">開始</button><p class="fine"><span>Tango Drill</span><span>日本語 單字</span></p></div>`;
  document.body.appendChild(d);
  d.querySelectorAll('.pl').forEach(p=>p.onclick=()=>{p.classList.remove('wig');p.style.animationDelay='0ms';void p.offsetWidth;p.classList.add('wig');speak(p.dataset.w)});
- const out=()=>{d.classList.add('out');setTimeout(()=>d.remove(),1100)};d.querySelector('#go1').onclick=()=>{sfx(true);out()};d.querySelector('#go2').onclick=out}
+ const out=()=>{d.classList.add('out');setTimeout(()=>d.remove(),1100)};d.querySelector('#go1').onclick=()=>{sfx(true);out()}}
 route();if(!location.hash||location.hash==='#home')splash();
 }
 </script>
