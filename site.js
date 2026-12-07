@@ -63,6 +63,7 @@ function layoutDots(block) {
 function paintDots(block, amount = 1) {
   const d = block._dots;
   if (!d) return;
+  if (landingType.has(block)) block._landingAmount = amount;
   const count = Math.round(d.dots.length * clamp(amount));
   if (count === d.shown) return;
   d.shown = count;
@@ -95,12 +96,17 @@ function animateDots(block, duration = 1100) {
   requestAnimationFrame(step);
 }
 
+const monogram = document.querySelector('.hero-center .dot-type');
+const portfolioTitle = document.querySelector('.hero-title .dot-type');
+const landingType = new Set([monogram, portfolioTitle].filter(Boolean));
 const scrollDriven = new Set();   // blocks whose reveal follows the scroll position
 
 function setupDots() {
   dotBlocks.forEach(block => {
     if (!layoutDots(block)) return;
-    if (block.hasAttribute('data-scramble') && !reduceMotion) {
+    if (landingType.has(block) && !reduceMotion) {
+      paintDots(block, block._landingAmount ?? 1);
+    } else if (block.hasAttribute('data-scramble') && !reduceMotion) {
       scrollDriven.add(block);
       paintDots(block, block._progress || 0);
     } else if (block._revealed || reduceMotion) {
@@ -125,7 +131,7 @@ if (dotBlocks.length) {
       });
     }, { threshold: 0.25 }) : null;
     dotBlocks.forEach(block => {
-      if (scrollDriven.has(block)) return;
+      if (scrollDriven.has(block) || landingType.has(block)) return;
       if (observer) observer.observe(block);
       else { block._revealed = true; paintDots(block, 1); }
     });
@@ -183,8 +189,7 @@ const sphere = bubbles.map((b, i, all) => {
   const depth = 0.62 + rand(i + 1) * 0.38;                // some bubbles sit inside the shell
   return { el: b, x: Math.cos(th) * ring * depth, y: yy * depth, z: Math.sin(th) * ring * depth, size: parseFloat(b.style.getPropertyValue('--s')) || 8 };
 });
-let sphereOn = false;
-function placeSphere(p, time) {
+function placeSphere(p, time, spread) {
   const stageW = flyStage.clientWidth;
   const R = stageW * 0.48;                                // sphere radius in px
   const f = R * 3;                                        // focal length
@@ -192,16 +197,25 @@ function placeSphere(p, time) {
   const turn = time * 0.00012 + p * 3.2;                  // idle spin + scroll spin
   const tilt = 0.2;
   const cy = Math.cos(turn), sy = Math.sin(turn), ct = Math.cos(tilt), st = Math.sin(tilt);
-  sphere.forEach(b => {
+  sphere.forEach((b, i) => {
     const x1 = b.x * cy + b.z * sy, z1 = -b.x * sy + b.z * cy;    // spin around Y
     const y2 = b.y * ct - z1 * st, z2 = b.y * st + z1 * ct;       // tilt toward the viewer
     const d = cam - z2 * R;                                       // distance in front of the camera
     const el = b.el.style;
     if (d < R * 0.06) { el.opacity = '0'; el.visibility = 'hidden'; return; }
     const k = f / d;
-    el.visibility = '';
-    el.translate = `calc(-50% + ${(x1 * R * k).toFixed(1)}px) calc(-50% + ${(y2 * R * k).toFixed(1)}px)`;
-    el.scale = (k * 0.78).toFixed(3);
+    el.visibility = spread === 0 ? 'hidden' : '';
+    let x = x1 * R * k, y = y2 * R * k;
+    if (spread < 1 && monogram?._dots?.dots.length) {
+      const { dots, cell, canvas, ratio } = monogram._dots;
+      const dot = dots[Math.floor(i * dots.length / sphere.length)];
+      const originX = (dot.x + 0.5) * cell - canvas.width / (2 * ratio);
+      const originY = (dot.y + 0.5) * cell - canvas.height / (2 * ratio);
+      x = originX + (x - originX) * spread;
+      y = originY + (y - originY) * spread;
+    }
+    el.translate = `calc(-50% + ${x.toFixed(1)}px) calc(-50% + ${y.toFixed(1)}px)`;
+    el.scale = (k * 0.78 * (0.04 + 0.96 * spread)).toFixed(3);
     const near = clamp((d - R * 0.06) / (R * 0.4));               // fade as it reaches the lens
     const far = 0.55 + 0.45 * clamp((f + R - d) / (2 * R) + 0.35);// far side a little dimmer
     el.opacity = (near * far * (1 - clamp((p - 0.82) / 0.18))).toFixed(3);
@@ -211,12 +225,25 @@ function placeSphere(p, time) {
 }
 if (flyStage && !reduceMotion && sphere.length) {
   flyStage.classList.add('is-sphere');
-  sphereOn = true;
+  const playIntro = !window.scrollY && (!location.hash || location.hash === '#home');
+  const start = performance.now();
+  let introFinished = !playIntro;
+  landingType.forEach(block => {
+    layoutDots(block);
+    block._revealed = true;
+    paintDots(block, introFinished ? 1 : 0);
+  });
   const loop = time => {
     const rect = hero.getBoundingClientRect();
     if (rect.bottom > 0) {
       const p = clamp(-rect.top / (hero.offsetHeight - window.innerHeight));
-      placeSphere(p, time);
+      const elapsed = time - start;
+      if (!introFinished && (p > 0.01 || elapsed >= 2600)) introFinished = true;
+      const phase = introFinished ? 1 : clamp((elapsed - 750) / 1850);
+      const spread = phase * phase * (3 - 2 * phase);
+      if (monogram) paintDots(monogram, introFinished ? 1 : ease(clamp(elapsed / 720)));
+      if (portfolioTitle) paintDots(portfolioTitle, introFinished ? 1 : ease(clamp((elapsed - 900) / 1650)));
+      placeSphere(p, time, spread);
     }
     requestAnimationFrame(loop);
   };
@@ -277,7 +304,8 @@ function settleDots() {
     const d = block._dots;
     if (!d || block._animating) return;
     let amount = null;
-    if (scrollDriven.has(block)) amount = clamp(block._progress || 0);
+    if (landingType.has(block)) amount = block._landingAmount ?? 1;
+    else if (scrollDriven.has(block)) amount = clamp(block._progress || 0);
     else if (block._revealed || reduceMotion) amount = 1;
     if (amount === null) return;
     d.shown = -1;
