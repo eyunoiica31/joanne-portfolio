@@ -579,3 +579,31 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
   .compare-arrow { rotate: 90deg; justify-self: center; }
   .compare-after .screen, .compare-after .screen:hover { transform: none; }
 }
+
+/* ───────── Hero sphere (JS) ───────── */
+.bubble-stage.is-sphere .bubble { left: 50%; top: 50%; animation: none; will-change: translate, scale, opacity; }
+.bubble-stage.is-sphere .hero-center { z-index: 6000; }
+.hero { height: 260vh; }
+
+/* ───────── Even gallery tiles: every work gets the same-size slot ───────── */
+.stage {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 16rem));
+  justify-content: center; align-items: start;
+}
+.stage .sticker a { aspect-ratio: 4 / 5; display: grid; place-items: center; }
+.stage .sticker img { width: 100%; height: 100%; object-fit: contain; border-radius: .6rem; }
+@media (max-width: 520px) {
+  .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1.25rem; gap: 1.25rem .9rem; }
+  .stage .sticker figcaption { margin: -.7rem .35rem 0; max-width: calc(100% - .7rem); padding: .25rem .6rem; border-radius: .7rem; font-size: .68rem; line-height: 1.4; }
+}
+
+/* ───────── Takeaway (replaces the quote box) ───────── */
+.takeaway {
+  display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: 1rem clamp(1.5rem, 4vw, 3rem); align-items: start;
+  padding-block: clamp(1.5rem, 4vw, 2.5rem); border-top: 2px solid var(--ink);
+}
+.takeaway figcaption { display: flex; align-items: center; gap: .6rem; }
+.takeaway-orb { width: 2.6rem; aspect-ratio: 1; border-radius: 50%; background: var(--orb); flex: none; }
+.takeaway blockquote { margin: 0; }
+.takeaway p { font-size: clamp(1.3rem, 2.6vw, 2rem); font-weight: 700; line-height: 1.5; max-width: 34em; text-wrap: pretty; }
+@media (max-width: 640px) { .takeaway { grid-template-columns: 1fr; } }

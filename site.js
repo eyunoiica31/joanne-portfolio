@@ -169,12 +169,56 @@ const statementDots = statement && statement.querySelector('.dot-type');
 const copies = statement ? Array.from(statement.querySelectorAll('.statement-copy')) : [];
 const parallax = Array.from(document.querySelectorAll('[data-speed]'));
 
-// every bubble flies away from the centre at its own "depth"
-const flight = bubbles.map((b, i) => {
-  const x = parseFloat(b.style.getPropertyValue('--x')) - 50;
-  const y = parseFloat(b.style.getPropertyValue('--y')) - 50;
-  return { el: b, x, y, r: Math.hypot(x, y) || 1, t: Math.atan2(y, x), depth: 0.7 + ((i * 37) % 10) / 10 };
+// Bubbles live on a slowly turning 3D sphere; scrolling flies the camera into it.
+const rand = seed => { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const golden = Math.PI * (3 - Math.sqrt(5));
+const sphere = bubbles.map((b, i, all) => {
+  const n = all.length;
+  const yy = 1 - (2 * (i + 0.5)) / n;                     // fibonacci sphere direction
+  const ring = Math.sqrt(1 - yy * yy);
+  const th = i * golden;
+  const depth = 0.62 + rand(i + 1) * 0.38;                // some bubbles sit inside the shell
+  return { el: b, x: Math.cos(th) * ring * depth, y: yy * depth, z: Math.sin(th) * ring * depth, size: parseFloat(b.style.getPropertyValue('--s')) || 8 };
 });
+let sphereOn = false;
+function placeSphere(p, time) {
+  const stageW = flyStage.clientWidth;
+  const R = stageW * 0.48;                                // sphere radius in px
+  const f = R * 3;                                        // focal length
+  const cam = f - p * (f + R * 0.5);                         // camera z: from outside, through, past the centre
+  const turn = time * 0.00012 + p * 3.2;                  // idle spin + scroll spin
+  const tilt = 0.38;
+  const cy = Math.cos(turn), sy = Math.sin(turn), ct = Math.cos(tilt), st = Math.sin(tilt);
+  sphere.forEach(b => {
+    const x1 = b.x * cy + b.z * sy, z1 = -b.x * sy + b.z * cy;    // spin around Y
+    const y2 = b.y * ct - z1 * st, z2 = b.y * st + z1 * ct;       // tilt toward the viewer
+    const d = cam - z2 * R;                                       // distance in front of the camera
+    const el = b.el.style;
+    if (d < R * 0.06) { el.opacity = '0'; el.visibility = 'hidden'; return; }
+    const k = f / d;
+    el.visibility = '';
+    el.translate = `calc(-50% + ${(x1 * R * k).toFixed(1)}px) calc(-50% + ${(y2 * R * k).toFixed(1)}px)`;
+    el.scale = (k * 0.78).toFixed(3);
+    const near = clamp((d - R * 0.06) / (R * 0.4));               // fade as it reaches the lens
+    const far = 0.55 + 0.45 * clamp((f + R - d) / (2 * R) + 0.35);// far side a little dimmer
+    el.opacity = (near * far * (1 - clamp((p - 0.82) / 0.18))).toFixed(3);
+    el.zIndex = String(Math.round(5000 - d));
+    el.pointerEvents = p > 0.08 ? 'none' : '';
+  });
+}
+if (flyStage && !reduceMotion && sphere.length) {
+  flyStage.classList.add('is-sphere');
+  sphereOn = true;
+  const loop = time => {
+    const rect = hero.getBoundingClientRect();
+    if (rect.bottom > 0) {
+      const p = clamp(-rect.top / (hero.offsetHeight - window.innerHeight));
+      placeSphere(p, time);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
 
 let ticking = false;
 function onScroll() {
@@ -184,25 +228,10 @@ function onScroll() {
   if (hero && !reduceMotion) {
     const rect = hero.getBoundingClientRect();
     const p = clamp(-rect.top / (hero.offsetHeight - vh));
-    const a = clamp(p);                    // phase A: fly-through
-    const stageW = flyStage.clientWidth;
-    const unit = stageW / 100;
-    const swirl = ease(a) * 2.2;                  // the whole ring turns as it opens
-    flight.forEach(f => {
-      const k = a * a;
-      const r = (f.r + k * 95 * f.depth) * unit;
-      const t = f.t + swirl * (0.75 + f.depth * 0.35);
-      const dx = Math.cos(t) * r - f.x * unit;
-      const dy = Math.sin(t) * r - f.y * unit;
-      f.el.style.translate = `calc(-50% + ${dx.toFixed(1)}px) calc(-50% + ${dy.toFixed(1)}px)`;
-      f.el.style.scale = (1 + k * 5.5 * f.depth).toFixed(3);
-      f.el.style.rotate = `${(swirl * 40 * f.depth).toFixed(1)}deg`;
-      f.el.style.opacity = (1 - clamp((a - 0.7) / 0.3)).toFixed(3);
-      f.el.style.pointerEvents = a > 0.2 ? 'none' : '';
-    });
+    const a = clamp(p);
     if (heroCenter) {
-      heroCenter.style.opacity = (1 - clamp(a * 1.8)).toFixed(3);
-      heroCenter.style.scale = (1 + a * 1.4).toFixed(3);
+      heroCenter.style.opacity = (1 - clamp(a * 3)).toFixed(3);
+      heroCenter.style.scale = (1 + a * 2.5).toFixed(3);
     }
     if (heroBottom) {
       const fade = clamp((p - 0.03) / 0.12);
