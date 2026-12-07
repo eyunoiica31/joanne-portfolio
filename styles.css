@@ -650,3 +650,61 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .case-next .back-icon, .case-next a.back-icon { min-height: 0; padding: 0; }
 .case-next { align-items: center; }
 .crumbs { align-items: center; }
+
+/* ───────── Reference v2: section-coloured nav ───────── */
+.pill-nav a[href$="#works"]   { --c: var(--sun); }
+.pill-nav a[href$="#ai"]      { --c: var(--orange); }
+.pill-nav a[href$="#calendar"]{ --c: var(--cyan); }
+.pill-nav a[href$="#about"]   { --c: #9a7a1c; }
+.pill-nav a[href$="#contact"] { --c: var(--lilac); }
+.pill-nav a:not(.pill-logo):hover, .pill-nav a:not(.pill-logo):focus-visible { background: color-mix(in srgb, var(--c, var(--cyan)) 55%, var(--paper)); color: var(--ink); }
+.pill-nav a:not(.pill-logo)[aria-current] { background: var(--c, var(--ink)); color: var(--ink); }
+.pill-nav .pill-cta[aria-current] { background: var(--c); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+
+/* ───────── Reference v2: split button with dot-matrix arrow ───────── */
+.button.is-split { gap: .35rem; padding: 0; background: none !important; color: inherit; min-height: 0; }
+.button.is-split .button-label {
+  display: inline-flex; align-items: center; min-height: 3.2rem; padding: .5rem 1.6rem; border-radius: 99px;
+  background: var(--b-bg); color: var(--b-fg);
+  transition: background-color .25s ease, color .25s ease;
+}
+.button.is-split { --b-bg: var(--ink); --b-fg: var(--paper); }
+.button-light.is-split, .button-lilac.is-split { --b-bg: var(--paper); --b-fg: var(--ink); }
+.section-dark .button.is-split { --b-bg: var(--paper); --b-fg: var(--ink); }
+.dot-arrow {
+  position: relative; flex: none; width: 3.2rem; aspect-ratio: 1; border-radius: 50%;
+  background: var(--b-bg); color: var(--b-fg);
+  transition: background-color .25s ease, color .25s ease, transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.dot-arrow i {
+  position: absolute; left: 50%; top: 50%; width: .22rem; aspect-ratio: 1; border-radius: 50%; background: currentColor;
+  translate: calc(-50% + var(--dx) * .33rem) calc(-50% + var(--dy) * .33rem);
+  transition: translate .45s cubic-bezier(.3,1.5,.5,1) calc(var(--k) * 28ms), opacity .2s ease;
+}
+.button.is-split:hover, .button.is-split:focus-visible { transform: none; }
+.button.is-split:hover { --b-bg: var(--paper); --b-fg: var(--ink); }
+.button-light.is-split:hover, .button-lilac.is-split:hover, .section-dark .button.is-split:hover { --b-bg: var(--ink); --b-fg: var(--paper); }
+.button.is-split:hover .dot-arrow { transform: rotate(0deg) scale(1.04); }
+/* on hover the dots fall into the centre, then spring back out as the arrow */
+.button.is-split:hover .dot-arrow i { animation: dot-regroup .7s cubic-bezier(.3,1.4,.5,1) calc(var(--k) * 30ms) both; }
+@keyframes dot-regroup {
+  0%   { translate: calc(-50% + var(--dx) * .33rem) calc(-50% + var(--dy) * .33rem); }
+  35%  { translate: -50% -50%; }
+  100% { translate: calc(-50% + var(--dx) * .33rem) calc(-50% + var(--dy) * .33rem); }
+}
+
+/* AI cards: a "看作業" split button slides in on hover, like the reference's Sign up */
+.card-go { position: absolute; right: 1.1rem; bottom: 1.1rem; display: flex; gap: .25rem; align-items: center;
+  --b-bg: var(--ink); --b-fg: var(--paper); opacity: 0; translate: 0 .5rem; transition: opacity .25s ease, translate .35s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.card-go .button-label { display: inline-flex; align-items: center; min-height: 2.4rem; padding: .2rem 1rem; border-radius: 99px; background: var(--b-bg); color: var(--b-fg); font-size: .9rem; font-weight: 600; }
+.card-go .dot-arrow { width: 2.4rem; }
+.card-go .dot-arrow i { width: .18rem; translate: calc(-50% + var(--dx) * .25rem) calc(-50% + var(--dy) * .25rem); }
+.ai-card a:hover .card-go, .ai-card a:focus-visible .card-go { opacity: 1; translate: 0 0; }
+.ai-card a:hover .card-go .dot-arrow i { animation: dot-regroup-s .7s cubic-bezier(.3,1.4,.5,1) calc(120ms + var(--k) * 30ms) both; }
+@keyframes dot-regroup-s {
+  0%, 35% { translate: -50% -50%; }
+  100% { translate: calc(-50% + var(--dx) * .25rem) calc(-50% + var(--dy) * .25rem); }
+}
+.ai-card a { padding-bottom: 4.2rem; }
+@media (hover: none) { .card-go { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .dot-arrow i, .card-go .dot-arrow i { animation: none !important; } }

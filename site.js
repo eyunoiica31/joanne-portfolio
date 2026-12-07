@@ -332,3 +332,36 @@ document.querySelectorAll('[data-marquee]').forEach(track => {
     track.append(copy);
   });
 });
+
+/* ───────── Split buttons with a dot-matrix arrow (reference v2) ───────── */
+(() => {
+  // a 5×5 arrow → made of dots: shaft + head
+  const DOTS = [[-2,0],[-1,0],[0,0],[1,0],[2,0],[1,-1],[0,-2],[1,1],[0,2]];
+  const makeArrow = () => {
+    const s = document.createElement('span');
+    s.className = 'dot-arrow'; s.setAttribute('aria-hidden', 'true');
+    DOTS.forEach(([dx, dy], k) => {
+      const i = document.createElement('i');
+      i.style.setProperty('--dx', dx); i.style.setProperty('--dy', dy); i.style.setProperty('--k', k);
+      s.appendChild(i);
+    });
+    return s;
+  };
+  document.querySelectorAll('.button').forEach(btn => {
+    btn.querySelectorAll('.arrow').forEach(a => a.remove());
+    const label = document.createElement('span');
+    label.className = 'button-label';
+    while (btn.firstChild) label.appendChild(btn.firstChild);
+    label.textContent = label.textContent.trim();
+    btn.append(label, makeArrow());
+    btn.classList.add('is-split');
+  });
+  document.querySelectorAll('.ai-card > a').forEach(card => {
+    const go = document.createElement('span');
+    go.className = 'card-go'; go.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'button-label'; label.textContent = '看作業';
+    go.append(label, makeArrow());
+    card.appendChild(go);
+  });
+})();
