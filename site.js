@@ -186,7 +186,7 @@ const sphere = bubbles.map((b, i, all) => {
   const yy = 1 - (2 * (slot + 0.5)) / n;                     // fibonacci sphere direction
   const ring = Math.sqrt(1 - yy * yy);
   const th = slot * golden;
-  const depth = 0.62 + rand(i + 1) * 0.38;                // some bubbles sit inside the shell
+  const depth = 0.96 + rand(i + 1) * 0.04;                // every bubble sits on the shell, so it reads as one sphere
   return { el: b, x: Math.cos(th) * ring * depth, y: yy * depth, z: Math.sin(th) * ring * depth, size: parseFloat(b.style.getPropertyValue('--s')) || 8 };
 });
 function placeSphere(p, time, spread) {
@@ -215,7 +215,7 @@ function placeSphere(p, time, spread) {
       y = originY + (y - originY) * spread;
     }
     el.translate = `calc(-50% + ${x.toFixed(1)}px) calc(-50% + ${y.toFixed(1)}px)`;
-    el.scale = (k * 0.78 * (0.04 + 0.96 * spread)).toFixed(3);
+    el.scale = (k * 1.02 * (0.04 + 0.96 * spread)).toFixed(3);
     const near = clamp((d - R * 0.06) / (R * 0.4));               // fade as it reaches the lens
     const far = 0.55 + 0.45 * clamp((f + R - d) / (2 * R) + 0.35);// far side a little dimmer
     el.opacity = (near * far * (1 - clamp((p - 0.82) / 0.18))).toFixed(3);

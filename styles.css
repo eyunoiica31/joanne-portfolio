@@ -816,3 +816,6 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .landing-start .bubble-stage:not(.is-sphere) .bubble,
 .landing-start .hero-bottom .dot-type:not([data-ready]) { visibility: hidden; }
 .landing-start .hero-center .dot-type:not([data-ready]) { color: #000; }
+
+/* hero sphere: cut-out mockups sit on a filled disc so every bubble reads as a solid ball */
+.bubble-fill img { object-fit: contain; padding: 12%; background: radial-gradient(circle at 50% 40%, #fffcf6 0 45%, #e6ecef 100%); }
