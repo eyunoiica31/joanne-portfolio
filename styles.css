@@ -636,15 +636,17 @@ html.js .sticker[data-reveal].is-in:hover { rotate: 0deg; translate: 0 -6px; tra
 .pill-nav a:hover, .pill-nav a:focus-visible {
   transform: none; font-size: 1.6rem; min-height: 4.2rem; padding-inline: 1.7rem; background: var(--cyan); color: var(--ink);
 }
-.pill-nav .pill-logo:hover { font-size: 1.9rem; }
-.pill-nav .pill-logo, .pill-nav .pill-logo:is(:hover, :focus-visible) {
-  color: #fff;
-  background: linear-gradient(90deg, #f88432, #efb851 12.5%, #85ceb0 25%, #72bfea 37.5%, #af9de7 45%, #f88432 50%, #efb851 62.5%, #85ceb0 75%, #72bfea 87.5%, #af9de7 95%, #f88432) 0 50% / 240% 100%;
-  text-shadow: 0 1px 2px #4d315c66;
+.pill-nav .pill-logo:is(:hover, :focus-visible) { background: var(--ink); color: var(--paper); }
+@media (hover: hover) {
+  .pill-nav .pill-logo:hover {
+    font-size: 1.9rem; color: #fff;
+    background: linear-gradient(90deg, #f88432, #efb851 12.5%, #85ceb0 25%, #72bfea 37.5%, #af9de7 45%, #f88432 50%, #efb851 62.5%, #85ceb0 75%, #72bfea 87.5%, #af9de7 95%, #f88432) 0 50% / 240% 100%;
+    text-shadow: 0 1px 2px #4d315c66;
+    animation: logo-flow 8s linear infinite;
+  }
 }
-.pill-nav .pill-logo { animation: logo-flow 8s linear infinite; }
 @keyframes logo-flow { to { background-position: 85.7142857% 50%; } }
-@media (prefers-reduced-motion: reduce) { .pill-nav .pill-logo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pill-nav .pill-logo:hover { animation: none; } }
 .pill-nav { align-items: center; }
 @media (hover: none) { .pill-nav a:hover { font-size: inherit; min-height: 2.75rem; padding-inline: 1.05rem; } }
 
