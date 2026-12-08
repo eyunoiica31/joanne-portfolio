@@ -778,6 +778,32 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .pc.more{background:var(--surface-raised);color:var(--ink);font:var(--type-body-strong)}
 .empty #st{width:100%;min-height:56px;font:var(--type-title-3)}
 .empty .tg-seg{margin-top:var(--space-3)}
+
+/* 新題型 */
+.cz{background:var(--surface-raised);border-radius:var(--radius-lg);padding:var(--space-5) var(--space-5);margin-bottom:var(--space-5)}
+.czs{font:var(--type-title-3);font-family:var(--font-jp);line-height:2.1;margin:0}
+.czz{font:var(--type-body);color:var(--ink-muted);margin:var(--space-2) 0 0}
+.blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--ink);margin:0 4px;text-align:center;line-height:1.4;vertical-align:baseline}
+.blank.ok{border-color:transparent;background:var(--line-green);color:var(--on-line);border-radius:var(--radius-pill);padding:0 10px}
+.blank.no{border-color:transparent;background:var(--line-red);color:var(--on-line);border-radius:var(--radius-pill);padding:0 10px}
+.blank rt{font-size:.55em}
+.zj{display:flex;align-items:center;gap:var(--space-4);background:var(--surface-raised);border-radius:var(--radius-lg);padding:var(--space-4) var(--space-5);margin-bottom:var(--space-5)}
+.zj .pc{flex:none}
+.zjz{font:var(--type-title-3);margin:0}
+.tla{min-height:72px;display:flex;flex-wrap:wrap;gap:var(--space-2);align-content:flex-start;padding:var(--space-3);border-radius:var(--radius-lg);border:var(--stroke-rule) dashed var(--hairline);margin-bottom:var(--space-4)}
+.tla.ok{border-style:solid;border-color:var(--line-green)}
+.tla.no{border-style:solid;border-color:var(--line-red)}
+.tlp{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-content:center;margin-bottom:var(--space-5)}
+.tl{min-width:52px;height:52px;padding:0 var(--space-3);border-radius:var(--radius-pill);border:var(--stroke-rule) solid var(--ink);background:var(--surface);font:var(--type-title-3);font-family:var(--font-jp);color:var(--ink);cursor:pointer}
+.tla .tl{background:var(--ink);color:var(--surface)}
+.tl.used{opacity:.15;pointer-events:none}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.mtc{display:flex;flex-direction:column;gap:var(--space-3)}
+.mto{min-height:64px;border-radius:var(--radius-pill);border:var(--stroke-rule) solid var(--ink);background:none;font:var(--type-title-3);font-family:var(--font-jp);color:var(--ink);padding:var(--space-2) var(--space-4);cursor:pointer;transition:background .2s,opacity .3s}
+.mto.zh{font:var(--type-title-3)}
+.mto.sel{background:var(--ink);color:var(--surface)}
+.mto.ok{background:var(--line-green);border-color:var(--line-green);color:var(--on-line);opacity:.45}
+.mto.no{animation:shake .35s;border-color:var(--line-red)}
 </style>
 </head>
 <body>
@@ -1261,6 +1287,31 @@ function choose(el,flags,cb){const box=el.querySelector('.opts'),bs=[...el.query
  b.classList.add(ok?'ok':'no');if(!ok)setTimeout(()=>bs[flags.indexOf(true)].classList.add('ok'),250);bs.forEach((x,j)=>{if(j!==i&&!flags[j])x.classList.add('dim')});sfx(ok);cb(ok,i)});
  const k=document.createElement('button');k.className='tg-btn tg-btn--outline idk2';k.type='button';k.textContent='不知道';box.after(k);
  k.onclick=()=>{if(box.classList.contains('done'))return;box.classList.add('done');k.disabled=true;bs[flags.indexOf(true)].classList.add('ok');bs.forEach((x,j)=>{if(!flags[j])x.classList.add('dim')});sfx(false);cb(false,-1)}}
+
+/* ---------- 例句與出題工具 ---------- */
+const EXS={"きゅうりょう":["毎月の{}は二十万円です。","每個月的薪水是二十萬日圓。"],"サークル":["大学でテニスの{}に入りました。","在大學加入了網球社團。"],"せつめいかい":["来週、大学の{}に行きます。","下週要去大學的說明會。"],"せんもんがっこう":["高校を出たら、{}で料理を勉強します。","高中畢業後要在專科學校學料理。"],"けんがくかい":["土曜日に工場の{}があります。","星期六有工廠的觀摩會。"],"がくぶ":["兄は経済{}の学生です。","哥哥是經濟學系的學生。"],"けいざい":["大学で{}を勉強したいです。","想在大學念經濟。"],"ほうりつ":["弁護士は{}にくわしいです。","律師很懂法律。"],"カナダ":["来年、{}へ留学します。","明年要去加拿大留學。"],"ちょうかい":["試験の{}はとても難しかったです。","考試的聽力很難。"],"アクセサリー":["姉は{}を作るのが好きです。","姊姊喜歡做飾品。"],"いっしょうけんめい":["毎日{}日本語を勉強しています。","每天都很努力地學日文。"],"こたえ":["この問題の{}がわかりません。","不知道這題的答案。"],"しけん":["明日は日本語の{}です。","明天是日文考試。"],"しょうらい":["{}、医者になりたいです。","將來想當醫生。"],"ビジネス":["父は{}で東京へ行きました。","爸爸去東京出差。"],"にほんごのうりょくしけん":["十二月に{}を受けます。","十二月要考日本語能力試驗。"],"まちがい":["作文に{}が三つありました。","作文裡有三個錯誤。"],"りょう":["大学の{}に住んでいます。","住在大學宿舍。"],"もくひょう":["今年の{}はN3に合格することです。","今年的目標是考過 N3。"],"～りょう":["博物館の入館{}は五百円です。","博物館的入館費是五百日圓。"],"じゅぎょうりょう":["大学の{}は高いです。","大學的學費很貴。"],"ほんやく":["日本の小説を中国語に{}しました。","把日本小說翻譯成中文。"],"しらべる":["図書館で日本の歴史を{}つもりです。","打算在圖書館查日本歷史。"],"けんがく":["来週、大学を{}に行きます。","下週要去參觀大學。"],"そうだん":["進学のことを先生に{}しました。","跟老師商量了升學的事。"],"ちょきん":["留学のために毎月{}しています。","為了留學每個月都在存錢。"],"りゅうがく":["来年、日本へ{}したいです。","明年想去日本留學。"],"ひらく":["来月、留学生の交流会を{}予定です。","下個月預定舉辦留學生交流會。"],"つづける":["卒業してからも日本語の勉強を{}つもりです。","畢業後也打算繼續學日文。"],"やめる":["来月、アルバイトを{}つもりです。","下個月打算辭掉打工。"],"うける":["来年、大学の試験を{}つもりです。","明年打算參加大學考試。"],"あんない":["友だちに町を{}しました。","帶朋友逛了城市。"],"しんがく":["高校を出たら、大学に{}したいです。","高中畢業後想升大學。"],"つうがく":["毎日電車で{}しています。","每天搭電車上下學。"],"えらぶ":["どの大学を{}か、まだ決めていません。","還沒決定要選哪所大學。"],"まよう":["何を買うか{}ことが多いです。","常常猶豫要買什麼。"],"かんがえる":["将来のことを{}時間がほしいです。","想要有時間思考將來的事。"],"きめる":["来週までに進学先を{}つもりです。","打算在下週前決定升學的學校。"],"ごうかく":["やっと試験に{}しました。","終於考試及格了。"],"せんこう":["大学では経済を{}しています。","在大學主修經濟。"],"なやむ":["将来のことで{}学生は多いです。","為將來煩惱的學生很多。"],"しゅうしょく":["卒業したら、東京で{}したいです。","畢業後想在東京就業。"],"かくにん":["出す前に、書類をもう一度{}してください。","交出前請再確認一次文件。"],"ただしい":["{}答えを一つ選んでください。","請選出一個正確的答案。"],"けんちくか":["将来、{}になって家を作りたいです。","將來想當建築師蓋房子。"],"デザイナー":["姉は服の{}です。","姊姊是服裝設計師。"],"ゆめ":["私の{}は先生になることです。","我的夢想是當老師。"],"スーツ":["面接の日は{}を着ます。","面試那天要穿西裝。"],"がんしょ":["大学に{}を出しました。","向大學交了申請書。"],"じむしつ":["書類は{}に出してください。","文件請交到辦公室。"],"しょるい":["この{}に名前を書いてください。","請在這份文件上寫名字。"],"～じゅう":["世界{}から学生が来ます。","學生從全世界來。"],"きょうじゅう":["レポートは{}に出してください。","報告請在今天之內交。"],"けいえい":["父はレストランを{}しています。","爸爸在經營一家餐廳。"],"たいけん":["日本でいろいろなことを{}しました。","在日本體驗了很多事。"],"がんばる":["明日から勉強を{}つもりです。","打算從明天開始努力讀書。"],"スピーチ":["クラスで日本語の{}をしました。","在班上做了日文演講。"],"じゅけん":["来年、大学を{}します。","明年要考大學。"],"ふくしゅう":["家に帰ってから、授業の{}をします。","回家後複習上課的內容。"],"よしゅう":["授業の前に{}をしましょう。","上課前預習吧。"],"デッサン":["美術の授業で{}をしました。","美術課畫了素描。"],"びよういん":["週末、{}で髪を切りました。","週末在美容院剪了頭髮。"],"くうこう":["友だちを{}まで迎えに行きます。","去機場接朋友。"],"しか":["歯が痛いので、{}に行きます。","牙齒痛所以要去看牙科。"],"しみん":["この図書館は{}ならだれでも使えます。","這間圖書館市民都可以使用。"],"しゃみせん":["日本の{}を習いたいです。","想學日本的三味線。"],"しゅるい":["この店にはパンの{}がたくさんあります。","這家店的麵包種類很多。"],"すいどう":["日本では{}の水が飲めます。","在日本可以喝自來水。"],"てんぷら":["昼ご飯に{}を食べました。","午餐吃了天婦羅。"],"ふどうさん":["{}屋でアパートを探しました。","在房屋仲介找了公寓。"],"こうりゅうかい":["留学生と日本人の{}に参加しました。","參加了留學生和日本人的交流會。"],"しょうがっこう":["弟は{}の三年生です。","弟弟是小學三年級。"],"しやくしょ":["引っ越したので、{}に行きました。","因為搬家所以去了市公所。"],"じょうほう":["インターネットで旅行の{}を調べます。","在網路上查旅遊資訊。"],"タオル":["お風呂の後で{}を使います。","洗完澡後用毛巾。"],"さどう":["京都で{}を体験しました。","在京都體驗了茶道。"],"センター":["駅の前に新しいショッピング{}ができました。","車站前開了一間新的購物中心。"],"～じょう":["駅の近くに駐車{}があります。","車站附近有停車場。"],"サッカーじょう":["日曜日に{}で試合を見ました。","星期天在足球場看了比賽。"],"たいしかん":["ビザのことで{}に行きました。","為了簽證的事去了大使館。"],"メートル":["駅はここから五百{}ぐらいです。","車站離這裡大約五百公尺。"],"つぎ":["{}の駅で降ります。","在下一站下車。"],"さか":["この{}を上ると、学校があります。","爬上這個坡就是學校。"],"よんかいだて":["あの{}のビルが図書館です。","那棟四層樓的建築是圖書館。"],"さんばんせん":["東京行きの電車は{}から出ます。","往東京的電車從第三號月台發車。"],"しんじゅくゆき":["{}のバスはどれですか。","哪一班是往新宿的公車？"],"のぼる":["毎朝この坂を{}のは大変です。","每天早上爬這個坡很辛苦。"],"おりる":["次の駅で電車を{}つもりです。","打算在下一站下電車。"],"ちゅうしゃ":["ここに車を{}しないでください。","請不要在這裡停車。"],"にしぐち":["駅の{}で待っています。","我在車站西口等你。"],"かかる":["学校まで電車で三十分{}。","搭電車到學校要三十分鐘。"],"しつもん":["わからないときは先生に{}してください。","不懂的時候請問老師。"],"カット":["美容院で髪を{}しました。","在美容院剪了頭髮。"],"しょうかい":["友だちに家族を{}しました。","向朋友介紹了家人。"],"しゅうり":["自転車を{}してもらいました。","請人幫忙修理了腳踏車。"],"しらせる":["時間が決まったら、メールで{}つもりです。","時間決定後打算用郵件通知。"],"とまる":["このバスは駅の前に{}。","這班公車會停在車站前。"],"でる":["バスは九時に{}。","公車九點發車。"],"つく":["電車は十時に東京に{}。","電車十點抵達東京。"],"りよう":["図書館を{}する人が多いです。","使用圖書館的人很多。"],"ひつよう":["留学にはお金が{}です。","留學需要錢。"]};
+const exsOf=w=>EXS[w.k]||(w.ex&&w.ex[0].includes(clean(w.j||w.k))?[w.ex[0].replace(clean(w.j||w.k),'{}'),w.ex[2]]:null);
+const jForm=w=>clean((w.j||'').replace(/（な）|\(な\)/,''))||clean(w.k);
+const posOf=w=>w.g===1||w.g===2?'v':w.g===3?'s':'n';
+const zhShort=w=>(w.z||'').split(/[、，,；;]/)[0].replace(/（[^）]*）$/,'').trim()||w.z;
+/* 選項：同詞性優先、假名不重複 */
+function distractK(w,n){const seen=new Set([clean(w.k)]),out=[],p=posOf(w);
+ for(const pool of[deckWords(),WORDS])for(const pass of[1,0])for(const x of shuffle(pool)){if(out.length>=n)return out;const c=clean(x.k);if(!c||seen.has(c)||(pass&&posOf(x)!==p))continue;seen.add(c);out.push(x)}return out}
+/* 排題：同一題型、同一個字不連續 */
+function arrange(items,pt){const out=[],rest=shuffle(items);let pw=null;
+ while(rest.length){const cnt={};rest.forEach(x=>cnt[x.t]=(cnt[x.t]||0)+1);const best=f=>{let i=-1;rest.forEach((x,j)=>{if(f(x)&&(i<0||cnt[x.t]>cnt[rest[i].t]))i=j});return i};
+  let i=best(x=>x.t!==pt&&x.w!==pw);if(i<0)i=best(x=>x.t!==pt);if(i<0)i=0;const x=rest.splice(i,1)[0];out.push(x);pt=x.t;pw=x.w}return out}
+const TILEK='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわんがぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽ';
+function typed(w,el,done,head,listen){el.innerHTML=`${head}
+ <form id="df" autocomplete="off"><input class="inp" id="di" lang="ja" placeholder="假名或羅馬拼音" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答案"><p class="prev" id="pv"></p>
+ <div class="row" style="margin-top:20px"><button class="tg-btn tg-btn--outline" type="button" id="idk">不知道</button><button class="tg-btn" type="submit" style="margin-left:auto">檢查</button></div></form>`;
+ const di=$('#di');setTimeout(()=>{if(listen)speak(say(w));di.focus({preventScroll:true})},350);
+ di.oninput=()=>{$('#pv').textContent=/[a-z]/i.test(di.value)?'→ '+romaToKana(di.value.toLowerCase()):''};
+ const fin=v=>{di.disabled=true;el.querySelectorAll('.row button').forEach(b=>b.disabled=true);const r=check(w,v);if(!listen)setTimeout(()=>speak(say(w)),200);
+  if(r.ok){sfx(true);done(true,'');return}
+  sfx(false);di.classList.add('no');if(norm(v))logErr(r);
+  done(false,norm(v)?`${diffHTML(r.ops)}<p class="beatnote">正確 ${morae(r.k).length} 拍・你寫了 ${morae(r.s).length} 拍</p>${catPills(r.cats)}`:'')};
+ $('#df').onsubmit=e=>{e.preventDefault();if(norm(di.value))fin(di.value);else{di.classList.remove('no');void di.offsetWidth;di.classList.add('no')}};$('#idk').onclick=()=>fin('')}
 const autoPlay=w=>setTimeout(()=>speak(say(w)),350);
 
 /* ---------- 題型 ---------- */
@@ -1284,16 +1335,35 @@ spell(w,el,done,focus){const k=clean(w.k),o=shuffle([k,...confusers(k,3,focus)])
   const box=el.querySelector('.opts');box.classList.add('hear');
   el.querySelectorAll('.opt').forEach((b,j)=>{b.onclick=()=>speak(o[j],undefined,b);b.querySelector('small').textContent=`${morae(o[j]).length} 拍・點我聽`});
   done(ok,cat?catPills([cat]):'')})},
-dict(w,el,done){el.innerHTML=`<p class="q">聽寫</p>${playBtns(w)}
- <form id="df" autocomplete="off"><input class="inp" id="di" lang="ja" placeholder="假名或羅馬拼音" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答案"><p class="prev" id="pv"></p>
- <div class="row" style="margin-top:20px"><button class="tg-btn tg-btn--outline" type="button" id="idk">不知道</button><button class="tg-btn" type="submit" style="margin-left:auto">檢查</button></div></form>`;
- const di=$('#di');setTimeout(()=>{speak(say(w));di.focus({preventScroll:true})},350);
- di.oninput=()=>{$('#pv').textContent=/[a-z]/i.test(di.value)?'→ '+romaToKana(di.value.toLowerCase()):''};
- const fin=v=>{di.disabled=true;el.querySelectorAll('.row button').forEach(b=>b.disabled=true);const r=check(w,v);
-  if(r.ok){sfx(true);done(true,'');return}
-  sfx(false);di.classList.add('no');if(norm(v))logErr(r);
-  done(false,norm(v)?`${diffHTML(r.ops)}<p class="beatnote">正確 ${morae(r.k).length} 拍・你寫了 ${morae(r.s).length} 拍</p>${catPills(r.cats)}`:'')};
- $('#df').onsubmit=e=>{e.preventDefault();if(norm(di.value))fin(di.value);else{di.classList.remove('no');void di.offsetWidth;di.classList.add('no')}};$('#idk').onclick=()=>fin('')}};
+cloze(w,el,done){const e=exsOf(w);if(!e)return EX.tiles(w,el,done);const k=clean(w.k),o=shuffle([w,...distractK(w,3)]),[a,b]=e[0].split('{}');
+ el.innerHTML=`<p class="q">句子填空</p><div class="cz"><p class="czs" lang="ja">${esc(a)}<span class="blank" id="bl"></span>${esc(b)}</p><p class="czz">${esc(e[1])}</p></div><div class="opts">${o.map(x=>`<button class="opt"><span>${esc(clean(x.k))}</span></button>`).join('')}</div>`;
+ choose(el,o.map(x=>x===w),ok=>{const j=jForm(w),bl=$('#bl');bl.innerHTML=j!==k?`<ruby>${esc(j)}<rt>${esc(k)}</rt></ruby>`:esc(k);bl.classList.add(ok?'ok':'no');setTimeout(()=>speak(a+j+b),250);done(ok)})},
+tiles(w,el,done){const k=clean(w.k),m=morae(k),kata=/[ァ-ヺ]/.test(k),nx=m.length>7?2:3;
+ let ex=[...new Set(confusers(k,6).flatMap(x=>morae(x)))].filter(x=>!m.includes(x));
+ for(const c of shuffle([...TILEK])){if(ex.length>=nx*2)break;const t=kata?toKata(c):c;if(!m.includes(t)&&!ex.includes(t))ex.push(t)}
+ const T=shuffle([...m,...shuffle(ex).slice(0,nx)]),pick=[];
+ el.innerHTML=`<p class="q">拼出這個字</p><div class="zj"><span class="pc" style="${tc(w)}">${pic(w)}</span><p class="zjz">${esc(w.z)}</p></div><div class="tla" id="ta"></div><div class="tlp" id="tp">${T.map((t,i)=>`<button class="tl" type="button" data-i="${i}">${esc(t)}</button>`).join('')}</div>
+ <div class="row"><button class="tg-btn tg-btn--outline" type="button" id="idk">不知道</button><button class="tg-btn" type="button" id="tck" style="margin-left:auto" disabled>檢查</button></div>`;
+ const ta=$('#ta'),tp=$('#tp'),ck=$('#tck');let over=0;
+ const draw=()=>{ta.innerHTML=pick.map((i,n)=>`<button class="tl" type="button" data-n="${n}">${esc(T[i])}</button>`).join('');tp.querySelectorAll('.tl').forEach(b=>b.classList.toggle('used',pick.includes(+b.dataset.i)));ck.disabled=!pick.length;
+  ta.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{if(over)return;pick.splice(+b.dataset.n,1);draw()})};
+ tp.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(over||pick.includes(i))return;pick.push(i);speak(T[i]);draw()});
+ const fin=v=>{over=1;el.querySelectorAll('.row button').forEach(b=>b.disabled=true);const r=check(w,v);setTimeout(()=>speak(say(w)),200);
+  if(r.ok){sfx(true);ta.classList.add('ok');done(true,'');return}
+  sfx(false);ta.classList.add('no');if(v)logErr(r);done(false,v?diffHTML(r.ops):'')};
+ ck.onclick=()=>fin(pick.map(i=>T[i]).join(''));$('#idk').onclick=()=>fin('');draw()},
+zh2ja(w,el,done){typed(w,el,done,`<p class="q">用日文寫出來</p><div class="zj"><span class="pc" style="${tc(w)}">${pic(w)}</span><p class="zjz">${esc(w.z)}</p></div>`,false)},
+match(w,el,done,grp){const G=grp&&grp.length>=3?grp:[w,...distract(w,3)],L=shuffle(G.slice()),R=shuffle(G.slice());let sel=null,left=G.length,miss=new Set();
+ el.innerHTML=`<p class="q">配對</p><div class="mt"><div class="mtc">${L.map((x,i)=>`<button class="mto" type="button" data-s="l" data-i="${i}" lang="ja">${esc(clean(x.k))}</button>`).join('')}</div><div class="mtc">${R.map((x,i)=>`<button class="mto zh" type="button" data-s="r" data-i="${i}">${esc(zhShort(x))}</button>`).join('')}</div></div>`;
+ const bs=[...el.querySelectorAll('.mto')];
+ bs.forEach(b=>b.onclick=()=>{if(b.disabled)return;const side=b.dataset.s,x=(side==='l'?L:R)[+b.dataset.i];if(side==='l')speak(say(x));
+  if(!sel||sel.side===side){bs.forEach(o=>o.classList.remove('sel'));b.classList.add('sel');sel={side,x,b};return}
+  const a=sel.side==='l'?sel.x:x,z=sel.side==='l'?x:sel.x,pb=sel.b;sel=null;bs.forEach(o=>o.classList.remove('sel'));
+  if(a===z||zhShort(a)===zhShort(z)){[b,pb].forEach(o=>{o.classList.add('ok');o.disabled=true});sfx(true);if(--left===0)fin()}
+  else{miss.add(a);miss.add(z);sfx(false);[b,pb].forEach(o=>{o.classList.remove('no');void o.offsetWidth;o.classList.add('no')})}});
+ const fin=()=>{if(SES){G.forEach(x=>(SES.tried=SES.tried||new Set()).add(x.id));if(SES.kind==='learn')miss.forEach(x=>SES.missed.add(x.id))}
+  setTimeout(()=>done(true,null,true),650)}},
+dict(w,el,done){typed(w,el,done,`<p class="q">聽寫</p>${playBtns(w)}`,true)}};
 
 /* ---------- 回饋列 ---------- */
 let fbNext=null;
@@ -1308,11 +1378,11 @@ const closeFb=()=>{$('#fb').classList.remove('show');fbNext=null};
 let SES=null;
 function startSes(kind,queue,onEnd){SES={kind,queue,i:0,onEnd,batch:kind==='learn'?[...new Set(queue.map(x=>x.w))]:null,missed:new Set(),graded:new Set(),right:0,first:0,combo:0};
  render(`<div class="stage"><div class="prog"><a class="tg-disc circ" href="#study" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="cb"></span></div><div id="ex"></div></div>`);nextItem()}
-function nextItem(){if(!SES)return;if(SES.i>=SES.queue.length&&SES.kind==='learn'&&!SES.r2&&SES.missed.size){SES.r2=1;const ms=[...SES.missed].map(id=>WORDS.find(w=>w.id===id)).filter(Boolean);SES.queue.push({t:'r2',w:null,retry:1},...shuffle(ms).flatMap(w=>[{t:'intro',w,retry:1,round2:1},{t:'dict',w,retry:1,round2:1}]))}
+function nextItem(){if(!SES)return;if(SES.i>=SES.queue.length&&SES.kind==='learn'&&!SES.r2&&SES.missed.size){SES.r2=1;const ms=[...SES.missed].map(id=>WORDS.find(w=>w.id===id)).filter(Boolean);SES.queue.push({t:'r2',w:null,retry:1},...shuffle(ms).flatMap((w,i)=>[{t:'intro',w,retry:1,round2:1},{t:i%2?'tiles':'cloze',w,retry:1,round2:1},{t:'dict',w,retry:1,round2:1}]))}
  if(SES.i>=SES.queue.length){const s=SES;SES=null;logDay(s.kind);$('#pg')&&($('#pg').style.width='100%');setTimeout(()=>s.onEnd(s),350);return}
  const it=SES.queue[SES.i],ex=$('#ex');$('#pg').style.width=Math.round(SES.i/SES.queue.length*100)+'%';
  ex.classList.remove('xin');void ex.offsetWidth;ex.classList.add('xin');
- EX[it.t](it.w,ex,(ok,extra,silent)=>after(it,ok,extra,silent));scrollTo({top:0})}
+ EX[it.t](it.w,ex,(ok,extra,silent)=>after(it,ok,extra,silent),it.x);scrollTo({top:0})}
 function after(it,ok,extra,silent){const s=SES;if(!s)return;const go=()=>{if(SES!==s)return;s.i++;nextItem()};
  if(silent){go();return}
  if(!it.retry){s.first++;if(ok)s.right++}
@@ -1370,12 +1440,20 @@ function learn(){const nw=deckWords().filter(w=>!seen(w));
  const N=S.set.newN||10,batch=nw.slice(0,N);
  render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><div class="prevgrid stag">${batch.slice(0,batch.length>10?9:10).map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}${batch.length>10?`<span class="pc more">+${batch.length-9}</span>`:''}</div><p class="big-n"><b>${batch.length}</b> 個新字</p><div class="tg-seg" role="tablist" aria-label="一次學幾個">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${N===n}" data-nn="${n}">${n} 個</button>`).join('')}</div><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.learn}">開始</button></div></div>`);
  main.querySelectorAll('[data-nn]').forEach(b=>b.onclick=()=>{S.set.newN=+b.dataset.nn;save();learn()});
- $('#st').onclick=()=>{const q=[];batch.forEach(w=>q.push({t:'intro',w},{t:'pic2word',w}));
-  q.push(...shuffle(batch.flatMap(w=>shuffle(['audio2pic','audio2zh','spell']).slice(0,1).map(t=>({t,w})))));
-  q.push(...shuffle(batch).map(w=>({t:'dict',w})));
+ $('#st').onclick=()=>{const q=buildLearnQ(batch);
   startSes('learn',q,s=>{const r=learnGrade(s,batch);
    endScreen(r.good,`/ ${r.n} 個學會`,r.weak?`${r.weak} 個還不熟，很快會再出現在複習裡`:'明天第一次複習',`${nw.length>batch.length?`<a class="tg-btn" href="#learn" id="again">再學 ${Math.min(N,nw.length-batch.length)} 個</a>`:''}<a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
    const ag=$('#again');if(ag)ag.onclick=e=>{e.preventDefault();learn()}})}}
+/* 每 5 個字一組：認字（看圖／聽音選）→ 配對 → 填空／拼字 → 打字／聽寫，題型輪流不連續 */
+function buildLearnQ(batch){const q=[],REC=['pic2word','audio2zh','audio2pic'];let r=0,p=0;
+ for(let c=0;c<batch.length;c+=5){const ch=batch.slice(c,c+5);
+  ch.forEach(w=>q.push({t:'intro',w},{t:REC[r++%3],w}));
+  if(ch.length>=3)q.push({t:'match',w:ch[0],x:ch.slice(0,4)});
+  const mix=[];ch.forEach(w=>{const n=p++;mix.push({t:'tiles',w},{t:n%2?'dict':'zh2ja',w})});
+  // 一半填空一半拼字（沒有例句的字用拼字）
+  mix.filter(x=>x.t==='tiles').forEach((x,i)=>{if(!(i%2)&&exsOf(x.w))x.t='cloze'});
+  q.push(...arrange(mix,q[q.length-1].t))}
+ return q}
 /* 學會：一次都沒錯；不熟：錯過但最後複習答對；還不會：最後也答錯。中途離開也照答過的題目分類 */
 function learnGrade(s,batch){if(s.graded2)return s.res;s.graded2=1;const tried=s.tried||new Set(),m2=s.miss2||new Set();let good=0,weak=0,n=0;
  batch.forEach(w=>{if(!tried.has(w.id))return;n++;if(!s.missed.has(w.id)){grade(w,2);good++}else{grade(w,m2.has(w.id)||!s.r2?0:1);weak++}});
@@ -1387,7 +1465,7 @@ function review(){const all=deckWords().filter(seen),due=shuffle(all.filter(isDu
   const e=$('#early');if(e)e.onclick=()=>run(all.slice().sort((a,b)=>retention(S.c[a.id])-retention(S.c[b.id])).slice(0,10));return}
  render(`${hdr('今日複習',esc(curBook()),'',step(2))}${deckPills()}<div class="empty"><p class="big-n"><b data-n="${due.length}">0</b> 個到期</p><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.review}">開始</button></div></div>`);
  $('#st').onclick=()=>run(due);
- function run(list){startSes('review',list.map(w=>({t:'dict',w})),s=>endScreen(s.right,`/ ${s.graded.size} 第一次就寫對`,'',`<a class="tg-btn" href="#stats">記憶曲線</a><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`))}}
+ function run(list){startSes('review',arrange(list.map((w,i)=>({t:['dict','zh2ja','cloze','tiles'][i%4],w})).map(x=>x.t==='cloze'&&!exsOf(x.w)?{t:'tiles',w:x.w}:x)),s=>endScreen(s.right,`/ ${s.graded.size} 第一次就寫對`,'',`<a class="tg-btn" href="#stats">記憶曲線</a><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`))}}
 
 let FC={mode:'audio',i:0,list:[],flip:false};
 function cards(){FC.list=deckWords().slice().sort((a,b)=>(isDue(b)-isDue(a))||(seen(a)-seen(b)));FC.i=Math.max(0,Math.min(FC.i,FC.list.length-1));FC.flip=false;drawCard(true)}
