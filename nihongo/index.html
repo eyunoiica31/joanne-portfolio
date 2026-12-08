@@ -685,6 +685,7 @@ img,svg{max-width:100%}
 .splash .fine{margin:0;font:var(--type-caption);color:var(--ink-faint)}
 @media (prefers-reduced-motion:reduce){.mosaic .mp,.splash .foot{animation:none}}
 .splash .mosaic{margin-block:auto}
+.stats+.run,.run{margin-top:var(--space-7)}
 </style>
 </head>
 <body>
@@ -1153,7 +1154,7 @@ const MODE={learn:'var(--line-yellow)',review:'var(--line-green)',cards:'var(--l
 const curBook=()=>S.set.deck==='all'?'全部單字':deckName(S.set.deck);
 /* Screen Header: two-tone title, one disc at most, label under it */
 const hdr=(a,b,right='',lab='')=>`<header class="tg-header"><h1>${a}${b?`<span>${b}</span>`:''}</h1>${right}</header>${lab?`<p class="lab tg-label">${lab}</p>`:''}`;
-const step=n=>`${String(n).padStart(2,'0')} / 06`;
+const step=n=>'';
 const disc=(href,icon,label,id='')=>`<a class="tg-disc" href="${href}" aria-label="${label}"${id?` id="${id}"`:''}>${icon}</a>`;
 function deckPills(){const ds=[...new Set(WORDS.map(w=>w.d))];if(ds.length<2&&!S.custom.length)return'';return`<div class="chips" role="group" aria-label="單字本">${['all',...ds].map(d=>`<button class="tg-chip" aria-pressed="${S.set.deck===d}" style="--line-c:${deckCol(d)}" data-deck="${esc(d)}">${d==='all'?'全部':esc(deckName(d))}</button>`).join('')}</div>`}
 function tags(w){const g={1:'I 類動詞',2:'II 類動詞',3:'名詞・する'}[w.g]||(w.na?'な形容詞':'');return`<div class="tags">${g?`<span class="tag">${g}</span>`:''}<span class="tag">${esc(deckName(w.d))}</span></div>`}
@@ -1482,8 +1483,8 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
  const days=[...Array(7)].map((_,i)=>L.filter(w=>{const d=S.c[w.id].due;return i===0?d<dayAt(1):d>=dayAt(i)&&d<dayAt(i+1)}).length),mx=Math.max(1,...days);
  const tot=Object.values(S.err).reduce((a,b)=>a+b,0),em=Math.max(1,...Object.values(S.err)),wd=['日','一','二','三','四','五','六'];
  render(`${hdr('記憶曲線',esc(curBook()),'',step(6))}${deckPills()}
-<div class="tg-cards stats stag"><article class="tg-card" style="--line-c:var(--line-yellow)"><span class="key">字</span><span class="go"></span><h4>已學單字<small>${ws.length} 個裡面</small></h4><span class="n" data-n="${L.length}">0</span></article><article class="tg-card" style="--line-c:var(--line-violet)"><span class="key">%</span><span class="go"></span><h4>平均記憶度<small>現在還記得的機率</small></h4><span class="n"><span data-n="${Math.round(avg*100)}">0</span>%</span></article><article class="tg-card" style="--line-c:var(--line-red)"><span class="key">錯</span><span class="go"></span><h4>聽寫錯誤<small>累計</small></h4><span class="n" data-n="${tot}">0</span></article></div>
-<p class="sec tg-label">連續學習</p><div class="run"><span class="big num" data-n="${streak()}">0</span><p><b>天</b><span>連續學習</span></p></div>
+<div class="tg-cards stats stag"><article class="tg-card" style="--line-c:var(--line-yellow)"><span class="key">字</span><span class="go"></span><h4>已學單字<small>${ws.length} 個裡面</small></h4><span class="n" data-n="${L.length}">0</span></article><article class="tg-card" style="--line-c:var(--line-violet)"><span class="key">%</span><span class="go"></span><h4>平均記憶度<small>現在還記得的機率</small></h4><span class="n"><span data-n="${Math.round(avg*100)}">0</span>%</span></article><article class="tg-card" style="--line-c:var(--line-red)"><span class="key">錯</span><span class="go"></span><h4>聽寫錯誤</h4><span class="n" data-n="${tot}">0</span></article></div>
+<div class="run"><span class="big num" data-n="${streak()}">0</span><p><b>天</b><span>連續學習</span></p></div>
 <ul class="tg-index facts"><li><span class="t">練習天數</span><b class="num">${Object.keys(S.days||{}).length}</b></li><li><span class="t">完成練習</span><b class="num">${Object.values(S.log||{}).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0)}</b></li><li><span class="t">學過的字</span><b class="num">${L.length}</b></li></ul>
 <div class="tg-seg tabs" role="tablist">${[["c","曲線"],["d","7 天"],["e","弱點"]].map(t=>`<button role="tab" aria-selected="${ST.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="panel" data-p="c" ${ST.tab==="c"?"":"hidden"}><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div><div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--line-yellow)"></i>有複習</span><span><i style="background:var(--ink-muted)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--ink-muted);height:0"></i>90% 複習點</span></div></section>
 </div><div class="panel" data-p="d" ${ST.tab==="d"?"":"hidden"}>${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</div><div class="panel" data-p="e" ${ST.tab==="e"?"":"hidden"}>${(()=>{const ks=Object.keys(CATS).filter(c=>S.err[c]).sort((x,y)=>S.err[y]-S.err[x]);return ks.length?ks.map((c,i)=>{const fx=['sokuon','long','daku','youon','hatsuon'].includes(c);return`<${fx?`button data-fx="${c}"`:'div'} class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${S.err[c]/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]}</em>${fx?`<i class="go">${RIGHT}</i>`:'<i class="go"></i>'}</${fx?'button':'div'}>`}).join(''):'<p class="nil">還沒有錯誤</p>'})()}</div>`);
@@ -1522,7 +1523,7 @@ function splash(){const d=document.createElement('div');d.className='splash';
  const kn=w=>clean(w.k),hasPic=w=>(w.p&&PIC[w.p])||w.s||autoIcon(w);
  d.innerHTML=`<div class="mosaic">${L.map(([c,r,cw,rh,t,col],i)=>{const w=t==='o'?take(hasPic):take(x=>{const n=kn(x).length;return t==='v'?n>=2&&n<=4:n>=3&&n<=5});
   return`<button class="mp ${t}" style="grid-column:${c+1}/span ${cw};grid-row:${r+1}/span ${rh};--t:var(--line-${col});background:var(--t);--i:${c+r}" data-w="${esc(say(w))}" aria-label="${esc(kn(w))}">${t==='o'?pic(w,'ic'):`<span class="jp">${esc(kn(w))}</span>`}</button>`}).join('')}</div>
-<div class="foot"><h1><span>単語.</span><span>tango</span></h1><button class="tg-btn go" id="go1">開始練習 ${RIGHT}</button><p class="fine"><span>Tango Drill</span><span>點一下圖塊聽發音</span></p></div>`;
+<div class="foot"><h1><span>単語.</span><span>tango</span></h1><button class="tg-btn go" id="go1">開始練習 ${RIGHT}</button></div>`;
  document.body.appendChild(d);
  d.querySelectorAll('.mp').forEach(p=>p.onclick=()=>{p.classList.remove('wig');void p.offsetWidth;p.classList.add('wig');speak(p.dataset.w)});
  const out=()=>{d.classList.add('out');setTimeout(()=>d.remove(),900)};d.querySelector('#go1').onclick=()=>{sfx(true);out()}}
