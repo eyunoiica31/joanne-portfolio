@@ -1272,8 +1272,8 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
 <p class="sec tg-label">今天</p>
 <ol class="tg-route today stag" style="--line-c:var(--line-yellow)">${steps.map((x,i)=>`<li class="${x.ok?'done':i===cur?'now':'ahead'}"><span class="stop"></span><a class="rt" href="${x.h}"><span class="rtx"><b>${x.t}</b><small>${x.m}${x.d?'・'+x.d:''}</small></span>${i===cur?`<span class="tg-btn tg-btn--sm" style="--line-c:${x.c}">開始</span>`:x.ok?`<span class="tg-bullet tg-bullet--sm" style="--line-c:var(--line-green)" aria-label="完成">${CHK}</span>`:''}</a></li>`).join('')}</ol>
 <p class="sec tg-label">你的單字本</p>
-<div class="tg-cards stag">${ids.map((d,i)=>{const bw=WORDS.filter(w=>w.d===d),bd=bw.filter(isDue).length,bl=bw.filter(seen).length;
-  return`<button class="tg-card" style="--line-c:${deckCol(d)}" data-go="${esc(d)}"><span class="key">${i+1}</span><span class="go">${ARR}</span><h4>${esc(deckName(d))}<small>${bd?bd+' 個待複習':bl<bw.length?(bw.length-bl)+' 個新字':'都學過了'}</small></h4><span class="n">${bw.length}</span></button>`}).join('')}</div>
+<div class="tg-cards stag">${ids.map((d,i)=>{const bw=WORDS.filter(w=>w.d===d);
+  return`<button class="tg-card" style="--line-c:${deckCol(d)}" data-go="${esc(d)}"><span class="key">${i+1}</span><span class="go">${ARR}</span><h4>${esc(deckName(d))}</h4><span class="n">${bw.length}</span></button>`}).join('')}</div>
 <a class="tg-btn tg-btn--outline wide" href="#import">${PLUS} 匯入單字</a>`);
  main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.set.deck=b.dataset.go;save();FC.i=0;location.hash='study'});
  const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
