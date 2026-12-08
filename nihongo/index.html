@@ -1266,7 +1266,7 @@ r2(w,el,done){el.innerHTML=`<div class="empty r2"><p class="big-n"><b>${SES.miss
 intro(w,el,done){el.innerHTML=`<p class="q tg-label">新單字</p>${wordCard(w)}<div class="acts"><button class="play" data-say="${esc(say(w))}" aria-label="播放">${SPK}</button><button class="slow" data-say="${esc(say(w))}" data-slow="1" aria-label="慢速播放">0.5×</button><button class="tg-btn" id="go">繼續 ${RIGHT}</button></div>`;
  autoPlay(w);$('#go').onclick=()=>done(true,null,true)},
 pic2word(w,el,done){const o=shuffle([w,...distract(w,3)]);
- el.innerHTML=`<p class="q">選出圖片的單字</p><div class="pw"><div class="pic" style="${tc(w)}">${pic(w)}</div><div class="opts">${o.map(x=>`<button class="opt"><span>${esc(clean(x.k))}</span><small>${esc(x.j)}</small></button>`).join('')}</div></div>`;
+ el.innerHTML=`<p class="q">選出圖片的單字</p><div class="pw"><div class="pic" style="${tc(w)}">${pic(w)}</div><div class="opts">${o.map(x=>`<button class="opt"><span>${esc(clean(x.k))}</span></button>`).join('')}</div></div>`;
  choose(el,o.map(x=>x===w),ok=>{setTimeout(()=>speak(say(w)),250);done(ok)})},
 audio2pic(w,el,done){const o=shuffle([w,...distract(w,3)]);
  el.innerHTML=`<p class="q">聽音選圖</p>${playBtns(w)}<div class="opts pics">${o.map(x=>`<button class="opt" style="${tc(x)}" aria-label="${esc(x.z)}">${pic(x)}</button>`).join('')}</div>`;
