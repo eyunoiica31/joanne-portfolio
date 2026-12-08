@@ -1555,6 +1555,10 @@ function splash(){const d=document.createElement('div');d.className='splash';
  d.querySelectorAll('.mp').forEach(p=>p.onclick=()=>{p.classList.remove('wig');void p.offsetWidth;p.classList.add('wig');speak(p.dataset.w)});
  const out=()=>{d.classList.add('out');setTimeout(()=>d.remove(),900)};d.querySelector('#go1').onclick=()=>{sfx(true);out()}}
 
+/* 一次性：把現有的兩本單字本合成「期末」 */
+(function mergeToKimatsu(){if((S.seeded||{}).merge1)return;const ids=bookIds();
+ if(ids.length>=2&&ids.length<=2){const k=ids.find(d=>deckName(d).trim()==='期末');const sel=k?[k,...ids.filter(d=>d!==k)]:ids;mergeBooks(sel,'期末')}
+ S.seeded=Object.assign({},S.seeded,{merge1:1});save()})();
 route();if(!location.hash||location.hash==='#home')splash();
 }
 </script>
