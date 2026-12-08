@@ -713,6 +713,24 @@ img,svg{max-width:100%}
 .acts .play,.acts .tg-disc{width:56px}
 .acts .play svg{width:22px;height:22px}
 .acts .slow{width:56px;height:56px;flex:none}
+
+/* today stepper */
+.steps{list-style:none;margin:var(--space-3) 0 0;padding:0}
+.steps li{position:relative;display:flex;align-items:center;gap:var(--space-4);min-height:76px}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:calc(50% + 22px);height:calc(100% - 44px);width:8px;border-radius:4px;background:var(--hairline)}
+.steps li.done:not(:last-child)::after{background:var(--line-c)}
+.steps .node{position:relative;z-index:1;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--on-line)}
+.steps li.done .node{background:var(--line-c)}
+.steps li.now .node{box-shadow:inset 0 0 0 8px var(--line-c)}
+.steps li.ahead .node::after{content:"";width:20px;height:20px;border-radius:50%;background:var(--hairline)}
+.steps .node svg{width:20px;height:20px;display:block}
+.steps .rt{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:56px;color:inherit;text-decoration:none}
+.steps b{font:var(--type-title-3);letter-spacing:0}
+.steps li.ahead b{color:var(--ink-muted)}
+.steps .rt>svg{width:18px;height:18px;flex:none;color:var(--ink-faint)}
+.steps .tg-btn.go{min-height:48px;padding:0 var(--space-6);font:var(--type-body-strong);font-size:17px}
+.steps li:not(:last-child)::after{top:50%;height:100%;left:18px;z-index:0}
+.steps li.now .node{background:var(--ground)}
 </style>
 </head>
 <body>
@@ -1270,7 +1288,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
 <header class="tg-header hello"><h1>${hi}<span>${cur<0?'今天都完成了':'開始今天的練習'}</span></h1><a class="streak${sk?' on':''}" href="#stats" aria-label="連續學習 ${sk} 天"><span class="big num">${sk}</span><span class="cap"><b>天</b>連續打卡</span></a></header>
 <a class="curbook" href="#books" aria-label="目前單字本：${esc(curBook())}，換一本"><span class="bk-ic">${BOOKI}</span><span class="cb"><span class="tg-label">目前單字本</span><b>${esc(curBook())}</b><small class="num">${ws.length} 個字・學過 ${learned}</small></span><span class="sw2">換一本${CHEV}</span></a>
 <p class="sec tg-label">今天</p>
-<ol class="tg-route today stag" style="--line-c:var(--line-yellow)">${steps.map((x,i)=>`<li class="${x.ok?'done':i===cur?'now':'ahead'}"><span class="stop"></span><a class="rt" href="${x.h}"><span class="rtx"><b>${x.t}</b><small>${x.m}${x.d?'・'+x.d:''}</small></span>${i===cur?`<span class="tg-btn tg-btn--sm" style="--line-c:${x.c}">開始</span>`:x.ok?`<span class="tg-bullet tg-bullet--sm" style="--line-c:var(--line-green)" aria-label="完成">${CHK}</span>`:''}</a></li>`).join('')}</ol>
+<ol class="steps stag">${steps.map((x,i)=>{const st=x.ok?'done':i===cur?'now':'ahead';return`<li class="${st}" style="--line-c:${x.c}"><span class="node">${x.ok?CHK:''}</span><a class="rt" href="${x.h}"><b>${x.t}</b>${i===cur?`<span class="tg-btn go" style="--line-c:${x.c}">開始</span>`:CHEV}</a></li>`}).join('')}</ol>
 <p class="sec tg-label">你的單字本</p>
 <div class="tg-cards stag">${ids.map((d,i)=>{const bw=WORDS.filter(w=>w.d===d);
   return`<button class="tg-card" style="--line-c:${deckCol(d)}" data-go="${esc(d)}"><span class="key">${i+1}</span><span class="go">${ARR}</span><h4>${esc(deckName(d))}</h4><span class="n">${bw.length}</span></button>`}).join('')}</div>
