@@ -731,6 +731,48 @@ img,svg{max-width:100%}
 .steps .tg-btn.go{min-height:48px;padding:0 var(--space-6);font:var(--type-body-strong);font-size:17px}
 .steps li:not(:last-child)::after{top:50%;height:100%;left:18px;z-index:0}
 .steps li.now .node{background:var(--ground)}
+
+/* fit every page in one screen */
+main{padding-top:var(--space-5);padding-bottom:96px}
+body.imm main{padding-bottom:96px}
+main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--grid-margin));padding-inline:var(--grid-margin);scroll-padding-inline:var(--grid-margin)}
+.chips::-webkit-scrollbar{display:none}
+.chips>*{flex:none}
+.sheet .chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
+.addbk{margin-top:var(--space-5)}
+.tg-header.hello{margin-bottom:var(--space-3)}
+.curbook{margin-top:var(--space-3)}
+
+/* stats: compact tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin-bottom:var(--space-4)}
+.tile{background:var(--line-c,var(--surface));color:var(--line-c,var(--ink));border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4);min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+
+.tile .tl{font:var(--type-caption);font-weight:600;opacity:.75}
+.tile b{font:var(--type-title-1);font-family:var(--font-display);font-weight:600;letter-spacing:var(--track-numeral);line-height:1}
+.fig{min-height:0;height:max(150px,calc(100dvh - 560px));margin:0}
+.brow{min-height:0;padding-block:2px}
+.panel[data-p="d"] .brow,.panel[data-p="e"] .brow{height:max(22px,calc((100dvh - 560px) / 7))}
+/* cards: fit card + controls in one screen */
+.fc-in{height:clamp(220px,calc(100dvh - 450px),440px)}
+.grades:not([hidden])+.fcnav{display:none}
+.fc{margin-top:var(--space-3)}
+.fcnav{margin-top:var(--space-4)}
+
+/* paged word grid */
+.pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0}
+.pager::-webkit-scrollbar{display:none}
+.pager .page{flex:0 0 100%;scroll-snap-align:start;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pager .wt{padding:var(--space-3)}
+.pager .wt .wp,.pager .wt .wp svg{width:32px;height:32px}
+.pager .wt .st{display:none}
+.pager .wt .kana{font-size:15px}
+.pager .wt .j,.pager .wt .z{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pgnav{display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-4);font:var(--type-body-strong)}
+.pgnav[hidden]{display:none}
+.pager .wt{aspect-ratio:auto;height:var(--th);overflow:hidden}
+.pager .wt .wb{overflow:hidden}
+.tile{background:var(--surface);color:var(--ink)}
+.tile.c{background:var(--line-c);color:var(--on-line)}
 </style>
 </head>
 <body>
@@ -1289,10 +1331,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
 <a class="curbook" href="#books" aria-label="目前單字本：${esc(curBook())}，換一本"><span class="bk-ic">${BOOKI}</span><span class="cb"><span class="tg-label">目前單字本</span><b>${esc(curBook())}</b><small class="num">${ws.length} 個字・學過 ${learned}</small></span><span class="sw2">換一本${CHEV}</span></a>
 <p class="sec tg-label">今天</p>
 <ol class="steps stag">${steps.map((x,i)=>{const st=x.ok?'done':i===cur?'now':'ahead';return`<li class="${st}" style="--line-c:${x.c}"><span class="node">${x.ok?CHK:''}</span><a class="rt" href="${x.h}"><b>${x.t}</b>${i===cur?`<span class="tg-btn go" style="--line-c:${x.c}">開始</span>`:CHEV}</a></li>`}).join('')}</ol>
-<p class="sec tg-label">你的單字本</p>
-<div class="tg-cards stag">${ids.map((d,i)=>{const bw=WORDS.filter(w=>w.d===d);
-  return`<button class="tg-card" style="--line-c:${deckCol(d)}" data-go="${esc(d)}"><span class="key">${i+1}</span><span class="go">${ARR}</span><h4>${esc(deckName(d))}</h4><span class="n">${bw.length}</span></button>`}).join('')}</div>
-<a class="tg-btn tg-btn--outline wide" href="#import">${PLUS} 匯入單字</a>`);
+<a class="tg-btn tg-btn--outline wide addbk" href="#import">${PLUS} 新增單字本</a>`);
  main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.set.deck=b.dataset.go;save();FC.i=0;location.hash='study'});
  const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
 
@@ -1419,14 +1458,23 @@ function books(){const ids=bookIds();
 function words(){const ws=deckWords(),now=Date.now(),d=S.set.deck,mine=d!=='all'&&!DECKS[d];
  const st=w=>{const c=S.c[w.id];if(!c||!c.seen)return['新',''];if(c.due<=now)return['待複習',' due'];const n=Math.ceil((c.due-now)/DAY);return[n+' 天後',c.iv>=7?' ok':'']};
  render(`<header class="tg-header"><h1><span class="bt" id="bt">${d==='all'?'全部單字':esc(deckName(d))}</span><span>${ws.length} 個字</span></h1>${d==='all'?'':`<button class="tg-disc" id="ren" aria-label="改名">${PEN}</button>`}</header>
-<div class="row top"><a class="tg-btn tg-btn--sm tg-btn--outline" href="#books">${LEFT} 單字本</a><a class="tg-btn tg-btn--sm" href="#import" style="margin-left:auto">${PLUS} 匯入</a></div>
+<div class="row top"><a class="tg-btn tg-btn--sm tg-btn--outline" href="#books">${LEFT} 單字本</a>${mine?'<button class="tg-btn tg-btn--sm tg-btn--outline del" id="delb" style="margin-left:auto">刪除</button>':''}<a class="tg-btn tg-btn--sm" href="#import"${mine?'':' style="margin-left:auto"'}>${PLUS} 匯入</a></div>
 ${(()=>{const m=ws.filter(w=>!w.p&&!w.s&&S.custom.some(c=>c.id===w.id)).length;if(ICO.busy)return`<div class="icobar"><span class="spin"></span><span class="num">畫圖示中 ${ICO.done} / ${ICO.total}</span></div>`;return m&&AI?`<div class="icobar"><span>${m} 個字還沒有圖示</span><button class="tg-btn tg-btn--sm" id="ico">畫上圖示</button></div>`:''})()}
-<div class="grid stag">${ws.map(w=>{const s=st(w);return`<button class="wt" style="${tc(w)}" data-say="${esc(say(w))}"><span class="top"><span class="wp">${pic(w)}</span><span class="st${s[1]}">${s[0]}</span></span><span class="wb"><span class="kana jp">${pitch(w)}</span><span class="j">${esc(w.j)}</span>${w.z!==w.j?`<span class="z">${esc(w.z)}</span>`:''}</span></button>`}).join('')}</div>
-${mine?'<div class="row danger"><button class="tg-btn tg-btn--outline del" id="delb">刪除這本單字本</button></div>':''}`);
+<div class="pager" id="pg"><div class="grid stag">${ws.map(w=>{const s=st(w);return`<button class="wt" style="${tc(w)}" data-say="${esc(say(w))}"><span class="top"><span class="wp">${pic(w)}</span><span class="st${s[1]}">${s[0]}</span></span><span class="wb"><span class="kana jp">${pitch(w)}</span><span class="j">${esc(w.j)}</span>${w.z!==w.j?`<span class="z">${esc(w.z)}</span>`:''}</span></button>`}).join('')}</div></div><div class="pgnav"><button class="tg-disc" id="pvp" aria-label="上一頁">${LEFT}</button><span class="num" id="pgn"></span><button class="tg-disc" id="nxp" aria-label="下一頁">${RIGHT}</button></div>`);
+ paginate();
  const miss=ws.filter(w=>!w.p&&!w.s&&!autoIcon(w)&&S.custom.some(c=>c.id===w.id)),ib=$('#ico');if(ib)ib.onclick=()=>drawIcons(miss);
  if(miss.length&&AI&&!ICO.busy&&!ICO.tried.has(d)){ICO.tried.add(d);drawIcons(miss)}
  const rn=$('#ren');if(rn)rn.onclick=()=>renameAt($('#bt'),d,rn,words);
- const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];if(S.remap)for(const k in S.remap)if(S.remap[k]===d)delete S.remap[k];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='再按一次確定刪除';db.classList.remove('tg-btn--outline');db.style.setProperty('--line-c','var(--danger)')}}}
+ const db=$('#delb');if(db)db.onclick=()=>{if(db.dataset.sure){S.custom=S.custom.filter(w=>w.d!==d);delete S.decks[d];if(S.remap)for(const k in S.remap)if(S.remap[k]===d)delete S.remap[k];S.set.deck='all';save();rebuild();toast('已刪除');location.hash='books'}else{db.dataset.sure=1;db.textContent='確定刪除？';db.classList.remove('tg-btn--outline');db.style.setProperty('--line-c','var(--danger)')}}}
+
+/* 單字格分頁：一頁剛好放滿一個畫面，左右滑或按箭頭換頁 */
+function paginate(){const pg=$('#pg');if(!pg)return;const g=pg.querySelector('.grid'),tiles=[...g.children],gap=12;
+ const top=pg.getBoundingClientRect().top+scrollY,tw=(pg.clientWidth-2*gap)/3,avail=innerHeight-top-96-72;
+ const rows=Math.max(1,Math.floor((avail+gap)/(tw*.92+gap))),per=rows*3;pg.style.setProperty('--th',Math.max(tw*.8,(avail-(rows-1)*gap)/rows)+'px'),n=Math.max(1,Math.ceil(tiles.length/per));
+ pg.innerHTML='';for(let i=0;i<n;i++){const d=document.createElement('div');d.className='grid page';tiles.slice(i*per,i*per+per).forEach(t=>d.appendChild(t));pg.appendChild(d)}
+ const lab=$('#pgn'),pv=$('#pvp'),nx=$('#nxp'),cur=()=>Math.round(pg.scrollLeft/pg.clientWidth),upd=()=>{const c=cur();lab.textContent=`${c+1} / ${n}`;pv.disabled=c<=0;nx.disabled=c>=n-1};
+ pg.onscroll=()=>requestAnimationFrame(upd);pv.onclick=()=>pg.scrollTo({left:(cur()-1)*pg.clientWidth,behavior:'smooth'});nx.onclick=()=>pg.scrollTo({left:(cur()+1)*pg.clientWidth,behavior:'smooth'});
+ $('.pgnav').hidden=n<2;upd()}
 
 /* ---------- 合併單字本 ---------- */
 const MERGE=I('<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8 6.5c5 0 7 2.5 7.6 4.4M8 17.5c5 0 7-2.5 7.6-4.4"/>');
@@ -1528,9 +1576,7 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
  const days=[...Array(7)].map((_,i)=>L.filter(w=>{const d=S.c[w.id].due;return i===0?d<dayAt(1):d>=dayAt(i)&&d<dayAt(i+1)}).length),mx=Math.max(1,...days);
  const tot=Object.values(S.err).reduce((a,b)=>a+b,0),em=Math.max(1,...Object.values(S.err)),wd=['日','一','二','三','四','五','六'];
  render(`${hdr('記憶曲線',esc(curBook()),'',step(6))}${deckPills()}
-<div class="tg-cards stats stag"><article class="tg-card" style="--line-c:var(--line-yellow)"><span class="key">字</span><span class="go"></span><h4>已學單字<small>${ws.length} 個裡面</small></h4><span class="n" data-n="${L.length}">0</span></article><article class="tg-card" style="--line-c:var(--line-violet)"><span class="key">%</span><span class="go"></span><h4>平均記憶度<small>現在還記得的機率</small></h4><span class="n"><span data-n="${Math.round(avg*100)}">0</span>%</span></article><article class="tg-card" style="--line-c:var(--line-red)"><span class="key">錯</span><span class="go"></span><h4>聽寫錯誤</h4><span class="n" data-n="${tot}">0</span></article></div>
-<div class="run"><span class="big num" data-n="${streak()}">0</span><p><b>天</b><span>連續學習</span></p></div>
-<ul class="tg-index facts"><li><span class="t">練習天數</span><b class="num">${Object.keys(S.days||{}).length}</b></li><li><span class="t">完成練習</span><b class="num">${Object.values(S.log||{}).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0)}</b></li><li><span class="t">學過的字</span><b class="num">${L.length}</b></li></ul>
+<div class="tiles stag">${[[L.length,'已學單字','yellow',''],[Math.round(avg*100),'記憶度','violet','%'],[tot,'聽寫錯誤','red',''],[streak(),'連續天數','orange',''],[Object.keys(S.days||{}).length,'練習天數','',''],[Object.values(S.log||{}).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0),'完成練習','','']].map(([n,l,c,u])=>`<div class="tile${c?' c':''}" style="${c?`--line-c:var(--line-${c})`:''}"><span class="tl">${l}</span><b class="num"><span data-n="${n}">0</span>${u}</b></div>`).join('')}</div>
 <div class="tg-seg tabs" role="tablist">${[["c","曲線"],["d","7 天"],["e","弱點"]].map(t=>`<button role="tab" aria-selected="${ST.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="panel" data-p="c" ${ST.tab==="c"?"":"hidden"}><div class="fig"><svg id="curve" role="img" aria-label="遺忘曲線"></svg></div><div class="legend">${L.length?'<span><i style="opacity:.4"></i>每個單字</span><span><i style="height:6px"></i>平均</span>':'<span><i style="background:var(--line-yellow)"></i>有複習</span><span><i style="background:var(--ink-muted)"></i>沒複習</span>'}<span><i style="background:none;border-top:2px dashed var(--ink-muted);height:0"></i>90% 複習點</span></div></section>
 </div><div class="panel" data-p="d" ${ST.tab==="d"?"":"hidden"}>${days.map((n,i)=>{const d=new Date(now+i*DAY);return`<div class="brow"><span>${i?`${d.getMonth()+1}/${d.getDate()} ${wd[d.getDay()]}`:'今天'}</span><div class="b"><i style="width:${n/mx*100}%;animation-delay:${i*60}ms"></i></div><em>${n}</em></div>`}).join('')}</div><div class="panel" data-p="e" ${ST.tab==="e"?"":"hidden"}>${(()=>{const ks=Object.keys(CATS).filter(c=>S.err[c]).sort((x,y)=>S.err[y]-S.err[x]);return ks.length?ks.map((c,i)=>{const fx=['sokuon','long','daku','youon','hatsuon'].includes(c);return`<${fx?`button data-fx="${c}"`:'div'} class="brow"><span>${esc(CATS[c][0])}</span><div class="b"><i style="background:${CATS[c][2]};width:${S.err[c]/em*100}%;animation-delay:${i*60}ms"></i></div><em>${S.err[c]}</em>${fx?`<i class="go">${RIGHT}</i>`:'<i class="go"></i>'}</${fx?'button':'div'}>`}).join(''):'<p class="nil">還沒有錯誤</p>'})()}</div>`);
  main.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;main.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));main.querySelectorAll('.panel').forEach(p=>{const on=p.dataset.p===ST.tab;p.hidden=!on;if(on){p.classList.remove('xin');void p.offsetWidth;p.classList.add('xin')}})});
