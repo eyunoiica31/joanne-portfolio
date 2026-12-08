@@ -992,9 +992,17 @@ const pic=(w,cls)=>w.p&&PIC[w.p]?svgPic(w.p,cls):w.s?`<svg class="${cls||''}" vi
 const KEY='tango-v1';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const FRESH=!S;
 S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},S||{});
 S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10},S.set);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* 雲端同步：存在使用者自己的帳號（data/users/<id>/state），換裝置、重開網址都不會不見 */
+let CLOUD=null,cloudBusy=0,cloudDirty=0,cloudT=0;
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD){clearTimeout(cloudT);cloudT=setTimeout(pushCloud,1200)}};
+async function pushCloud(){if(!CLOUD)return;if(cloudBusy){cloudDirty=1;return}cloudBusy=1;
+ try{await CLOUD.set({s:JSON.stringify(S),ts:S.ts||Date.now()})}catch(e){if(e&&e.code==='unavailable'){cloudDirty=1;await new Promise(r=>setTimeout(r,1500+Math.random()*1000))}else if(e&&e.code!=='resource_exhausted')CLOUD=null}
+ cloudBusy=0;if(cloudDirty&&CLOUD){cloudDirty=0;pushCloud()}}
+addEventListener('pagehide',()=>{if(CLOUD&&cloudT){clearTimeout(cloudT);cloudT=0;pushCloud()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD&&cloudT){clearTimeout(cloudT);cloudT=0;pushCloud()}});
 
 /* 期末單字（課本 p.78–81、p.97）：第一次開啟時自動放進「期末」單字本 */
 (function seedKimatsu(){if((S.seeded||{}).kimatsu)return;
@@ -1717,6 +1725,11 @@ function splash(){const d=document.createElement('div');d.className='splash';
  if(ids.length>=2&&ids.length<=2){const k=ids.find(d=>deckName(d).trim()==='期末');const sel=k?[k,...ids.filter(d=>d!==k)]:ids;mergeBooks(sel,'期末')}
  S.seeded=Object.assign({},S.seeded,{merge1:1});save()})();
 route();if(!location.hash||location.hash==='#home')splash();
+(async()=>{try{if(!window.claude)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+ const id=await user.id();if(!id)return;const ref=db.doc('data/users/'+id+'/state');const snap=await ref.get();const d=snap.exists?snap.data():null;
+ if(d&&d.s&&(FRESH||(d.ts||0)>(S.ts||0))&&!SES){const r=JSON.parse(d.s);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,{c:{},err:{},custom:[],decks:{},set:{}},r);
+  S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10},S.set);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}CLOUD=ref;route()}
+ else{CLOUD=ref;if(!d||(d.ts||0)<(S.ts||0))pushCloud()}}catch(e){}})();
 }
 </script>
 </body>
