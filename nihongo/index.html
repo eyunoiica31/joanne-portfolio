@@ -775,6 +775,9 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .tile.c{background:var(--line-c);color:var(--on-line)}
 .idk2{width:100%;margin-top:var(--space-3)}
 .r2 h3{font:var(--type-title-3);margin-top:var(--space-2)}
+.pc.more{background:var(--surface-raised);color:var(--ink);font:var(--type-body-strong)}
+.empty #st{width:100%;min-height:56px;font:var(--type-title-3)}
+.empty .tg-seg{margin-top:var(--space-3)}
 </style>
 </head>
 <body>
@@ -1329,7 +1332,7 @@ const FLAME=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.2
 function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isDue).length,learned=ws.filter(seen).length,sk=streak(),L=(S.log||{})[dkey(0)]||{};
  const hr=new Date().getHours(),hi=hr<5?'晚安':hr<11?'早安':hr<18?'午安':'晚安',ids=bookIds();
  const steps=[
-  {t:'學新單字',m:nw.length?`${Math.min(10,nw.length)} 個新字`:'新字都學完了',d:nw.length?`約 ${Math.max(2,Math.min(5,nw.length))} 分鐘`:'',h:'#learn',ok:!nw.length||!!L.learn,c:MODE.learn},
+  {t:'學新單字',m:nw.length?`${Math.min(S.set.newN||10,nw.length)} 個新字`:'新字都學完了',d:nw.length?`約 ${Math.max(2,Math.min(5,nw.length))} 分鐘`:'',h:'#learn',ok:!nw.length||!!L.learn,c:MODE.learn},
   {t:'今日複習',m:due?`${due} 個字到期`:learned?'沒有到期的字':'學完新字之後',d:due?`約 ${Math.max(1,Math.ceil(due/4))} 分鐘`:'',h:'#review',ok:learned>0&&!due,wait:!learned,c:MODE.review},
   {t:'聽寫測驗',m:`${Math.min(10,ws.length)} 題`,d:'約 4 分鐘',h:'#dictation',ok:!!L.dict,c:MODE.dictation}];
  const cur=steps.findIndex(x=>!x.ok&&!x.wait);
@@ -1364,14 +1367,15 @@ function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--l
 
 function learn(){const nw=deckWords().filter(w=>!seen(w));
  if(!nw.length){render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><h3>新字都學過了</h3><div class="row"><a class="tg-btn" href="#review">去複習</a><a class="tg-btn tg-btn--outline" href="#dictation">聽寫測驗</a></div></div>`);return}
- const batch=nw.slice(0,10);
- render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><div class="prevgrid stag">${batch.map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}</div><p class="big-n"><b>${batch.length}</b> 個新字</p><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.learn}">開始</button></div></div>`);
+ const N=S.set.newN||10,batch=nw.slice(0,N);
+ render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><div class="prevgrid stag">${batch.slice(0,batch.length>10?9:10).map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}${batch.length>10?`<span class="pc more">+${batch.length-9}</span>`:''}</div><p class="big-n"><b>${batch.length}</b> 個新字</p><div class="tg-seg" role="tablist" aria-label="一次學幾個">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${N===n}" data-nn="${n}">${n} 個</button>`).join('')}</div><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.learn}">開始</button></div></div>`);
+ main.querySelectorAll('[data-nn]').forEach(b=>b.onclick=()=>{S.set.newN=+b.dataset.nn;save();learn()});
  $('#st').onclick=()=>{const q=[];batch.forEach(w=>q.push({t:'intro',w},{t:'pic2word',w}));
   q.push(...shuffle(batch.flatMap(w=>shuffle(['audio2pic','audio2zh','spell']).slice(0,1).map(t=>({t,w})))));
   q.push(...shuffle(batch).map(w=>({t:'dict',w})));
   startSes('learn',q,s=>{const r=learnGrade(s,batch);
-   endScreen(r.good,`/ ${r.n} 個學會`,r.weak?`${r.weak} 個還不熟，很快會再出現在複習裡`:'明天第一次複習',`<a class="tg-btn" href="#learn" id="again">再學 10 個</a><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
-   $('#again').onclick=e=>{e.preventDefault();learn()}})}}
+   endScreen(r.good,`/ ${r.n} 個學會`,r.weak?`${r.weak} 個還不熟，很快會再出現在複習裡`:'明天第一次複習',`${nw.length>batch.length?`<a class="tg-btn" href="#learn" id="again">再學 ${Math.min(N,nw.length-batch.length)} 個</a>`:''}<a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
+   const ag=$('#again');if(ag)ag.onclick=e=>{e.preventDefault();learn()}})}}
 /* 學會：一次都沒錯；不熟：錯過但最後複習答對；還不會：最後也答錯。中途離開也照答過的題目分類 */
 function learnGrade(s,batch){if(s.graded2)return s.res;s.graded2=1;const tried=s.tried||new Set(),m2=s.miss2||new Set();let good=0,weak=0,n=0;
  batch.forEach(w=>{if(!tried.has(w.id))return;n++;if(!s.missed.has(w.id)){grade(w,2);good++}else{grade(w,m2.has(w.id)||!s.r2?0:1);weak++}});
