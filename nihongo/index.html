@@ -686,6 +686,17 @@ img,svg{max-width:100%}
 @media (prefers-reduced-motion:reduce){.mosaic .mp,.splash .foot{animation:none}}
 .splash .mosaic{margin-block:auto}
 .stats+.run,.run{margin-top:var(--space-7)}
+
+/* settings as rounded cards */
+.setc{background:var(--surface);border-radius:var(--radius-lg);padding:var(--space-1) var(--space-5);margin-top:var(--space-4)}
+.setc .rw{border-bottom:var(--stroke-hairline) solid var(--hairline);min-height:64px;padding:var(--space-3) 0}
+.setc .rw:last-child{border-bottom:0}
+.setc .rw.col{padding:var(--space-4) 0}
+.setc .lb{display:flex;align-items:center;gap:var(--space-3);font:var(--type-body-strong);font-size:16px}
+.sic{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line-c);color:var(--on-line)}
+.sic svg{width:20px;height:20px}
+.setc .slider{padding-left:calc(36px + var(--space-3))}
+.setc .tg-seg{background:var(--surface-raised)}
 </style>
 </head>
 <body>
@@ -1256,20 +1267,20 @@ function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.fi
  render(`${hdr('學習',esc(curBook()),disc('#books',CHEV,'換單字本'))}
 <ul class="tg-index menu stag">${items.map((m,i)=>`<li><a href="${m[1]}"><span class="tg-bullet" style="--line-c:${m[3]}">0${i+1}</span><span class="t lb">${m[0]}</span><span class="ct num">${m[2]}</span>${CHEV}</a></li>`).join('')}</ul>`)}
 
-function settings(){render(`${hdr('設定','聲音與備份')}
-<p class="sec tg-label">聲音</p><div class="rows">
-<label class="rw" for="vs"><span>日文語音</span><span class="val"><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select>${CHEV}</span></label>
-<div class="rw col"><div class="rwl"><span>語速</span><span class="val num" id="rv">${S.set.rate}×</span></div><div class="slider"><span>慢</span><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}" aria-label="語速" style="--v:${(S.set.rate-.5)/.7*100}%"><span>快</span></div></div>
-<div class="rw"><span>答題音效</span>${onoff('sf','答題音效',S.set.sfx)}</div>
-<button class="rw" data-say="しゅうり、しょうかい、カット"><span>試聽發音</span><span class="val">${SPK}</span></button>
-<button class="rw" id="hp"><span>聽不到聲音？</span><span class="val">${CHEV}</span></button></div>
-<p class="sec tg-label">備份</p><textarea class="field" id="bk" placeholder="貼上備份碼後按還原"></textarea><div class="row"><button class="tg-btn tg-btn--outline" id="rs">還原</button><button class="tg-btn tg-btn--ink" id="cp">複製備份碼</button></div>`);
+const SI={voice:I('<path d="M4 10v4h3l5 4V6L7 10Z" fill="currentColor"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6.5c2.6 3.2 2.6 7.8 0 11"/>'),speed:I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="currentColor"/><path d="M10 21h4"/>'),play:I('<path d="M8 5l11 7-11 7Z" fill="currentColor"/>'),help:I('<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5"/><path d="M12 17.5v.5"/>')};
+function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--line-${c})">${svg}</span>`;render(`${hdr('設定','聲音')}
+<div class="setc">
+<label class="rw" for="vs"><span class="lb">${ic('blue',SI.voice)}日文語音</span><span class="val"><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select>${CHEV}</span></label>
+<div class="rw col"><div class="rwl"><span class="lb">${ic('yellow',SI.speed)}語速</span><span class="val num" id="rv">${S.set.rate}×</span></div><div class="slider"><span>慢</span><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}" aria-label="語速" style="--v:${(S.set.rate-.5)/.7*100}%"><span>快</span></div></div>
+</div><div class="setc"><div class="rw"><span class="lb">${ic('pink',SI.bell)}答題音效</span>${onoff('sf','答題音效',S.set.sfx)}</div>
+</div><div class="setc"><button class="rw" data-say="しゅうり、しょうかい、カット"><span class="lb">${ic('green',SI.play)}試聽發音</span><span class="val">${SPK}</span></button>
+<button class="rw" id="hp"><span class="lb">${ic('orange',SI.help)}聽不到聲音？</span><span class="val">${CHEV}</span></button></div>
+`);
  $('#vs').onchange=e=>{S.set.voice=e.target.value;save();speak('こんにちは')};
  $('#rt').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate+'×';e.target.style.setProperty('--v',(S.set.rate-.5)/.7*100+'%');save()};
  bindOnoff('sf',v=>{S.set.sfx=v;save();if(v)sfx(true)});
- $('#hp').onclick=()=>help('manual');
- $('#cp').onclick=async()=>{const t=JSON.stringify(S);$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){$('#bk').select();toast('請手動複製')}};
- $('#rs').onclick=()=>{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.c!=='object')throw 0;S=Object.assign({c:{},err:{},custom:[],decks:{},set:{}},o);S.set=Object.assign({rate:.85,voice:'',deck:'all',twice:true,count:10,sfx:true},S.set);save();rebuild();toast('已還原');settings()}catch(e){toast('備份碼格式不對')}}}
+ $('#hp').onclick=()=>help('manual')}
+
 
 function learn(){const nw=deckWords().filter(w=>!seen(w));
  if(!nw.length){render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><h3>新字都學過了</h3><div class="row"><a class="tg-btn" href="#review">去複習</a><a class="tg-btn tg-btn--outline" href="#dictation">聽寫測驗</a></div></div>`);return}
