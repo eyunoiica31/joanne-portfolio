@@ -773,6 +773,8 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .pager .wt .wb{overflow:hidden}
 .tile{background:var(--surface);color:var(--ink)}
 .tile.c{background:var(--line-c);color:var(--on-line)}
+.idk2{width:100%;margin-top:var(--space-3)}
+.r2 h3{font:var(--type-title-3);margin-top:var(--space-2)}
 </style>
 </head>
 <body>
@@ -1253,11 +1255,14 @@ ${w.n?`<p class="note">${esc(w.n)}</p>`:''}${w.ex?`<p class="ex"><button class="
 const playBtns=w=>`<div class="plays"><button class="play" data-say="${esc(say(w))}" aria-label="播放">${SPK}</button><button class="slow" data-say="${esc(say(w))}" data-slow="1" aria-label="慢速播放">0.5×</button></div>`;
 function distract(w,n){let pool=deckWords().filter(x=>x.id!==w.id&&x.k!==w.k);if(pool.length<n)pool=WORDS.filter(x=>x.id!==w.id&&x.k!==w.k);return shuffle(pool).slice(0,n)}
 function choose(el,flags,cb){const box=el.querySelector('.opts'),bs=[...el.querySelectorAll('.opt')];bs.forEach((b,i)=>b.onclick=()=>{if(box.classList.contains('done'))return;box.classList.add('done');const ok=flags[i];
- b.classList.add(ok?'ok':'no');if(!ok)setTimeout(()=>bs[flags.indexOf(true)].classList.add('ok'),250);bs.forEach((x,j)=>{if(j!==i&&!flags[j])x.classList.add('dim')});sfx(ok);cb(ok,i)})}
+ b.classList.add(ok?'ok':'no');if(!ok)setTimeout(()=>bs[flags.indexOf(true)].classList.add('ok'),250);bs.forEach((x,j)=>{if(j!==i&&!flags[j])x.classList.add('dim')});sfx(ok);cb(ok,i)});
+ const k=document.createElement('button');k.className='tg-btn tg-btn--outline idk2';k.type='button';k.textContent='不知道';box.after(k);
+ k.onclick=()=>{if(box.classList.contains('done'))return;box.classList.add('done');k.disabled=true;bs[flags.indexOf(true)].classList.add('ok');bs.forEach((x,j)=>{if(!flags[j])x.classList.add('dim')});sfx(false);cb(false,-1)}}
 const autoPlay=w=>setTimeout(()=>speak(say(w)),350);
 
 /* ---------- 題型 ---------- */
 const EX={
+r2(w,el,done){el.innerHTML=`<div class="empty r2"><p class="big-n"><b>${SES.missed.size}</b> 個錯題</p><h3>最後一起複習剛剛不會的字</h3><div class="row"><button class="tg-btn" id="r2go" style="--line-c:${MODE.review}">開始複習錯題</button></div></div>`;$('#r2go').onclick=()=>done(true,null,true)},
 intro(w,el,done){el.innerHTML=`<p class="q tg-label">新單字</p>${wordCard(w)}<div class="acts"><button class="play" data-say="${esc(say(w))}" aria-label="播放">${SPK}</button><button class="slow" data-say="${esc(say(w))}" data-slow="1" aria-label="慢速播放">0.5×</button><button class="tg-btn" id="go">繼續 ${RIGHT}</button></div>`;
  autoPlay(w);$('#go').onclick=()=>done(true,null,true)},
 pic2word(w,el,done){const o=shuffle([w,...distract(w,3)]);
@@ -1272,7 +1277,7 @@ audio2zh(w,el,done){const o=shuffle([w,...distract(w,3)]);
 spell(w,el,done,focus){const k=clean(w.k),o=shuffle([k,...confusers(k,3,focus)]);
  el.innerHTML=`<p class="q">哪一個拼法正確？</p>${playBtns(w)}<div class="opts">${o.map(x=>`<button class="opt sp"><span>${esc(x)}</span><small>${morae(x).length} 拍</small></button>`).join('')}</div>`;
  autoPlay(w);
- choose(el,o.map(x=>x===k),(ok,i)=>{const cat=ok?null:variants(k).get(o[i]);if(cat){S.err[cat]=(S.err[cat]||0)+1;save()}
+ choose(el,o.map(x=>x===k),(ok,i)=>{const cat=ok||i<0?null:variants(k).get(o[i]);if(cat){S.err[cat]=(S.err[cat]||0)+1;save()}
   const box=el.querySelector('.opts');box.classList.add('hear');
   el.querySelectorAll('.opt').forEach((b,j)=>{b.onclick=()=>speak(o[j],undefined,b);b.querySelector('small').textContent=`${morae(o[j]).length} 拍・點我聽`});
   done(ok,cat?catPills([cat]):'')})},
@@ -1298,9 +1303,10 @@ const closeFb=()=>{$('#fb').classList.remove('show');fbNext=null};
 
 /* ---------- 練習流程 ---------- */
 let SES=null;
-function startSes(kind,queue,onEnd){SES={kind,queue,i:0,onEnd,missed:new Set(),graded:new Set(),right:0,first:0,combo:0};
+function startSes(kind,queue,onEnd){SES={kind,queue,i:0,onEnd,batch:kind==='learn'?[...new Set(queue.map(x=>x.w))]:null,missed:new Set(),graded:new Set(),right:0,first:0,combo:0};
  render(`<div class="stage"><div class="prog"><a class="tg-disc circ" href="#study" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="cb"></span></div><div id="ex"></div></div>`);nextItem()}
-function nextItem(){if(!SES)return;if(SES.i>=SES.queue.length){const s=SES;SES=null;logDay(s.kind);$('#pg')&&($('#pg').style.width='100%');setTimeout(()=>s.onEnd(s),350);return}
+function nextItem(){if(!SES)return;if(SES.i>=SES.queue.length&&SES.kind==='learn'&&!SES.r2&&SES.missed.size){SES.r2=1;const ms=[...SES.missed].map(id=>WORDS.find(w=>w.id===id)).filter(Boolean);SES.queue.push({t:'r2',w:null,retry:1},...shuffle(ms).flatMap(w=>[{t:'intro',w,retry:1,round2:1},{t:'dict',w,retry:1,round2:1}]))}
+ if(SES.i>=SES.queue.length){const s=SES;SES=null;logDay(s.kind);$('#pg')&&($('#pg').style.width='100%');setTimeout(()=>s.onEnd(s),350);return}
  const it=SES.queue[SES.i],ex=$('#ex');$('#pg').style.width=Math.round(SES.i/SES.queue.length*100)+'%';
  ex.classList.remove('xin');void ex.offsetWidth;ex.classList.add('xin');
  EX[it.t](it.w,ex,(ok,extra,silent)=>after(it,ok,extra,silent));scrollTo({top:0})}
@@ -1308,7 +1314,8 @@ function after(it,ok,extra,silent){const s=SES;if(!s)return;const go=()=>{if(SES
  if(silent){go();return}
  if(!it.retry){s.first++;if(ok)s.right++}
  s.combo=ok?s.combo+1:0;const cb=$('#cb');if(cb){cb.className='';cb.textContent='';if(s.combo>=3){void cb.offsetWidth;cb.className='combo';cb.textContent=`連對 ${s.combo}`}}
- if(!ok){s.missed.add(it.w.id);if(s.kind==='review')s.queue.push({t:'spell',w:it.w,retry:1},{t:'dict',w:it.w,retry:1});else s.queue.push({t:it.t,w:it.w,retry:1})}
+ if(it.w)(s.tried=s.tried||new Set()).add(it.w.id);
+ if(!ok){if(it.round2)(s.miss2=s.miss2||new Set()).add(it.w.id);else s.missed.add(it.w.id);if(s.kind==='learn'){}else if(s.kind==='review'&&!it.retry)s.queue.push({t:'spell',w:it.w,retry:1},{t:'dict',w:it.w,retry:1});else if(!it.retry)s.queue.push({t:it.t,w:it.w,retry:1})}
  if(s.kind==='review'&&!s.graded.has(it.w.id)){s.graded.add(it.w.id);grade(it.w,ok?2:0)}
  showFb(ok,it.w,extra,go)}
 function endScreen(n,title,line,btns){render(`<div class="end"><div class="score" data-n="${n}">0</div><h2>${title}</h2>${line?`<p class="mute">${line}</p>`:''}<div class="row">${btns}</div></div>`);setTimeout(()=>burst($('.end')),150);sfx(true)}
@@ -1322,7 +1329,7 @@ const FLAME=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.2
 function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isDue).length,learned=ws.filter(seen).length,sk=streak(),L=(S.log||{})[dkey(0)]||{};
  const hr=new Date().getHours(),hi=hr<5?'晚安':hr<11?'早安':hr<18?'午安':'晚安',ids=bookIds();
  const steps=[
-  {t:'學新單字',m:nw.length?`${Math.min(5,nw.length)} 個新字`:'新字都學完了',d:nw.length?`約 ${Math.max(2,Math.min(5,nw.length))} 分鐘`:'',h:'#learn',ok:!nw.length||!!L.learn,c:MODE.learn},
+  {t:'學新單字',m:nw.length?`${Math.min(10,nw.length)} 個新字`:'新字都學完了',d:nw.length?`約 ${Math.max(2,Math.min(5,nw.length))} 分鐘`:'',h:'#learn',ok:!nw.length||!!L.learn,c:MODE.learn},
   {t:'今日複習',m:due?`${due} 個字到期`:learned?'沒有到期的字':'學完新字之後',d:due?`約 ${Math.max(1,Math.ceil(due/4))} 分鐘`:'',h:'#review',ok:learned>0&&!due,wait:!learned,c:MODE.review},
   {t:'聽寫測驗',m:`${Math.min(10,ws.length)} 題`,d:'約 4 分鐘',h:'#dictation',ok:!!L.dict,c:MODE.dictation}];
  const cur=steps.findIndex(x=>!x.ok&&!x.wait);
@@ -1357,14 +1364,18 @@ function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--l
 
 function learn(){const nw=deckWords().filter(w=>!seen(w));
  if(!nw.length){render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><h3>新字都學過了</h3><div class="row"><a class="tg-btn" href="#review">去複習</a><a class="tg-btn tg-btn--outline" href="#dictation">聽寫測驗</a></div></div>`);return}
- const batch=nw.slice(0,5);
+ const batch=nw.slice(0,10);
  render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><div class="prevgrid stag">${batch.map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}</div><p class="big-n"><b>${batch.length}</b> 個新字</p><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.learn}">開始</button></div></div>`);
  $('#st').onclick=()=>{const q=[];batch.forEach(w=>q.push({t:'intro',w},{t:'pic2word',w}));
-  q.push(...shuffle(batch.flatMap(w=>shuffle(['audio2pic','audio2zh','spell']).slice(0,2).map(t=>({t,w})))));
+  q.push(...shuffle(batch.flatMap(w=>shuffle(['audio2pic','audio2zh','spell']).slice(0,1).map(t=>({t,w})))));
   q.push(...shuffle(batch).map(w=>({t:'dict',w})));
-  startSes('learn',q,s=>{batch.forEach(w=>grade(w,s.missed.has(w.id)?0:2));
-   endScreen(batch.length,'個新字學完了',s.missed.size?`${s.missed.size} 個字 10 分鐘後再複習`:'明天第一次複習',`<a class="tg-btn" href="#learn" id="again">再學 5 個</a><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
+  startSes('learn',q,s=>{const r=learnGrade(s,batch);
+   endScreen(r.good,`/ ${r.n} 個學會`,r.weak?`${r.weak} 個還不熟，很快會再出現在複習裡`:'明天第一次複習',`<a class="tg-btn" href="#learn" id="again">再學 10 個</a><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
    $('#again').onclick=e=>{e.preventDefault();learn()}})}}
+/* 學會：一次都沒錯；不熟：錯過但最後複習答對；還不會：最後也答錯。中途離開也照答過的題目分類 */
+function learnGrade(s,batch){if(s.graded2)return s.res;s.graded2=1;const tried=s.tried||new Set(),m2=s.miss2||new Set();let good=0,weak=0,n=0;
+ batch.forEach(w=>{if(!tried.has(w.id))return;n++;if(!s.missed.has(w.id)){grade(w,2);good++}else{grade(w,m2.has(w.id)||!s.r2?0:1);weak++}});
+ save();return s.res={good,weak,n}}
 
 function review(){const all=deckWords().filter(seen),due=shuffle(all.filter(isDue)).slice(0,20);
  if(!due.length){const nx=all.map(w=>S.c[w.id].due).sort((a,b)=>a-b)[0];
@@ -1596,7 +1607,7 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
 /* ---------- 路由與事件 ---------- */
 const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,import:importer};
 const TABOF=v=>v==='home'?'home':v==='settings'?'settings':['books','words','import'].includes(v)?'books':'study';
-function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
+function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
  setTab(TABOF(v));
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
