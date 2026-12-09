@@ -1397,6 +1397,9 @@ function after(it,ok,extra,silent){const s=SES;if(!s)return;const go=()=>{if(SES
  s.combo=ok?s.combo+1:0;const cb=$('#cb');if(cb){cb.className='';cb.textContent='';if(s.combo>=3){void cb.offsetWidth;cb.className='combo';cb.textContent=`連對 ${s.combo}`}}
  if(it.w)(s.tried=s.tried||new Set()).add(it.w.id);
  if(!ok){if(it.round2)(s.miss2=s.miss2||new Set()).add(it.w.id);else s.missed.add(it.w.id);if(s.kind==='learn'){}else if(s.kind==='review'&&!it.retry)s.queue.push({t:'spell',w:it.w,retry:1},{t:'dict',w:it.w,retry:1});else if(!it.retry)s.queue.push({t:it.t,w:it.w,retry:1})}
+ /* 學新字：一個字的題目做完就先存進度，中途關掉也不會白學 */
+ if(s.kind==='learn'&&it.w&&!it.t.startsWith('r')){if(it.round2&&ok)(s.ok2=s.ok2||new Set()).add(it.w.id);
+  if(!it.retry&&!s.queue.slice(s.i+1).some(x=>x.w===it.w&&!x.retry)){s.fin=s.fin||new Set();if(!s.fin.has(it.w.id)){s.fin.add(it.w.id);grade(it.w,s.missed.has(it.w.id)?0:2)}}}
  if(s.kind==='review'&&!s.graded.has(it.w.id)){s.graded.add(it.w.id);grade(it.w,ok?2:0)}
  showFb(ok,it.w,extra,go)}
 function endScreen(n,title,line,btns){render(`<div class="end"><div class="score" data-n="${n}">0</div><h2>${title}</h2>${line?`<p class="mute">${line}</p>`:''}<div class="row">${btns}</div></div>`);setTimeout(()=>burst($('.end')),150);sfx(true)}
@@ -1464,7 +1467,8 @@ function buildLearnQ(batch){const q=[],REC=['pic2word','audio2zh','audio2pic'];l
  return q}
 /* 學會：一次都沒錯；不熟：錯過但最後複習答對；還不會：最後也答錯。中途離開也照答過的題目分類 */
 function learnGrade(s,batch){if(s.graded2)return s.res;s.graded2=1;const tried=s.tried||new Set(),m2=s.miss2||new Set();let good=0,weak=0,n=0;
- batch.forEach(w=>{if(!tried.has(w.id))return;n++;if(!s.missed.has(w.id)){grade(w,2);good++}else{grade(w,m2.has(w.id)||!s.r2?0:1);weak++}});
+ const fin=s.fin||new Set(),ok2=s.ok2||new Set();
+ batch.forEach(w=>{if(!tried.has(w.id))return;n++;const f=fin.has(w.id);if(!s.missed.has(w.id)){if(!f)grade(w,2);good++}else{if(f){if(ok2.has(w.id)&&!m2.has(w.id))grade(w,1)}else grade(w,m2.has(w.id)||!s.r2?0:1);weak++}});
  save();return s.res={good,weak,n}}
 
 function review(){const all=deckWords().filter(seen),due=shuffle(all.filter(isDue)).slice(0,20);
