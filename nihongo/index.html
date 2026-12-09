@@ -805,6 +805,11 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .mto.ok{background:var(--line-green);border-color:var(--line-green);color:var(--on-line);opacity:.45}
 .mto.no{animation:shake .35s;border-color:var(--line-red)}
 .noaud{display:block;margin:var(--space-5) auto 0;background:none;border:0;padding:var(--space-2) var(--space-3);font:var(--type-caption);font-weight:600;color:var(--ink-muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bkp{flex:none;display:flex;align-items:center;gap:2px;height:56px;padding:0 var(--space-5);border-radius:var(--radius-pill);background:var(--line-yellow);color:var(--on-line)}
+.bkbar{display:block;height:6px;margin-top:var(--space-1);border-radius:var(--radius-pill);background:var(--surface);overflow:hidden;max-width:160px}
+.bkbar::before{content:"";display:block;height:100%;width:max(6px,var(--p));background:var(--line-yellow);border-radius:inherit}
+.bkp b{font:var(--type-title-2);font-family:var(--font-display);font-weight:600;letter-spacing:var(--track-numeral);line-height:1}
+.bkp span{font:var(--type-body-strong);opacity:.7;align-self:flex-end;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -1425,7 +1430,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
  const cur=steps.findIndex(x=>!x.ok&&!x.wait);
  render(`${!TTS||!voices.length?`<div class="warn"><span>${TTS?'還沒找到日文語音':'這個瀏覽器不支援語音'}</span><button class="tg-btn tg-btn--sm tg-btn--outline" id="vh">怎麼辦</button></div>`:''}
 <header class="tg-header hello"><h1>${hi}<span>${cur<0?'今天都完成了':'開始今天的練習'}</span></h1><a class="streak${sk?' on':''}" href="#stats" aria-label="連續學習 ${sk} 天"><span class="big num">${sk}</span><span class="cap"><b>天</b>連續打卡</span></a></header>
-<a class="curbook" href="#books" aria-label="目前單字本：${esc(curBook())}，換一本"><span class="bk-ic">${BOOKI}</span><span class="cb"><span class="tg-label">目前單字本</span><b>${esc(curBook())}</b><small class="num">${ws.length} 個字・學過 ${learned}</small></span><span class="sw2">換一本${CHEV}</span></a>
+<a class="curbook" href="#books" aria-label="目前單字本：${esc(curBook())}，換一本"><span class="bk-ic">${BOOKI}</span><span class="cb"><span class="tg-label">目前單字本</span><b>${esc(curBook())}</b><span class="bkbar" style="--p:${ws.length?Math.round(learned/ws.length*100):0}%"></span></span><span class="bkp num" aria-label="學過 ${learned} 個"><b>${learned}</b><span>/${ws.length}</span></span></a>
 <p class="sec tg-label">今天</p>
 <ol class="steps stag">${steps.map((x,i)=>{const st=x.ok?'done':i===cur?'now':'ahead';return`<li class="${st}" style="--line-c:${x.c}"><span class="node">${x.ok?CHK:''}</span><a class="rt" href="${x.h}"><b>${x.t}</b>${i===cur?`<span class="tg-btn go" style="--line-c:${x.c}">開始</span>`:CHEV}</a></li>`}).join('')}</ol>
 <a class="tg-btn tg-btn--outline wide addbk" href="#import">${PLUS} 新增單字本</a>`);
