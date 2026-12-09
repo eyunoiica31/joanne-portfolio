@@ -804,6 +804,7 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .mto.sel{background:var(--ink);color:var(--surface)}
 .mto.ok{background:var(--line-green);border-color:var(--line-green);color:var(--on-line);opacity:.45}
 .mto.no{animation:shake .35s;border-color:var(--line-red)}
+.noaud{display:block;margin:var(--space-5) auto 0;background:none;border:0;padding:var(--space-2) var(--space-3);font:var(--type-caption);font-weight:600;color:var(--ink-muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1223,7 +1224,7 @@ const pickVoice=()=>voices.find(v=>v.name===S.set.voice)||PREF.map(p=>voices.fin
 function unlock(){if(unlocked||!TTS)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';speechSynthesis.speak(u)}catch(e){}}
 addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
 const mark=(btn,on)=>{if(on)(btn?[btn]:[...document.querySelectorAll('.play')]).forEach(b=>b.classList.add('spk'));else document.querySelectorAll('.spk').forEach(b=>b.classList.remove('spk'))};
-function speak(t,rate,btn,onDone){if(!TTS){help('unsupported');return}
+function speak(t,rate,btn,onDone){if(SES&&SES.noAudio){onDone&&onDone();return}if(!TTS){help('unsupported');return}
  const ss=speechSynthesis,my=++tok;
  const go=()=>{if(my!==tok)return;try{ss.resume()}catch(e){}
   const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';const v=pickVoice();if(v)u.voice=v;u.rate=rate||S.set.rate;
@@ -1386,11 +1387,16 @@ const closeFb=()=>{$('#fb').classList.remove('show');fbNext=null};
 let SES=null;
 function startSes(kind,queue,onEnd){SES={kind,queue,i:0,onEnd,batch:kind==='learn'?[...new Set(queue.map(x=>x.w))]:null,missed:new Set(),graded:new Set(),right:0,first:0,combo:0};
  render(`<div class="stage"><div class="prog"><a class="tg-disc circ" href="#study" aria-label="離開">${CLOSE}</a><div class="track"><i id="pg" style="width:0"></i></div><span id="cb"></span></div><div id="ex"></div></div>`);nextItem()}
+const NOAUD={audio2pic:'pic2word',audio2zh:'cloze',dict:'zh2ja',spell:'tiles'};
 function nextItem(){if(!SES)return;if(SES.i>=SES.queue.length&&SES.kind==='learn'&&!SES.r2&&SES.missed.size){SES.r2=1;const ms=[...SES.missed].map(id=>WORDS.find(w=>w.id===id)).filter(Boolean);SES.queue.push({t:'r2',w:null,retry:1},...shuffle(ms).flatMap((w,i)=>[{t:'intro',w,retry:1,round2:1},{t:i%2?'tiles':'cloze',w,retry:1,round2:1},{t:'dict',w,retry:1,round2:1}]))}
  if(SES.i>=SES.queue.length){const s=SES;SES=null;logDay(s.kind);$('#pg')&&($('#pg').style.width='100%');setTimeout(()=>s.onEnd(s),350);return}
  const it=SES.queue[SES.i],ex=$('#ex');$('#pg').style.width=Math.round(SES.i/SES.queue.length*100)+'%';
  ex.classList.remove('xin');void ex.offsetWidth;ex.classList.add('xin');
- EX[it.t](it.w,ex,(ok,extra,silent)=>after(it,ok,extra,silent),it.x);scrollTo({top:0})}
+ if(SES.noAudio&&NOAUD[it.t])it.t=NOAUD[it.t];
+ EX[it.t](it.w,ex,(ok,extra,silent)=>after(it,ok,extra,silent),it.x);
+ /* 聽力題底下：現在不方便聽 → 這一輪的聽力題都換成看字的題型 */
+ if(NOAUD[it.t]){const b=document.createElement('button');b.type='button';b.className='noaud';b.textContent='現在不能聽';ex.appendChild(b);
+  b.onclick=()=>{if(!SES||fbNext)return;SES.noAudio=1;stopTTS();nextItem()}}scrollTo({top:0})}
 function after(it,ok,extra,silent){const s=SES;if(!s)return;const go=()=>{if(SES!==s)return;s.i++;nextItem()};
  if(silent){go();return}
  if(!it.retry){s.first++;if(ok)s.right++}
