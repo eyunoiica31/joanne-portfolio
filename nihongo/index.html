@@ -814,6 +814,9 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .brow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow .go{width:20px;height:20px;display:grid;place-items:center;color:var(--ink-muted)}
 .brow .go svg{width:18px;height:18px;display:block}
+.steps .rt b .gl{display:inline-block;margin-left:var(--space-3);padding:2px var(--space-3);border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--ink-muted);font:var(--type-body-strong);vertical-align:middle}
+.steps li.done .rt b .gl{background:var(--line-c);color:var(--on-line)}
+#gs{width:100%;margin-top:var(--space-3)}#gs button{flex:1}
 </style>
 </head>
 <body>
@@ -1120,6 +1123,7 @@ function logDay(kind){const k=dkey(0);S.log=S.log||{};(S.log[k]=S.log[k]||{})[ki
 function streak(){const D=S.days||{};let i=D[dkey(0)]?0:1,n=0;while(D[dkey(i)]){n++;i++}return n}
 function grade(w,g){const c=card(w.id),now=Date.now(),iv=nextIv(c,g);
  S.days=S.days||{};S.days[dkey(0)]=1;
+ if(!c.seen){S.log=S.log||{};const L=S.log[dkey(0)]=S.log[dkey(0)]||{};L.newW=(L.newW||0)+1}
  if(g===0){c.lap++;c.ef=Math.max(1.3,c.ef-.2);c.iv=0;c.due=now+10*6e4}
  else{if(g===1)c.ef=Math.max(1.3,c.ef-.15);if(g===3)c.ef+=.15;c.iv=Math.min(365,Math.round(iv*10)/10);c.due=dayAt(Math.max(1,Math.round(c.iv)))}
  c.n++;c.last=now;c.seen=1;save()}
@@ -1426,9 +1430,9 @@ const onoff=(id,label,v)=>`<div class="tg-seg sm" role="tablist" aria-label="${l
 function bindOnoff(id,cb){const g=$('#'+id);if(!g)return;g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));cb(b.dataset.v==='1')})}
 const FLAME=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.2 2.6 4.8 4.3 6.6 1.6 1.7 2.7 3.6 2.7 6A7 7 0 0 1 5 15.1c0-2.4 1.1-4.3 2.6-5.6.2 1.7 1 2.9 2.3 3.4-.6-3.9.4-7.4 2.1-10.4Z" fill="currentColor"/></svg>`;
 function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isDue).length,learned=ws.filter(seen).length,sk=streak(),L=(S.log||{})[dkey(0)]||{};
- const hr=new Date().getHours(),hi=hr<5?'晚安':hr<11?'早安':hr<18?'午安':'晚安',ids=bookIds();
+ const goal=S.set.goal||20,hr=new Date().getHours(),hi=hr<5?'晚安':hr<11?'早安':hr<18?'午安':'晚安',ids=bookIds();
  const steps=[
-  {t:'學新單字',m:nw.length?`${Math.min(S.set.newN||10,nw.length)} 個新字`:'新字都學完了',d:nw.length?`約 ${Math.max(2,Math.min(5,nw.length))} 分鐘`:'',h:'#learn',ok:!nw.length||!!L.learn,c:MODE.learn},
+  {t:'學新單字',g:`${Math.min(L.newW||0,goal)}/${goal}`,m:nw.length?`${Math.min(S.set.newN||10,nw.length)} 個新字`:'新字都學完了',d:nw.length?`約 ${Math.max(2,Math.min(5,nw.length))} 分鐘`:'',h:'#learn',ok:!nw.length||(L.newW||0)>=goal,c:MODE.learn},
   {t:'今日複習',m:due?`${due} 個字到期`:learned?'沒有到期的字':'學完新字之後',d:due?`約 ${Math.max(1,Math.ceil(due/4))} 分鐘`:'',h:'#review',ok:learned>0&&!due,wait:!learned,c:MODE.review},
   {t:'聽寫測驗',m:`${Math.min(10,ws.length)} 題`,d:'約 4 分鐘',h:'#dictation',ok:!!L.dict,c:MODE.dictation}];
  const cur=steps.findIndex(x=>!x.ok&&!x.wait);
@@ -1436,7 +1440,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
 <header class="tg-header hello"><h1>${hi}<span>${cur<0?'今天都完成了':'開始今天的練習'}</span></h1><a class="streak${sk?' on':''}" href="#stats" aria-label="連續學習 ${sk} 天"><span class="big num">${sk}</span><span class="cap"><b>天</b>連續打卡</span></a></header>
 <a class="curbook" href="#learn" aria-label="目前單字本：${esc(curBook())}，開始學習"><span class="bk-ic">${BOOKI}</span><span class="cb"><span class="tg-label">目前單字本</span><b>${esc(curBook())}</b><span class="bkbar" style="--p:${ws.length?Math.round(learned/ws.length*100):0}%"></span></span><span class="bkp num" aria-label="學過 ${learned} 個"><b>${learned}</b><span>/${ws.length}</span></span></a>
 <p class="sec tg-label">今天</p>
-<ol class="steps stag">${steps.map((x,i)=>{const st=x.ok?'done':i===cur?'now':'ahead';return`<li class="${st}" style="--line-c:${x.c}"><span class="node">${x.ok?CHK:''}</span><a class="rt" href="${x.h}"><b>${x.t}</b>${i===cur?`<span class="tg-btn go" style="--line-c:${x.c}">開始</span>`:CHEV}</a></li>`}).join('')}</ol>
+<ol class="steps stag">${steps.map((x,i)=>{const st=x.ok?'done':i===cur?'now':'ahead';return`<li class="${st}" style="--line-c:${x.c}"><span class="node">${x.ok?CHK:''}</span><a class="rt" href="${x.h}"><b>${x.t}${x.g?`<span class="gl num">${x.g}</span>`:''}</b>${i===cur?`<span class="tg-btn go" style="--line-c:${x.c}">開始</span>`:CHEV}</a></li>`}).join('')}</ol>
 <a class="tg-btn tg-btn--outline wide addbk" href="#import">${PLUS} 新增單字本</a>`);
  main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.set.deck=b.dataset.go;save();FC.i=0;location.hash='study'});
  const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
@@ -1446,8 +1450,9 @@ function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.fi
  render(`${hdr('學習',esc(curBook()),disc('#books',CHEV,'換單字本'))}
 <ul class="tg-index menu stag">${items.map((m,i)=>`<li><a href="${m[1]}"><span class="tg-bullet" style="--line-c:${m[3]}">0${i+1}</span><span class="t lb">${m[0]}</span><span class="ct num">${m[2]}</span>${CHEV}</a></li>`).join('')}</ul>`)}
 
-const SI={voice:I('<path d="M4 10v4h3l5 4V6L7 10Z" fill="currentColor"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6.5c2.6 3.2 2.6 7.8 0 11"/>'),speed:I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="currentColor"/><path d="M10 21h4"/>'),play:I('<path d="M8 5l11 7-11 7Z" fill="currentColor"/>'),help:I('<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5"/><path d="M12 17.5v.5"/>')};
-function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--line-${c})">${svg}</span>`;render(`${hdr('設定','聲音')}
+const SI={goal:I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),voice:I('<path d="M4 10v4h3l5 4V6L7 10Z" fill="currentColor"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6.5c2.6 3.2 2.6 7.8 0 11"/>'),speed:I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="currentColor"/><path d="M10 21h4"/>'),play:I('<path d="M8 5l11 7-11 7Z" fill="currentColor"/>'),help:I('<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5"/><path d="M12 17.5v.5"/>')};
+function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--line-${c})">${svg}</span>`,goal=S.set.goal||20;render(`${hdr('設定','目標與聲音')}
+<div class="setc"><div class="rw col"><div class="rwl"><span class="lb">${ic('violet',SI.goal)}每日目標</span><span class="val num">每天學 ${goal} 個新字</span></div><div class="tg-seg sm" role="tablist" aria-label="每日目標" id="gs">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${goal===n}" data-g2="${n}">${n}</button>`).join('')}</div></div></div>
 <div class="setc">
 <label class="rw" for="vs"><span class="lb">${ic('blue',SI.voice)}日文語音</span><span class="val"><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select>${CHEV}</span></label>
 <div class="rw col"><div class="rwl"><span class="lb">${ic('yellow',SI.speed)}語速</span><span class="val num" id="rv">${S.set.rate}×</span></div><div class="slider"><span>慢</span><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}" aria-label="語速" style="--v:${(S.set.rate-.5)/.7*100}%"><span>快</span></div></div>
@@ -1458,6 +1463,7 @@ function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--l
  $('#vs').onchange=e=>{S.set.voice=e.target.value;save();speak('こんにちは')};
  $('#rt').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate+'×';e.target.style.setProperty('--v',(S.set.rate-.5)/.7*100+'%');save()};
  bindOnoff('sf',v=>{S.set.sfx=v;save();if(v)sfx(true)});
+ main.querySelectorAll('[data-g2]').forEach(b=>b.onclick=()=>{S.set.goal=+b.dataset.g2;save();settings()});
  $('#hp').onclick=()=>help('manual')}
 
 
