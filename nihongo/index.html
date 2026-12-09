@@ -817,6 +817,9 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .steps .rt b .gl{display:inline-block;margin-left:var(--space-3);padding:2px var(--space-3);border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--ink-muted);font:var(--type-body-strong);vertical-align:middle}
 .steps li.done .rt b .gl{background:var(--line-c);color:var(--on-line)}
 #gs{width:100%;margin-top:var(--space-3)}#gs button{flex:1}
+.hdrr{display:flex;align-items:center;gap:var(--space-2);align-self:flex-start;margin-top:var(--space-1)}
+.stbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line-c);color:var(--on-line)}
+.stbtn svg{width:22px;height:22px;display:block}
 </style>
 </head>
 <body>
@@ -1446,11 +1449,11 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
  const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
 
 function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.filter(isDue).length;
- const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen],['記憶曲線','#stats','',MODE.stats]];
- render(`${hdr('學習',esc(curBook()),disc('#books',CHEV,'換單字本'))}
+ const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen]];
+ render(`${hdr('學習',esc(curBook()),`<div class="hdrr"><a class="tg-btn tg-btn--sm tg-btn--outline swbk" href="#books">換單字本</a><a class="stbtn" href="#stats" aria-label="記憶曲線" style="--line-c:${MODE.stats}">${I('<path d="M3 4v16h18"/><path d="M6 8c3 0 4 8 7 8s3-5 7-5"/>')}</a></div>`)}
 <ul class="tg-index menu stag">${items.map((m,i)=>`<li><a href="${m[1]}"><span class="tg-bullet" style="--line-c:${m[3]}">0${i+1}</span><span class="t lb">${m[0]}</span><span class="ct num">${m[2]}</span>${CHEV}</a></li>`).join('')}</ul>`)}
 
-const SI={goal:I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),voice:I('<path d="M4 10v4h3l5 4V6L7 10Z" fill="currentColor"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6.5c2.6 3.2 2.6 7.8 0 11"/>'),speed:I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="currentColor"/><path d="M10 21h4"/>'),play:I('<path d="M8 5l11 7-11 7Z" fill="currentColor"/>'),help:I('<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5"/><path d="M12 17.5v.5"/>')};
+const SI={goal:I('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8" fill="currentColor" stroke="none"/>'),voice:I('<path d="M4 10v4h3l5 4V6L7 10Z" fill="currentColor"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6.5c2.6 3.2 2.6 7.8 0 11"/>'),speed:I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="currentColor"/><path d="M10 21h4"/>'),play:I('<path d="M8 5l11 7-11 7Z" fill="currentColor"/>'),help:I('<path d="M6.8 8.2a5.2 5.2 0 1 1 7.3 4.8c-1.3.6-2.1 1.5-2.1 3v.6" stroke-width="2.8"/><circle cx="12" cy="20.6" r="1.8" fill="currentColor" stroke="none"/>')};
 function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--line-${c})">${svg}</span>`,goal=S.set.goal||20;render(`${hdr('設定','目標與聲音')}
 <div class="setc"><div class="rw col"><div class="rwl"><span class="lb">${ic('violet',SI.goal)}每日目標</span><span class="val num">每天學 ${goal} 個新字</span></div><div class="tg-seg sm" role="tablist" aria-label="每日目標" id="gs">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${goal===n}" data-g2="${n}">${n}</button>`).join('')}</div></div></div>
 <div class="setc">
