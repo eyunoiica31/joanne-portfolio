@@ -820,6 +820,30 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .hdrr{display:flex;align-items:center;gap:var(--space-2);align-self:flex-start;margin-top:var(--space-1)}
 .stbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line-c);color:var(--on-line)}
 .stbtn svg{width:22px;height:22px;display:block}
+.hwgo{display:block;margin:var(--space-4) auto 0;background:none;border:0;padding:var(--space-2) var(--space-3);font:var(--type-body-strong);color:var(--ink-muted);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.hwn{font:var(--type-body-strong);color:var(--ink-muted);margin-left:var(--space-3)}
+.hws .plays{margin-bottom:var(--space-4)}
+.pad{position:relative}
+#pad{display:block;width:100%;height:clamp(180px,calc(100dvh - 470px),360px);border-radius:var(--radius-lg);background:var(--surface-raised);color:var(--ink);touch-action:none;cursor:crosshair}
+.pad #clr{position:absolute;right:var(--space-3);top:var(--space-3)}
+.hwrow{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:var(--space-3) var(--grid-margin) calc(var(--space-4) + env(safe-area-inset-bottom));background:var(--ground);border-top:var(--stroke-hairline) solid var(--hairline)}
+.hwend{width:100%;margin:var(--space-5) 0 var(--space-6)}
+.hwact{display:flex;flex-direction:column;gap:var(--space-2)}
+.hwact .tg-btn{width:100%;justify-content:center}
+.hwact .busy{opacity:.4;pointer-events:none}
+.hwmsg{font:var(--type-body);color:var(--ink-muted);margin:var(--space-3) 0;min-height:1.4em}
+.hwl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.hwl li{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-raised)}
+.hwl .n{flex:none;width:28px;font:var(--type-body-strong);color:var(--ink-muted)}
+.hwl .th{flex:none;width:72px;height:36px;border-radius:8px;object-fit:contain;background:#fff}
+.hwl .an{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hwl .an b{font:var(--type-title-3);font-family:var(--font-jp)}
+.hwl .an small{font:var(--type-caption);color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hwl .an .rd{color:var(--ink);white-space:normal}
+.hwl .mk{flex:none;width:44px;height:44px;border-radius:50%;border:var(--stroke-rule) solid var(--ink-faint);background:none;display:grid;place-items:center;color:var(--on-line);cursor:pointer}
+.hwl .mk svg{width:22px;height:22px;display:block}
+.hwl li.ok .mk{background:var(--line-green);border-color:var(--line-green)}
+.hwl li.no .mk{background:var(--line-red);border-color:var(--line-red)}
 </style>
 </head>
 <body>
@@ -1473,12 +1497,63 @@ function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--l
 function learn(){const nw=deckWords().filter(w=>!seen(w));
  if(!nw.length){render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><h3>新字都學過了</h3><div class="row"><a class="tg-btn" href="#review">去複習</a><a class="tg-btn tg-btn--outline" href="#dictation">聽寫測驗</a></div></div>`);return}
  const N=S.set.newN||10,batch=nw.slice(0,N);
- render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><div class="prevgrid stag">${batch.slice(0,batch.length>10?9:10).map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}${batch.length>10?`<span class="pc more">+${batch.length-9}</span>`:''}</div><p class="big-n"><b>${batch.length}</b> 個新字</p><div class="tg-seg" role="tablist" aria-label="一次學幾個">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${N===n}" data-nn="${n}">${n} 個</button>`).join('')}</div><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.learn}">開始</button></div></div>`);
+ render(`${hdr('學新單字',esc(curBook()),'',step(1))}${deckPills()}<div class="empty"><div class="prevgrid stag">${batch.slice(0,batch.length>10?9:10).map(w=>`<span class="pc" style="${tc(w)}">${pic(w)}</span>`).join('')}${batch.length>10?`<span class="pc more">+${batch.length-9}</span>`:''}</div><p class="big-n"><b>${batch.length}</b> 個新字</p><div class="tg-seg" role="tablist" aria-label="一次學幾個">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${N===n}" data-nn="${n}">${n} 個</button>`).join('')}</div><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.learn}">開始</button></div><button class="hwgo" id="hw" type="button">只聽發音・自己手寫</button></div>`);
  main.querySelectorAll('[data-nn]').forEach(b=>b.onclick=()=>{S.set.newN=+b.dataset.nn;save();learn()});
+ $('#hw').onclick=()=>hwStart(batch);
  $('#st').onclick=()=>{const q=buildLearnQ(batch);
   startSes('learn',q,s=>{const r=learnGrade(s,batch);
    endScreen(r.good,`/ ${r.n} 個學會`,r.weak?`${r.weak} 個還不熟，很快會再出現在複習裡`:'明天第一次複習',`${nw.length>batch.length?`<a class="tg-btn" href="#learn" id="again">再學 ${Math.min(N,nw.length-batch.length)} 個</a>`:''}<a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
    const ag=$('#again');if(ag)ag.onclick=e=>{e.preventDefault();learn()}})}}
+
+/* ---------- 手寫聽寫：只播發音，寫在手機或紙上，最後請 Claude 看字對答案（或自己對） ---------- */
+let HW=null;
+function hwStart(words){HW={ws:shuffle(words.slice()),i:0,ink:words.map(()=>[]),ar:words.map(()=>2),res:words.map(()=>null),read:words.map(()=>''),note:words.map(()=>'')};hwStep()}
+function hwStep(){const H=HW,w=H.ws[H.i],last=H.i===H.ws.length-1;
+ render(`<div class="stage hws"><div class="prog"><a class="tg-disc circ" href="#study" aria-label="離開">${CLOSE}</a><div class="track"><i style="width:${H.i/H.ws.length*100}%"></i></div><span class="num hwn">${H.i+1}/${H.ws.length}</span></div>
+<p class="q">聽寫・手寫</p>${playBtns(w)}<div class="pad"><canvas id="pad" aria-label="手寫區"></canvas><button class="tg-btn tg-btn--sm tg-btn--outline" id="clr" type="button">清除</button></div>
+<div class="row hwrow"><button class="tg-btn tg-btn--outline" id="hpv" type="button"${H.i?'':' disabled'}>上一個</button><button class="tg-btn" id="hnx" type="button" style="margin-left:auto">${last?'對答案':'下一個'} ${RIGHT}</button></div></div>`);
+ setTimeout(()=>speak(say(w)),350);const cv=$('#pad');padInk(cv,H.ink[H.i]);const b=cv.getBoundingClientRect();H.ar[H.i]=b.width/b.height||2;
+ $('#clr').onclick=()=>{H.ink[H.i].length=0;padInk(cv,H.ink[H.i])};
+ $('#hpv').onclick=()=>{H.i--;hwStep()};$('#hnx').onclick=()=>{if(!last){H.i++;hwStep()}else hwCheck()}}
+function padInk(cv,strokes){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);const ink=getComputedStyle(cv).color;
+ const draw=()=>{g.clearRect(0,0,r.width,r.height);g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.strokeStyle=ink;
+  strokes.forEach(st=>{g.beginPath();st.forEach(([x,y],j)=>j?g.lineTo(x*r.width,y*r.height):g.moveTo(x*r.width,y*r.height));if(st.length===1)g.lineTo(st[0][0]*r.width+.1,st[0][1]*r.height);g.stroke()})};
+ let cur=null;const add=e=>{const b=cv.getBoundingClientRect();cur.push([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]);draw()};
+ cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}cur=[];strokes.push(cur);add(e)};
+ cv.onpointermove=e=>{if(cur)add(e)};cv.onpointerup=cv.onpointercancel=()=>{cur=null};draw()}
+/* 把第 i 題的筆跡畫進格子（白底黑字、保持比例） */
+function hwCell(g,i,x,y,cw,ch,label){const H=HW;g.fillStyle='#fff';g.fillRect(x,y,cw,ch);
+ if(label){g.strokeStyle='#bbb';g.lineWidth=2;g.strokeRect(x+3,y+3,cw-6,ch-6);g.fillStyle='#d00';g.font='bold 32px sans-serif';g.fillText(String(i+1),x+14,y+40)}
+ const pd=label?48:8,aw=cw-pd*2,ah=ch-pd*2,ar=H.ar[i]||2,dh=Math.min(ah,aw/ar),dw=dh*ar,ox=x+(cw-dw)/2,oy=y+(ch-dh)/2;
+ g.strokeStyle='#000';g.lineWidth=label?7:4;g.lineCap='round';g.lineJoin='round';
+ H.ink[i].forEach(st=>{g.beginPath();st.forEach(([px,py],j)=>{const X=ox+px*dw,Y=oy+py*dh;j?g.lineTo(X,Y):g.moveTo(X,Y)});if(st.length===1)g.lineTo(ox+st[0][0]*dw+.5,oy+st[0][1]*dh);g.stroke()})}
+function hwSheets(){const H=HW,cw=560,ch=280,per=8,out=[];
+ for(let s0=0;s0<H.ws.length;s0+=per){const n=Math.min(per,H.ws.length-s0),c=document.createElement('canvas');c.width=cw*2;c.height=ch*Math.ceil(n/2);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  for(let k=0;k<n;k++)hwCell(g,s0+k,(k%2)*cw,(k/2|0)*ch,cw,ch,true);out.push({c,from:s0+1,to:s0+n})}return out}
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+function hwThumb(i){const c=document.createElement('canvas');c.width=200;c.height=100;hwCell(c.getContext('2d'),i,0,0,200,100,false);return c.toDataURL()}
+function hwCheck(){const H=HW,drew=H.ink.some(s=>s.length),img=!!(AI&&AIimg);
+ render(`${hdr('對答案',`${H.ws.length} 個字`)}
+<div class="hwact">${img&&drew?`<button class="tg-btn" id="hwai" type="button" style="--line-c:${MODE.learn}">請 Claude 看我寫的</button>`:''}${img?`<label class="tg-btn ${drew?'tg-btn--outline':''}" id="hwph" style="--line-c:${MODE.learn}">拍紙本照片對答案<input type="file" accept="${esc((AIimg.mediaTypes||['image/jpeg','image/png']).join(','))}" multiple hidden id="hwf"></label>`:''}</div>
+<p class="hwmsg" id="hwmsg">${img?'':'點每題右邊的圓圈，自己標對錯'}</p><ol class="hwl" id="hwl"></ol>
+<button class="tg-btn wide hwend" id="hwdone" type="button">完成 ${RIGHT}</button>`);
+ const list=()=>{$('#hwl').innerHTML=H.ws.map((w,i)=>`<li class="${H.res[i]===true?'ok':H.res[i]===false?'no':''}"><span class="n num">${i+1}</span>${H.ink[i].length?`<img class="th" alt="" src="${hwThumb(i)}">`:''}<span class="an"><b lang="ja">${esc(clean(w.k))}</b><small>${esc([...new Set([clean(w.j||''),w.z])].filter(x=>x&&x!==clean(w.k)).join('・'))}</small>${H.read[i]||H.note[i]?`<small class="rd">${H.read[i]?`讀到：${esc(H.read[i])}`:''}${H.note[i]?`　${esc(H.note[i])}`:''}</small>`:''}</span><button class="mk" type="button" data-i="${i}" aria-label="標記對錯">${H.res[i]===true?CHK:H.res[i]===false?XX:''}</button></li>`).join('');
+  $('#hwl').querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;H.res[i]=H.res[i]===null?true:H.res[i]?false:null;list()})};list();
+ const msg=t=>{$('#hwmsg').textContent=t};
+ const run=async(batches,photo)=>{const btns=main.querySelectorAll('.hwact .tg-btn');btns.forEach(b=>b.classList.add('busy'));msg('Claude 正在看你寫的字…（大約 10 到 60 秒）');
+  const ans=H.ws.map((w,i)=>`${i+1}. ${clean(w.k)}${w.j&&clean(w.j)!==clean(w.k)?`（漢字：${clean(w.j)}）`:''}`).join('\n');
+  try{for(const bt of batches){const head=photo?`這${bt.images.length>1?'幾':''}張照片是寫在紙上的日文聽寫答案，題目依序是第 1 到第 ${H.ws.length} 題。紙上可能有寫題號，也可能沒有，沒有的話就照書寫順序（由上到下、由左到右）對應。`:`這${bt.images.length>1?'些':'張'}圖是日文聽寫的手寫答案，每一格左上角的紅色數字是題號，包含第 ${bt.from} 到第 ${bt.to} 題。`;
+    const r=await AI.json(`${head}\n\n正確答案：\n${ans}\n\n請逐題讀出手寫的字（平假名、片假名或漢字都有可能），判斷寫得對不對：寫假名或寫漢字都算對；但濁音、促音、長音、拗音寫錯，或該寫片假名卻寫平假名，都算錯。空白或看不出來，read 給空字串、ok 為 false。只回${photo?'照片裡看得到的題目':'圖裡有的題目'}。\n只回 JSON 陣列，每題一個物件，例如：[{"n":1,"read":"きゅうりょう","ok":true,"note":""}]。note 用繁體中文簡短說明錯在哪裡，答對就留空。`,{images:bt.images});
+    (Array.isArray(r)?r:[]).forEach(o=>{const i=(+o.n|0)-1;if(i<0||i>=H.ws.length)return;H.res[i]=!!o.ok;H.read[i]=String(o.read||'').slice(0,40);H.note[i]=String(o.note||'').slice(0,80)})}
+   const n=H.res.filter(x=>x===true).length;msg(`Claude 對完了：${n} / ${H.ws.length} 題寫對。看錯的話點右邊圓圈改。`)}
+  catch(e){msg(({not_granted:'沒有允許使用 Claude，請自己點圓圈對答案',rate_limited:'Claude 現在太忙，等一下再試，或先自己對答案',image_rejected:'這張照片沒辦法讀，換一張試試',invalid_json:'Claude 這次沒讀好，再按一次試試'})[e&&e.code]||'Claude 現在沒辦法對答案，可以再試一次，或自己點圓圈對')}
+  btns.forEach(b=>b.classList.remove('busy'));list()};
+ const ai=$('#hwai');if(ai)ai.onclick=async()=>{const sh=hwSheets(),mx=Math.max(1,AIimg.maxCount||1),bs=[];for(let k=0;k<sh.length;k+=mx){const part=sh.slice(k,k+mx);bs.push({images:await Promise.all(part.map(x=>toBlob(x.c))),from:part[0].from,to:part[part.length-1].to})}run(bs,false)};
+ const f=$('#hwf');if(f)f.onchange=()=>{const fs=[...f.files].slice(0,Math.max(1,AIimg.maxCount||1));f.value='';if(fs.length)run([{images:fs}],true)};
+ $('#hwdone').onclick=()=>{let good=0,n=0;H.ws.forEach((w,i)=>{if(H.res[i]===null)return;n++;if(H.res[i])good++;grade(w,H.res[i]?2:0)});logDay('hw');
+  endScreen(good,`/ ${n||H.ws.length} 個寫對`,n<H.ws.length?`${H.ws.length-n} 個沒標對錯，不會記進進度`:'',`<button class="tg-btn" id="hwag" type="button">再寫一次</button><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
+  $('#hwag').onclick=()=>hwStart(H.ws)}}
+
 /* 每 5 個字一組：認字（看圖／聽音選）→ 配對 → 填空／拼字 → 打字／聽寫，題型輪流不連續 */
 function buildLearnQ(batch){const q=[],REC=['pic2word','audio2zh','audio2pic'];let r=0,p=0;
  for(let c=0;c<batch.length;c+=5){const ch=batch.slice(c,c+5);
