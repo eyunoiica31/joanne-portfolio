@@ -749,9 +749,9 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 
 .tile .tlb{font:var(--type-caption);font-weight:600;opacity:.75}
 .tile b{font:var(--type-title-1);font-family:var(--font-display);font-weight:600;letter-spacing:var(--track-numeral);line-height:1}
-.fig{min-height:0;height:max(150px,calc(100dvh - 560px));margin:0}
+.fig{min-height:0;height:max(150px,calc(100dvh - 600px));margin:0}
 .brow{min-height:0;padding-block:2px}
-.panel[data-p="d"] .brow,.panel[data-p="e"] .brow{height:max(22px,calc((100dvh - 560px) / 7))}
+.panel[data-p="d"] .brow,.panel[data-p="e"] .brow{height:max(22px,calc((100dvh - 600px) / 7))}
 /* cards: fit card + controls in one screen */
 .fc-in{height:clamp(220px,calc(100dvh - 450px),440px)}
 .grades:not([hidden])+.fcnav{display:none}
@@ -816,7 +816,7 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .brow .go svg{width:18px;height:18px;display:block}
 .steps .rt b .gl{display:inline-block;margin-left:var(--space-3);padding:2px var(--space-3);border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--ink-muted);font:var(--type-body-strong);vertical-align:middle}
 .steps li.done .rt b .gl{background:var(--line-c);color:var(--on-line)}
-#gs{width:100%;margin-top:var(--space-3)}#gs button{flex:1}
+#gs button{min-width:38px;padding-inline:6px}.setc .lb{white-space:nowrap}
 .hdrr{display:flex;align-items:center;gap:var(--space-2);align-self:flex-start;margin-top:var(--space-1)}
 .stbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line-c);color:var(--on-line)}
 .stbtn svg{width:22px;height:22px;display:block}
@@ -844,6 +844,16 @@ main .chips,.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-
 .hwl .mk svg{width:22px;height:22px;display:block}
 .hwl li.ok .mk{background:var(--line-green);border-color:var(--line-green)}
 .hwl li.no .mk{background:var(--line-red);border-color:var(--line-red)}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+@media (max-height:740px){
+ .plays{margin:0 0 var(--space-4)}
+ .plays .play{width:96px;height:96px}
+ .q{margin-bottom:var(--space-3)}
+ .big-n{margin-top:var(--space-3)}
+ .big-n b{font-size:56px}
+ .prevgrid .pc{width:44px;height:44px}
+ .hwgo{margin-top:var(--space-2)}
+}
 </style>
 </head>
 <body>
@@ -1479,11 +1489,11 @@ function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.fi
 
 const SI={goal:I('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8" fill="currentColor" stroke="none"/>'),voice:I('<path d="M4 10v4h3l5 4V6L7 10Z" fill="currentColor"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6.5c2.6 3.2 2.6 7.8 0 11"/>'),speed:I('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="currentColor"/><path d="M10 21h4"/>'),play:I('<path d="M8 5l11 7-11 7Z" fill="currentColor"/>'),help:I('<path d="M6.8 8.2a5.2 5.2 0 1 1 7.3 4.8c-1.3.6-2.1 1.5-2.1 3v.6" stroke-width="2.8"/><circle cx="12" cy="20.6" r="1.8" fill="currentColor" stroke="none"/>')};
 function settings(){const ic=(c,svg)=>`<span class="sic" style="--line-c:var(--line-${c})">${svg}</span>`,goal=S.set.goal||20;render(`${hdr('設定','目標與聲音')}
-<div class="setc"><div class="rw col"><div class="rwl"><span class="lb">${ic('violet',SI.goal)}每日目標</span><span class="val num">每天學 ${goal} 個新字</span></div><div class="tg-seg sm" role="tablist" aria-label="每日目標" id="gs">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${goal===n}" data-g2="${n}">${n}</button>`).join('')}</div></div></div>
+<div class="setc"><div class="rw"><span class="lb">${ic('violet',SI.goal)}每日目標</span><div class="tg-seg sm" role="tablist" aria-label="每日目標（每天學幾個新字）" id="gs">${[10,20,30,50].map(n=>`<button role="tab" aria-selected="${goal===n}" data-g2="${n}">${n}</button>`).join('')}</div></div></div>
 <div class="setc">
 <label class="rw" for="vs"><span class="lb">${ic('blue',SI.voice)}日文語音</span><span class="val"><select id="vs">${voices.length?voices.map(v=>`<option${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option>系統預設</option>'}</select>${CHEV}</span></label>
 <div class="rw col"><div class="rwl"><span class="lb">${ic('yellow',SI.speed)}語速</span><span class="val num" id="rv">${S.set.rate}×</span></div><div class="slider"><span>慢</span><input id="rt" type="range" min=".5" max="1.2" step=".05" value="${S.set.rate}" aria-label="語速" style="--v:${(S.set.rate-.5)/.7*100}%"><span>快</span></div></div>
-</div><div class="setc"><div class="rw"><span class="lb">${ic('pink',SI.bell)}答題音效</span>${onoff('sf','答題音效',S.set.sfx)}</div>
+<div class="rw"><span class="lb">${ic('pink',SI.bell)}答題音效</span>${onoff('sf','答題音效',S.set.sfx)}</div>
 </div><div class="setc"><button class="rw" data-say="しゅうり、しょうかい、カット"><span class="lb">${ic('green',SI.play)}試聽發音</span><span class="val">${SPK}</span></button>
 <button class="rw" id="hp"><span class="lb">${ic('orange',SI.help)}聽不到聲音？</span><span class="val">${CHEV}</span></button></div>
 `);
