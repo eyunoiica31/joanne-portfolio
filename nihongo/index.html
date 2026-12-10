@@ -1582,10 +1582,10 @@ function learnGrade(s,batch){if(s.graded2)return s.res;s.graded2=1;const tried=s
 
 function review(){const all=deckWords().filter(seen),due=shuffle(all.filter(isDue)).slice(0,20);
  if(!due.length){const nx=all.map(w=>S.c[w.id].due).sort((a,b)=>a-b)[0];
-  render(`${hdr('今日複習',esc(curBook()),'',step(2))}${deckPills()}<div class="empty">${all.length?`<h3>沒有到期的單字</h3><p class="mute">下一個：${new Date(nx).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="row"><button class="tg-btn" id="early">提前複習 10 個</button><a class="tg-btn tg-btn--outline" href="#learn">學新字</a></div>`:`<h3>還沒有學過的單字</h3><div class="row"><a class="tg-btn" href="#learn">學新字</a></div>`}</div>`);
-  const e=$('#early');if(e)e.onclick=()=>run(all.slice().sort((a,b)=>retention(S.c[a.id])-retention(S.c[b.id])).slice(0,10));return}
- render(`${hdr('今日複習',esc(curBook()),'',step(2))}${deckPills()}<div class="empty"><p class="big-n"><b data-n="${due.length}">0</b> 個到期</p><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.review}">開始</button></div></div>`);
- $('#st').onclick=()=>run(due);
+  render(`${hdr('今日複習',esc(curBook()),'',step(2))}${deckPills()}<div class="empty">${all.length?`<h3>沒有到期的單字</h3><p class="mute">下一個：${new Date(nx).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="row"><button class="tg-btn" id="early">提前複習 10 個</button><button class="tg-btn tg-btn--outline" id="earlyhw">手寫複習 10 個</button><a class="tg-btn tg-btn--outline" href="#learn">學新字</a></div>`:`<h3>還沒有學過的單字</h3><div class="row"><a class="tg-btn" href="#learn">學新字</a></div>`}</div>`);
+  const e=$('#early');if(e){const ten=()=>all.slice().sort((a,b)=>retention(S.c[a.id])-retention(S.c[b.id])).slice(0,10);e.onclick=()=>run(ten());$('#earlyhw').onclick=()=>hwStart(ten())}return}
+ render(`${hdr('今日複習',esc(curBook()),'',step(2))}${deckPills()}<div class="empty"><p class="big-n"><b data-n="${due.length}">0</b> 個到期</p><div class="row"><button class="tg-btn" id="st" style="--line-c:${MODE.review}">開始</button></div><button class="hwgo" id="hw" type="button">只聽發音・自己手寫</button></div>`);
+ $('#st').onclick=()=>run(due);$('#hw').onclick=()=>hwStart(due);
  function run(list){startSes('review',arrange(list.map((w,i)=>({t:['dict','zh2ja','cloze','tiles'][i%4],w})).map(x=>x.t==='cloze'&&!exsOf(x.w)?{t:'tiles',w:x.w}:x)),s=>endScreen(s.right,`/ ${s.graded.size} 第一次就寫對`,'',`<a class="tg-btn" href="#stats">記憶曲線</a><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`))}}
 
 let FC={mode:'audio',i:0,list:[],flip:false};
