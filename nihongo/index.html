@@ -854,6 +854,41 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
  .prevgrid .pc{width:44px;height:44px}
  .hwgo{margin-top:var(--space-2)}
 }
+/* 看圖說話 */
+.tkact{display:flex;gap:var(--space-2);margin-top:var(--space-5)}
+.tkact .tg-btn{flex:1;justify-content:center}
+.tkempty{text-align:center;padding-top:var(--space-6)}
+.tkbig{width:88px;height:88px;border-radius:50%;margin:0 auto var(--space-4);display:grid;place-items:center;background:var(--line-red);color:var(--on-line)}
+.tkbig svg{width:44px;height:44px;display:block}
+.tkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
+.tkth{padding:0;border:0;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-raised);aspect-ratio:4/3;cursor:pointer}
+.tkth img{width:100%;height:100%;object-fit:cover;display:block}
+.tkimg{border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-raised);display:grid;place-items:center;margin-bottom:var(--space-3)}
+.tkimg img{display:block;max-width:100%;max-height:clamp(150px,32dvh,320px);object-fit:contain}
+.tkq{font:var(--type-body-strong);margin:0 0 var(--space-2)}
+.tkh{margin-bottom:var(--space-2)}
+.tkchips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-3)}
+.tkchip{display:flex;flex-direction:column;align-items:center;gap:0;min-width:64px;padding:6px var(--space-3);border-radius:var(--radius-lg);border:var(--stroke-hairline) solid var(--hairline);background:var(--surface-raised);color:var(--ink);cursor:pointer}
+.tkchip b{font:var(--type-body-strong);font-family:var(--font-jp)}
+.tkchip small{font:var(--type-micro);color:var(--ink-muted);line-height:1.25}
+.tkscene{flex-basis:100%;font:var(--type-caption);color:var(--ink-muted);margin:0}
+.tkin{position:relative}
+.tkin textarea{width:100%;min-height:96px;resize:none;font:var(--type-title-3);font-family:var(--font-jp);color:var(--ink);background:var(--surface-raised);border:var(--stroke-rule) solid transparent;border-radius:var(--radius-lg);padding:var(--space-4) 64px var(--space-4) var(--space-5);line-height:1.5}
+.tkin textarea:focus{outline:0;border-color:var(--ink)}
+.tkin textarea.no{border-color:var(--line-red);animation:shake .4s}
+.tkmic{position:absolute;right:var(--space-3);bottom:var(--space-3);width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--line-red);color:var(--on-line);cursor:pointer}
+.tkmic svg{width:24px;height:24px;display:block}
+.tkmic.on{background:var(--ink);color:var(--ground);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--ink) 20%,transparent)}}
+.tkr{margin-top:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
+.tkv{align-self:flex-start;padding:6px var(--space-5);border-radius:var(--radius-pill);background:var(--line-c);color:var(--on-line);font:var(--type-title-3)}
+.tks{font:var(--type-body-strong);margin:0}
+.tkf{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-raised)}
+.tkf small{font:var(--type-caption);color:var(--ink-muted)}
+.tkf p{margin:0;font:var(--type-title-3);font-family:var(--font-jp);line-height:1.5}
+.tkp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.tkp li{font:var(--type-body);line-height:1.5}
+.tkp .cat{margin-right:var(--space-2)}
 </style>
 </head>
 <body>
@@ -1327,7 +1362,7 @@ const ARR=I('<path d="M7 17 17 7M8 7h9v9"/>'),LEFT=I('<path d="M19 12H5M11 6l-6 
 
 /* ---------- 共用元件 ---------- */
 const tc=w=>`background:${w.col};--t:${w.col};--line-c:${w.col}`;
-const MODE={learn:'var(--line-yellow)',review:'var(--line-green)',cards:'var(--line-pink)',dictation:'var(--line-orange)',listen:'var(--line-blue)',stats:'var(--line-violet)'};
+const MODE={learn:'var(--line-yellow)',review:'var(--line-green)',cards:'var(--line-pink)',dictation:'var(--line-orange)',listen:'var(--line-blue)',stats:'var(--line-violet)',talk:'var(--line-red)'};
 const curBook=()=>S.set.deck==='all'?'全部單字':deckName(S.set.deck);
 /* Screen Header: two-tone title, one disc at most, label under it */
 const hdr=(a,b,right='',lab='')=>`<header class="tg-header"><h1>${a}${b?`<span>${b}</span>`:''}</h1>${right}</header>${lab?`<p class="lab tg-label">${lab}</p>`:''}`;
@@ -1483,7 +1518,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
  const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
 
 function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.filter(isDue).length;
- const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen]];
+ const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen],['看圖說話','#talk','',MODE.talk]];
  render(`${hdr('學習',esc(curBook()),`<div class="hdrr"><a class="tg-btn tg-btn--sm tg-btn--outline swbk" href="#books">換單字本</a><a class="stbtn" href="#stats" aria-label="記憶曲線" style="--line-c:${MODE.stats}">${I('<path d="M3 4v16h18"/><path d="M6 8c3 0 4 8 7 8s3-5 7-5"/>')}</a></div>`)}
 <ul class="tg-index menu stag">${items.map((m,i)=>`<li><a href="${m[1]}"><span class="tg-bullet" style="--line-c:${m[3]}">0${i+1}</span><span class="t lb">${m[0]}</span><span class="ct num">${m[2]}</span>${CHEV}</a></li>`).join('')}</ul>`)}
 
@@ -1563,6 +1598,90 @@ function hwCheck(){const H=HW,drew=H.ink.some(s=>s.length),img=!!(AI&&AIimg);
  $('#hwdone').onclick=()=>{let good=0,n=0;H.ws.forEach((w,i)=>{if(H.res[i]===null)return;n++;if(H.res[i])good++;grade(w,H.res[i]?2:0)});logDay('hw');
   endScreen(good,`/ ${n||H.ws.length} 個寫對`,n<H.ws.length?`${H.ws.length-n} 個沒標對錯，不會記進進度`:'',`<button class="tg-btn" id="hwag" type="button">再寫一次</button><a class="tg-btn tg-btn--outline" href="#home">回首頁</a>`);
   $('#hwag').onclick=()=>hwStart(H.ws)}}
+
+
+/* ---------- 看圖說話（口說練習）：老師給一張圖，用日文說一個句子，Claude 判斷對不對 ---------- */
+const MICI=I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>');
+const TALK={pics:null,col:null,cur:null,mem:[],unsub:[],dict:null,rec:null,delArm:0};
+let _r_;TALK.ready=new Promise(r=>{_r_=r});
+(async()=>{try{if(!window.claude)return;claude.use('dictation').then(d=>{TALK.dict=d||null}).catch(()=>{});
+ const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(db&&user){const id=await user.id();if(id)TALK.col=db.collection('data/users/'+id+'/speak')}}catch(e){}finally{_r_()}})();
+function talkClean(){TALK.unsub.forEach(f=>{try{f()}catch(e){}});TALK.unsub=[];if(TALK.rec){try{TALK.rec.abort()}catch(e){}TALK.rec=null}try{if(TALK.dict&&TALK.dict.active())TALK.dict.stop().catch(()=>{})}catch(e){}}
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function dataBlob(u){const m=/^data:([^;]+);base64,(.*)$/.exec(u),b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})}
+async function compressImg(f){const bm=await createImageBitmap(f),sc=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ for(const q of[.8,.7,.6,.5,.4]){const u=c.toDataURL('image/jpeg',q);if(u.length<190000)return u}throw new Error('too big')}
+async function loadPics(){await Promise.race([TALK.ready,new Promise(r=>setTimeout(r,4000))]);TALK.pics=[...TALK.mem];TALK.err=0;
+ if(TALK.col){try{const q=await TALK.col.orderBy('ts','desc').get();TALK.pics=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.img)}catch(e){TALK.err=1}}}
+async function addPics(files){let n=0,bad=0;for(const f of files){try{const img=await compressImg(f),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),pic={id,img,ts:Date.now()};
+  if(TALK.col)await TALK.col.doc(id).set({img,ts:pic.ts});else TALK.mem.push(pic);TALK.pics.unshift(pic);n++}catch(e){bad++}}return{n,bad}}
+async function talk(){if(TALK.cur&&TALK.pics)return talkPractice();
+ render(`${hdr('看圖說話','口說練習')}<p class="mute" style="margin-top:var(--space-5)">讀取圖片中…</p>`);
+ if(TALK.pics===null)await loadPics();if(location.hash!=='#talk')return;
+ const P=TALK.pics,can=!!(AI&&AIimg);
+ render(`${hdr('看圖說話','口說練習')}
+${P.length?'':`<div class="empty tkempty"><div class="tkbig">${I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>')}</div><h3>先新增老師給的圖片</h3><p class="mute">考試會給一張圖，要你用日文說一個句子。新增圖片後，看圖說說看，Claude 會告訴你說得對不對。</p></div>`}
+<div class="tkact"><label class="tg-btn" style="--line-c:${MODE.talk}">${PLUS} 新增圖片<input type="file" accept="image/*" multiple hidden id="tkf"></label>${P.length?`<button class="tg-btn tg-btn--outline" id="tkrand" type="button">隨機一張</button>`:''}</div>
+<p class="hwmsg" id="tkmsg">${TALK.err?'圖片讀取失敗，請重開看看':TALK.col?'':'目前沒有連到雲端，圖片只會暫時存在這次開啟中'}${can?'':(TALK.col||TALK.err?'':'。')+'要在 Claude 裡開啟，才能請 Claude 評分'}</p>
+${P.length?`<div class="tkgrid stag">${P.map(x=>`<button class="tkth" type="button" data-id="${esc(x.id)}" aria-label="練習這張圖"><img alt="" src="${x.img}"></button>`).join('')}</div>`:''}`);
+ const open=id=>{TALK.cur=id;talkPractice()};
+ main.querySelectorAll('.tkth').forEach(b=>b.onclick=()=>open(b.dataset.id));
+ const r=$('#tkrand');if(r)r.onclick=()=>open(P[Math.random()*P.length|0].id);
+ $('#tkf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('#tkmsg').textContent=`處理 ${fs.length} 張圖片中…`;const r=await addPics(fs);
+  if(location.hash==='#talk'){TALK.cur=null;await talk();if(r.bad)$('#tkmsg').textContent=`有 ${r.bad} 張沒辦法讀取，換一張試試`}}}
+function talkPractice(){const P=TALK.pics,p=P.find(x=>x.id===TALK.cur);if(!p){TALK.cur=null;return talk()}talkClean();TALK.delArm=0;
+ const i=P.indexOf(p)+1,n=P.length,can=!!(AI&&AIimg),mic=!!TALK.dict||!!SRC;
+ render(`<div class="stage tk"><div class="prog"><button class="tg-disc circ" id="tkb" type="button" aria-label="回圖片列表">${CLOSE}</button><div class="track"><i style="width:${i/n*100}%"></i></div><span class="num hwn">${i}/${n}</span></div>
+<div class="tkimg"><img alt="練習用的圖片" src="${p.img}"></div>
+<p class="tkq">用日文說說看：圖片裡有什麼？在做什麼？</p>
+<div class="tkh"><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkhint" type="button">提示詞</button></div><div class="tkchips" id="tkchips" hidden></div>
+<div class="tkin"><textarea id="tkt" lang="ja" rows="3" placeholder="${mic?'按右邊麥克風用日文說，或直接打字':'打字，或點鍵盤上的麥克風用說的'}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="你說的句子"></textarea>${mic?`<button class="tkmic" id="tkmic" type="button" aria-label="用日文說">${MICI}</button>`:''}</div><p class="prev" id="tkpart"></p>
+<div id="tkres"></div><button class="hwgo" id="tkdel" type="button">刪除這張圖</button>
+<div class="row hwrow"><button class="tg-btn tg-btn--outline" id="tknx" type="button"${n>1?'':' disabled'}>下一張</button><button class="tg-btn" id="tkck" type="button" style="margin-left:auto;--line-c:${MODE.talk}">對答案</button></div></div>`);
+ const ta=$('#tkt'),res=$('#tkres'),say2=t=>speak(t);
+ $('#tkb').onclick=()=>{talkClean();TALK.cur=null;talk()};
+ $('#tknx').onclick=()=>{TALK.cur=P[i%n].id;talkPractice()};
+ let dl=0;$('#tkdel').onclick=async e=>{if(!dl){dl=1;e.target.textContent='再按一次確定刪除';setTimeout(()=>{dl=0;if(e.target.isConnected)e.target.textContent='刪除這張圖'},3000);return}
+  try{if(TALK.col)await TALK.col.doc(p.id).delete()}catch(x){}TALK.mem=TALK.mem.filter(x=>x.id!==p.id);TALK.pics=P.filter(x=>x.id!==p.id);TALK.cur=null;talk()};
+ /* 提示詞：第一次按才請 Claude 看圖想（存起來，下次不用再等） */
+ const chips=$('#tkchips'),hb=$('#tkhint');
+ const drawChips=()=>{chips.innerHTML=(p.hints||[]).map(h=>`<button class="tkchip" type="button" data-s="${esc(h.k||h.j)}"><b lang="ja">${esc(h.j)}</b>${h.k&&h.k!==h.j?`<small lang="ja">${esc(h.k)}</small>`:''}<small>${esc(h.z)}</small></button>`).join('')+(p.scene?`<p class="tkscene">${esc(p.scene)}</p>`:'');
+  chips.querySelectorAll('.tkchip').forEach(b=>b.onclick=()=>say2(b.dataset.s))};
+ hb.onclick=async()=>{if(!chips.hidden){chips.hidden=true;hb.textContent='提示詞';return}
+  if(p.hints){chips.hidden=false;hb.textContent='收起提示詞';drawChips();return}
+  if(!can){chips.hidden=false;chips.innerHTML='<p class="mute">要在 Claude 裡開啟，才能讓 Claude 看圖想提示詞</p>';return}
+  hb.disabled=true;hb.textContent='Claude 看圖中…';
+  try{const r=await AI.json(`這是日語口說考試「看圖說句子」的練習圖片。學習者是日文初級（約 N4，學過基本的動詞、助詞和て形）。請看圖，給他幾個幫助他說出句子的提示詞：圖裡看得到的東西、人物、動作、地點、狀態，用初級單字。\n只回 JSON 物件，格式例如：{"scene":"一句繁體中文描述這張圖","hints":[{"j":"公園","k":"こうえん","z":"公園"},{"j":"走る","k":"はしる","z":"跑"}]}。hints 給 8 到 10 個，名詞和動詞都要有，j 是日文原形（常用漢字即可），k 是平假名讀音，z 是繁體中文意思。`,{images:dataBlob(p.img)});
+   const hs=(Array.isArray(r&&r.hints)?r.hints:[]).filter(h=>h&&h.j&&h.z).slice(0,12).map(h=>({j:String(h.j).slice(0,20),k:String(h.k||'').slice(0,30),z:String(h.z).slice(0,20)}));
+   if(!hs.length)throw {code:'invalid_json'};p.hints=hs;p.scene=String(r.scene||'').slice(0,80);
+   if(TALK.col)TALK.col.doc(p.id).update({hints:p.hints,scene:p.scene}).catch(()=>{});
+   chips.hidden=false;hb.textContent='收起提示詞';drawChips()}
+  catch(e){chips.hidden=false;chips.innerHTML=`<p class="mute">${({not_granted:'沒有允許使用 Claude',rate_limited:'Claude 現在太忙，等一下再試'})[e&&e.code]||'這次沒想出來，再按一次試試'}</p>`;hb.textContent='提示詞'}
+  hb.disabled=false};
+ /* 麥克風：Claude 的聽寫 → 瀏覽器語音辨識 → 都沒有就用鍵盤上的麥克風 */
+ const mb=$('#tkmic'),part=$('#tkpart');
+ if(mb&&TALK.dict){const d=TALK.dict;const add=t=>{ta.value=(ta.value+t).replace(/^\s+/,'')};
+  TALK.unsub.push(d.onFinal(e=>{add(e.text);part.textContent=''}),d.onPartial(e=>{part.textContent=e.text?'… '+e.text:''}),d.onState(e=>{mb.classList.toggle('on',e.state==='listening'||e.state==='starting')}));
+  mb.onclick=()=>{if(d.active()){d.stop().catch(()=>{});return}d.start({language:'ja'}).catch(e=>{part.textContent=({not_granted:'沒有允許麥克風，請打字',unavailable:'這裡沒辦法聽日文，請打字或用鍵盤的麥克風',rate_limited:'麥克風忙線中，等一下再按'})[e&&e.code]||''})}}
+ else if(mb){mb.onclick=()=>{if(TALK.rec){TALK.rec.stop();return}const r=new SRC(),base=ta.value;r.lang='ja-JP';r.interimResults=true;r.continuous=true;
+  r.onresult=e=>{let t='';for(let k=0;k<e.results.length;k++)t+=e.results[k][0].transcript;ta.value=base+t};
+  r.onend=()=>{TALK.rec=null;mb.classList.remove('on')};
+  r.onerror=e=>{part.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'沒有麥克風權限，請打字或用鍵盤的麥克風':''};
+  TALK.rec=r;mb.classList.add('on');try{r.start()}catch(x){TALK.rec=null;mb.classList.remove('on')}}}
+ /* 對答案 */
+ $('#tkck').onclick=async()=>{const txt=ta.value.trim();if(!txt){ta.classList.remove('no');void ta.offsetWidth;ta.classList.add('no');return}
+  if(!can){res.innerHTML='<p class="mute">要在 Claude 裡開啟，才能請 Claude 判斷對不對</p>';return}
+  talkClean();const b=$('#tkck');b.disabled=true;b.textContent='Claude 判斷中…';res.innerHTML='';
+  try{const r=await AI.json(`這是日語口說考試「看圖說句子」的練習。圖片是題目，學習者（日文初級，約 N4）看圖後說出下面這段日文，內容是語音辨識或打字的結果，所以請忽略標點符號、漢字或假名的寫法差異、以及明顯的辨識錯字。\n\n學習者說的：「${txt.slice(0,400)}」\n\n請判斷：1. 內容和圖片相符嗎（看到什麼、做什麼有沒有說對）？ 2. 文法、助詞、動詞變化、用字有沒有錯？ 3. 說法自然嗎？ 初級學習者說簡單的句子就夠，不要求高難度。\n只回 JSON 物件：{"level":"ok"、"almost" 或 "retry"（ok=內容和文法都對可以拿分；almost=意思通但有小錯或不自然；retry=和圖不符或錯太多）,"summary":"一句繁體中文總評","fixed":"修正後的日文（完全正確就原句照抄）","points":[{"t":"助詞／文法／用字／內容／自然度其中一類","m":"繁體中文說明哪裡錯、為什麼"}],"model":["適合這張圖的初級範例句，2 到 3 句，日文"]}。points 沒有問題就給空陣列。`,{images:dataBlob(p.img)});
+   const lv=['ok','almost','retry'].includes(r&&r.level)?r.level:'almost',pts=(Array.isArray(r&&r.points)?r.points:[]).slice(0,5),md=(Array.isArray(r&&r.model)?r.model:[]).slice(0,3);
+   const L={ok:['很好','var(--line-green)'],almost:['接近了','var(--line-yellow)'],retry:['再試一次','var(--line-red)']}[lv];
+   res.innerHTML=`<div class="tkr"><div class="tkv" style="--line-c:${L[1]}"><b>${L[0]}</b></div><p class="tks">${esc(String(r.summary||''))}</p>
+${r.fixed?`<div class="tkf"><button class="mini" type="button" data-say="${esc(String(r.fixed))}" aria-label="播放">${SPK}</button><div><small>${lv==='ok'?'你的句子':'比較好的說法'}</small><p lang="ja">${esc(String(r.fixed))}</p></div></div>`:''}
+${pts.length?`<ul class="tkp">${pts.map(x=>`<li><span class="cat">${esc(String(x.t||'說明'))}</span>${esc(String(x.m||''))}</li>`).join('')}</ul>`:''}
+${md.length?`<p class="tg-label">範例句</p>${md.map(m=>`<div class="tkf"><button class="mini" type="button" data-say="${esc(String(m))}" aria-label="播放">${SPK}</button><p lang="ja">${esc(String(m))}</p></div>`).join('')}`:''}</div>`;
+   res.querySelectorAll('[data-say]').forEach(x=>x.onclick=()=>say2(x.dataset.say));sfx(lv!=='retry');logDay('talk');res.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  catch(e){res.innerHTML=`<p class="mute">${({not_granted:'沒有允許使用 Claude，所以沒辦法判斷',rate_limited:'Claude 現在太忙，等一下再按一次',image_rejected:'這張圖 Claude 讀不到，換一張試試',invalid_json:'Claude 這次沒判斷好，再按一次試試'})[e&&e.code]||'現在沒辦法判斷，可以再按一次'}</p>`}
+  b.disabled=false;b.textContent='對答案'}}
 
 /* 每 5 個字一組：認字（看圖／聽音選）→ 配對 → 填空／拼字 → 打字／聽寫，題型輪流不連續 */
 function buildLearnQ(batch){const q=[],REC=['pic2word','audio2zh','audio2pic'];let r=0,p=0;
@@ -1811,9 +1930,9 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
  ro=new ResizeObserver(draw);ro.observe(s)}
 
 /* ---------- 路由與事件 ---------- */
-const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,import:importer};
+const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,talk,import:importer};
 const TABOF=v=>v==='home'?'home':v==='settings'?'settings':['books','words','import'].includes(v)?'books':'study';
-function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
+function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';talkClean();if(h!=='talk')TALK.cur=null;if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
  setTab(TABOF(v));
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
