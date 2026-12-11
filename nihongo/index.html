@@ -1847,7 +1847,7 @@ async function drawIcons(list){if(!AI||ICO.busy)return;list=list.filter(w=>S.cus
 /* ---------- AI 匯入 ---------- */
 const IMP={mode:'photo',files:[],text:'',items:null,target:null,busy:null};
 let AI=null,AIimg=null;
-(async()=>{try{if(!window.claude)return;AI=await claude.use('sample');if(AI){const l=await AI.limits().catch(()=>null);AIimg=l&&l.images||null}}catch(e){AI=null}if(location.hash==='#import')importer()})();
+(async()=>{try{if(!window.claude)return;AI=await claude.use('sample');if(AI){const raw=AI,M={model:'claude-opus-5-5',modelTier:'complex'};AI=(i,o)=>raw(i,{...M,...o});AI.json=(i,o)=>raw.json(i,{...M,...o});AI.limits=()=>raw.limits();const l=await AI.limits().catch(()=>null);AIimg=l&&l.images||null}}catch(e){AI=null}if(location.hash==='#import')importer()})();
 const ICONRULE=`圖示規則（s 欄位）：瑞士國際主義風格的粗線條象形圖示，像車站指標。畫布 64×64，四周留 6 的邊。預設是粗線（線寬 5、圓頭），只能用 path、circle、rect、line、polyline、polygon、ellipse，2 到 8 個圖形，不要文字、不要漸層、不要 transform。要塗滿就加 fill="currentColor"；要在塗滿的形狀上挖出底色就用 fill="paper" 或 stroke="paper"。簡單、一眼看得懂、不要細節。
 參考：
 建築物 <rect x="16" y="6" width="32" height="50"/><path d="M16 18.5h32M16 31h32M16 43.5h32M6 56h52"/>
