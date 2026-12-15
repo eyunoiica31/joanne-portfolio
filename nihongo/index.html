@@ -1001,6 +1001,22 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpbank::after{content:'按住選項拖到空格，或點空格再點選項';flex-basis:100%;font:var(--type-micro);color:var(--ink-muted)}
 .cpbank{gap:6px;padding:var(--space-2) var(--space-3)}
 .cpopt{min-height:38px;padding:0 var(--space-3)}
+.cpbody{flex:1;min-width:0}
+.cpex{margin-top:var(--space-2);padding-top:var(--space-3);border-top:var(--stroke-hairline) solid var(--hairline);display:flex;flex-direction:column;gap:6px}
+.cpex p{margin:0}
+.cptr{font:var(--type-body);color:var(--ink)}
+.cpln{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:var(--type-body);color:var(--ink-muted)}
+.cpln small{font:var(--type-micro);color:var(--ink-muted)}
+.cpln s{color:var(--line-red);text-decoration-thickness:2px}
+.cpt{padding:2px 10px;border-radius:var(--radius-pill);font:var(--type-body-strong);font-family:var(--font-jp)}
+.cpt.ok{background:var(--line-green);color:var(--on-line)}
+.cpt.no{background:none;border:var(--stroke-rule) solid var(--line-red);color:var(--line-red);text-decoration:line-through;text-decoration-thickness:2px}
+.cpwhy{font:var(--type-body);color:var(--ink-muted);line-height:1.6}
+.cpgl{margin-top:var(--space-4);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--surface-raised)}
+.cpgl dl{margin:var(--space-3) 0 0;display:grid;grid-template-columns:1fr;gap:var(--space-2)}
+.cpgl dl div{display:flex;align-items:baseline;gap:var(--space-3)}
+.cpgl dt{flex:none;min-width:7.5em;font:var(--type-body-strong);font-family:var(--font-jp);color:var(--ink)}
+.cpgl dd{margin:0;font:var(--type-body);color:var(--ink-muted)}
 </style>
 </head>
 <body>
@@ -2316,7 +2332,7 @@ function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(b
 <p class="cpins" lang="ja">${esc(b.ins)}</p>
 ${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div>`}
 <ol class="cpqs">${b.qs.map((q,i)=>{const ps=parts(q.s);let k=0;
-  return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p></li>`}).join('')}</ol>
+  return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><div class="cpbody"><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p>${st.done?cpExplain(b,i,st.fill[i]):''}</div></li>`}).join('')}</ol>
 <div id="cpres"></div>
 <div class="row hwrow">${st.done?`<button class="tg-btn tg-btn--outline" id="cpre" type="button">再做一次</button>${nb?`<button class="tg-btn" id="cpnx" type="button" style="margin-left:auto">下一組</button>`:`<button class="tg-btn" id="cpend" type="button" style="margin-left:auto">完成</button>`}`:`<button class="tg-btn tg-btn--outline" id="cpclr" type="button"${filled?'':' disabled'}>清除</button><button class="tg-btn" id="cpck" type="button" style="margin-left:auto"${filled===tot?'':' disabled'}>對答案</button>`}</div></div>`);
   wire()};
@@ -2338,7 +2354,7 @@ ${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.m
   const ck=$('#cpck');if(ck)ck.onclick=()=>{st.done=true;let ok=0;
    b.qs.forEach((q,i)=>{if(P)q.a.forEach((a,k)=>{if(cpNorm(st.fill[i][k])===a)ok++});else if(st.fill[i]===q.a)ok++});
    S.comp=S.comp||{};S.comp[b.id]={last:ok,tot,best:Math.max(ok,(S.comp[b.id]||{}).best||0),ts:Date.now()};save();sfx(ok===tot);draw();
-   $('#cpres').innerHTML=`<div class="cpsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了！':b.t==='c'?'紅色是你選的，綠色是正確答案（已改成句子裡要用的形）':'紅色是你填的，綠色是正確答案'}</span></div>`;
+   const ex=CP_EX[b.id]||{};$('#cpres').innerHTML=`<div class="cpsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了！':'錯的句子下面有中文翻譯和解說'}</span></div>${ex.zh?`<div class="cpgl"><p class="tg-label">選項的中文</p><dl>${b.opts.map(o=>`<div><dt lang="ja">${esc(o)}</dt><dd>${esc(ex.zh[o]||'')}</dd></div>`).join('')}</dl></div>`:''}`;
    $('#cpres').scrollIntoView({block:'nearest'})};
   const cl=$('#cpclr');if(cl)cl.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;draw()};
   const re=$('#cpre');if(re)re.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;st.done=false;st.drawn=0;draw();scrollTo(0,0)};
@@ -2358,6 +2374,68 @@ function cpDrag(el,word,from,drop){el.addEventListener('pointerdown',e=>{if(e.bu
   if(ev.type==='pointercancel')return;const t=target(ev.clientX,ev.clientY);if(t)drop(+t.dataset.b,word);else if(from!=null)drop(null,word)};
  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
 }
+/* 作文練習的中文解說：zh＝選項的中文；q＝每句［中文翻譯, 為什麼］（助詞題的「為什麼」每個空格一條） */
+const CP_EX={
+ 'a-w':{zh:{'実写':'真人版','シーン':'場景、一幕','トトロ':'龍貓','ストイック':'自律、對自己很嚴格','キャラクター':'角色','剣士':'劍士','悪者':'壞人、反派','思い':'心意、想法','とうもろこし':'玉米'},q:[
+  ['他為了目標每天持續嚴格的訓練，是非常自律的人。','「とても（　）な人」要放能加「な」形容人的詞；每天嚴格訓練的人就是 ストイック（自律）。'],
+  ['電影最後的那一幕，不管看幾次都會感動到哭。','「映画の最後の～」說的是電影裡的某個畫面，所以是 シーン（場景）。'],
+  ['這部漫畫裡出現很多有個性又有魅力的角色。','「登場する」（登場）的是故事裡的人物，所以是 キャラクター（角色）。'],
+  ['他為了成為世界第一的劍士，用三把刀拚命戰鬥。','用刀戰鬥、想當世界第一的人，是 剣士（劍士）。'],
+  ['聽說喜歡的動畫要拍成真人版日劇，很在意誰會來演。','動畫變成「～ドラマ」，又提到配役（選角），所以是 実写（真人版）。'],
+  ['故事裡也會出現可怕的壞人，但主角們會勇敢地對抗。','「恐ろしい」（可怕的），又是主角要「立ち向かう」（對抗）的對象，所以是 悪者（壞人）。'],
+  ['下雨天在公車站等車的時候，旁邊說不定站著龍貓。','雨天在公車站等車是《龍貓》的經典場景，所以是 トトロ。'],
+  ['從拚命畫出的畫裡，傳達出孩子們純真的心意，讓人很感動。','「純粋な～が伝わってくる」（純真的～傳達出來）要放心情類的詞，所以是 思い（心意）。'],
+  ['札幌的玉米很好吃，所以很有名。','「おいしい」說的是食物，北海道的名產是 とうもろこし（玉米）。']]},
+ 'a-c':{zh:{'グッとくる':'很感動、打動人心','ハマる':'迷上、沉迷','弱る':'變虛弱','憧れる':'嚮往、崇拜','向かいます':'前往','積む':'累積（經驗）'},q:[
+  ['最近也迷上了看日本的老動畫。太好看了，放假的日子會一直看。','「～にハマる」是迷上～；後面接「います」要用て形：ハマる → ハマって。'],
+  ['畢業典禮上老師最後說的話，真的很打動我。','被一句話感動是 グッとくる；接「ました」用ます形：くる → き，所以是 グッとき。'],
+  ['我嚮往像他那樣活躍於全世界的人，每天都努力讀書。','「人に憧れる」是嚮往某人；後面接「て」：憧れる → 憧れ（て）。'],
+  ['我現在正要去車站，大約再 10 分鐘會到。','「駅へ」表示方向，所以是 向かう（前往）；接「ます」：向かい（ます）。'],
+  ['最近很忙都沒有休息，身體變得有點虛弱。','「体が弱る」是身體變差；接「しまいました」要用て形：弱る → 弱って。'],
+  ['將來想先在日本累積經驗，再回自己的國家開公司。','「経験を積む」是累積經驗；「～てから」用て形：積む → 積んで（む 變 んで）。']]},
+ 'a-p':{q:[
+  ['小梅變成了迷路的小孩。',['「名詞＋になる」是「變成～」，所以用 に。']],
+  ['動畫裡，小梅和小月跟龍貓一起搭了貓公車。',['「トトロと」是「和龍貓一起」，表示一起做事的對象用 と。','「乗り物に乗る」搭交通工具，交通工具後面用 に。']],
+  ['這是部不管看幾次都很好看的電影，每年一到夏天就會想看這部電影。',['「名詞＋で」把兩句連起來（是～，而且～），所以用 で。','「～と」是「一～就～」，表示每次一到夏天自然就會想看。']]]},
+ 'b-w':{zh:{'あんこ':'紅豆餡','和菓子':'日式點心','饅頭':'日式饅頭（包餡的點心）'},q:[
+  ['日本傳統的點心叫做和菓子，西洋的點心叫做洋菓子。','和後面的「洋菓子」（西洋點心）相對，日本的就是 和菓子。'],
+  ['日本的饅頭和中國、台灣的「饅頭」寫一樣的漢字，卻是完全不同的食物。','和「マントウ」寫一樣的漢字，所以是 饅頭。'],
+  ['紅豆餡是把紅豆等豆類加砂糖熬煮成泥狀，是和菓子的基本食材。','豆子加糖煮成泥，就是 あんこ（紅豆餡）。']]},
+ 'b-c':{zh:{'干す':'曬、晾（衣服）','飽きる':'膩、厭倦','リラックスする':'放鬆','くすっと笑う':'噗哧一笑','かける':'播放（音樂、廣播）','休める':'讓（身體）休息'},q:[
+  ['做瑜珈可以讓人放鬆。','「～ことができる」前面用辭書形，所以直接放 リラックスする。'],
+  ['老師開了個玩笑，學生們噗哧笑了出來。','聽到玩笑是 くすっと笑う；接「た」：笑う → 笑った，所以填 くすっと笑っ。'],
+  ['皮克敏很好玩，所以玩很久也不會膩。','「長時間やっても～ない」是玩再久也不會～，所以是 飽きる；接「ない」：飽き（ない）。'],
+  ['一邊開著收音機，一邊做家事。','「ラジオをかける」是開廣播；「～ながら」用ます形：かけ（ながら）。'],
+  ['最近很忙，不過終於在星期天好好休息了。','「休める」是讓身體休息；「きちんと休めた」：休め（た）。'],
+  ['梅雨季來了，洗好的衣服一直沒辦法晾在外面。','「洗濯物を干す」是晾衣服；「なかなか～ない」用可能形否定：干す → 干せる → 干せ（ない）。']]},
+ 'b-p':{q:[
+  ['鯛魚燒是魚的形狀。',['「名詞＋の＋形」是「～的形狀」，所以用 の。']],
+  ['長時間看手機的話，眼睛會累。',['「目が疲れる」是眼睛累，說是誰（什麼）累了用 が。']],
+  ['非常獨特，我覺得很好。',['な形容詞「ユニーク」接下一句要用 で（很獨特，而且很好）。']]]},
+ 'c-w':{zh:{'桃の花':'桃花','あだ名':'綽號、外號','世代':'世代','全く':'完全（不）','のびのび':'自由自在、無拘無束','ハノイ':'河內（越南首都）'},q:[
+  ['我哥哥因為工作，住在越南的河內。','「ベトナムの～に住む」要放越南的地名，所以是 ハノイ。'],
+  ['昨天非常忙，完全沒有睡覺的時間。','後面是否定「ありませんでした」，「全く～ない」是完全不～。'],
+  ['春天一到，院子裡開了漂亮的桃花。','「咲きました」（開了）要放花，所以是 桃の花。'],
+  ['《哆啦A夢》裡剛田武的綽號是胖虎。','ジャイアン（胖虎）不是本名，是他的外號，所以是 あだ名。'],
+  ['日本的「Z 世代」一般是指 1995 年到 2012 年左右出生的年輕人。','說某個年份出生的年輕人，是「Z 世代」的 世代。'],
+  ['這所學校的學生們都自由自在地學習。','「～と勉強する」形容學習的樣子，所以是 のびのび（と）。']]},
+ 'd-c':{zh:{'付ける':'取（名字）、加上','込める':'灌注（心意）','広げる':'攤開、展開','気に入る':'喜歡、中意','飾る':'裝飾、擺飾'},q:[
+  ['為了派對，在房間裡擺了漂亮的花。','「花を飾る」是用花裝飾；接「ました」：飾る → 飾り（ました）。'],
+  ['懷著「謝謝」的心意寫了一封信。','「気持ちを込める」是灌注心意；接「て」：込める → 込め（て）。'],
+  ['很喜歡這件藍色襯衫，所以決定買了。','「～が気に入る」是喜歡～；已經喜歡上了，用過去式：気に入った（ので）。'],
+  ['在桌上攤開大地圖，擬定旅行計畫。','「地図を広げる」是攤開地圖；接「て」：広げる → 広げ（て）。'],
+  ['老爺爺和老奶奶給那個嬰兒取了「桃太郎」這個名字。','「名前を付ける」是取名字；接「ました」：付ける → 付け（ました）。']]},
+ 'd-p':{q:[
+  ['在 IG 上看到的可愛包包，讓我一直很在意。',['「気になる」是在意，固定說法用 に。']],
+  ['我名字的「Hoa」在日文是「花」的意思。',['「日本語で」是用日文（說），表示用什麼語言用 で。']],
+  ['我也和父母一樣，非常喜歡花。',['「私も」是我也，用 も。','「～と同じ」是和～一樣，用 と。']]]}};
+
+/* 答錯的句子下面：中文翻譯、正確答案和你的答案的意思、為什麼 */
+function cpExplain(b,i,v){const ex=CP_EX[b.id],q=b.qs[i];if(!ex||!ex.q[i])return'';const[tr,why]=ex.q[i];
+ if(b.t==='p'){const bad=q.a.map((a,k)=>({a,k,v:v[k]})).filter(x=>cpNorm(x.v)!==x.a);if(!bad.length)return'';
+  return `<div class="cpex"><p class="cptr">${esc(tr)}</p>${bad.map(x=>`<p class="cpln"><span class="cpt ok" lang="ja">${esc(x.a)}</span>${q.a.length>1?`<small>第 ${x.k+1} 格</small>`:''}${x.v&&x.v.trim()?`<small>你填的是 <s lang="ja">${esc(x.v.trim())}</s></small>`:''}</p><p class="cpwhy">${esc(why[x.k]||'')}</p>`).join('')}</div>`}
+ if(v===q.a)return'';const zh=ex.zh||{};
+ return `<div class="cpex"><p class="cptr">${esc(tr)}</p><p class="cpln"><span class="cpt ok" lang="ja">${esc(b.t==='c'?q.f:q.a)}</span><span>${esc(b.t==='c'&&q.f!==q.a?q.a+'：':'')}${esc(zh[q.a]||'')}</span></p>${v?`<p class="cpln"><span class="cpt no" lang="ja">${esc(v)}</span><span>${esc(zh[v]||'')}</span></p>`:''}<p class="cpwhy">${esc(why)}</p></div>`}
 const cpRender=(st,h)=>{if(!st.drawn){st.drawn=1;return render(h)}const y=scrollY;main.innerHTML=h;scrollTo(0,y)};
 const cpNorm=v=>String(v||'').trim().replace(/[\s（）()　]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 
