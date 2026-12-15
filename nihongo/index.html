@@ -985,8 +985,8 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpbl{display:inline-flex;align-items:center;justify-content:center;min-width:4.5em;min-height:34px;margin:0 3px;padding:0 10px;border-radius:var(--radius-pill);border:var(--stroke-rule) dashed var(--ink-muted);background:none;color:var(--ink);font:var(--type-body-strong);font-family:var(--font-jp);vertical-align:middle;cursor:pointer;line-height:1.3}
 .cpbl.sel{border-style:solid;border-color:var(--line-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--line-c) 35%,transparent)}
 .cpbl.fill{border-style:solid;border-color:var(--ink);background:var(--ground)}
-.cpbl.ok{border:0;background:var(--line-green);color:var(--on-line);cursor:default}
-.cpbl.no{border:0;gap:6px;background:var(--ground);cursor:default}
+.cpbl.ok{border:var(--stroke-rule) solid var(--line-green);background:none;color:var(--line-green);cursor:default}
+.cpbl.no{border:var(--stroke-rule) solid var(--line-red);gap:6px;background:none;cursor:default}
 .cpbl del{color:var(--line-red);text-decoration-thickness:2px}
 .cpbl ins{color:var(--line-green);text-decoration:none}
 .cpin{width:3.2em;min-height:34px;margin:0 3px;padding:0 6px;border-radius:var(--radius-sm,10px);border:var(--stroke-rule) solid var(--ink-muted);background:var(--ground);color:var(--ink);font:var(--type-body-strong);font-family:var(--font-jp);text-align:center;vertical-align:middle}
@@ -1018,8 +1018,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpgl dt{flex:none;min-width:7.5em;font:var(--type-body-strong);font-family:var(--font-jp);color:var(--ink)}
 .cpgl dd{margin:0;font:var(--type-body);color:var(--ink-muted)}
 .cpopt:not(:disabled),.cpbl.fill{touch-action:manipulation;-webkit-touch-callout:none}
-.stage.cp{margin-left:calc(-1*var(--space-3));margin-right:calc(-1*var(--space-3));padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-.stage.cp .prog,.stage.cp .tktop,.stage.cp .cpins{margin-left:var(--space-3);margin-right:var(--space-3)}
+.stage.cp{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .cpbank{margin:0 0 var(--space-3);gap:6px;padding:var(--space-2)}
 .cpopt{min-height:34px;padding:0 12px;font-size:15px}
 .cpbank::after{content:'按住選項一下再拖到空格，或點空格再點選項';font-size:11px}
@@ -1029,6 +1028,24 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpbankw::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--ground),transparent);pointer-events:none}
 .cpbankw .cpbank{position:static;margin:0;padding:12px 12px 10px;gap:8px;box-shadow:none;border-radius:var(--radius-lg)}
 .cpbankw .cpbank::after{margin-top:2px;padding-left:4px;line-height:1.4}
+/* 統一：卡片 radius-lg＋內距 24；tag 只用線不填色；選項區不加底框 */
+.tkth--t{padding:var(--space-5);gap:var(--space-2);min-height:0}
+.tkthp{margin-top:0}
+.tkthk,.tktitle,.cpth .cpk,.tkth--t.sim .tkthk{background:none;border:1.5px solid currentColor;padding:1px 10px;line-height:1.5}
+.tkthk{color:var(--line-red)}
+.cpth .cpk{color:var(--line-c)}
+.tktitle{color:var(--ink-muted)}
+.tkthn{background:none;border:1.5px solid currentColor;color:var(--ink-muted);padding:1px 10px;line-height:1.5}
+.cpbot{margin-top:var(--space-2)}
+.cpbankw{padding:var(--space-2) 0 var(--space-3)}
+.cpbankw .cpbank{background:none;padding:0;border-radius:0;gap:var(--space-2)}
+.cpbankw .cpbank::after{padding-left:0;margin-top:var(--space-1)}
+.cpq{border-radius:var(--radius-lg);padding:var(--space-4) var(--space-5);gap:var(--space-2)}
+.cpno{min-width:0;text-align:left}
+.cpsum,.cpgl{border-radius:var(--radius-lg);padding:var(--space-4) var(--space-5)}
+.cpin{border-radius:var(--radius-pill)}
+.cpt.ok{background:none;border:1.5px solid var(--line-green);color:var(--line-green)}
+.cpt.no{border-width:1.5px}
 </style>
 </head>
 <body>
@@ -2328,7 +2345,7 @@ const cpTot=b=>b.t==='p'?b.qs.reduce((n,q)=>n+q.a.length,0):b.qs.length;
 const CP={cur:null};
 function comp(){if(CP.cur)return compPractice();
  const R=S.comp||{};
- const card=b=>{const r=R[b.id],n=cpTot(b),sample=b.t==='p'?b.qs[0].s.replace(/（）/g,'（　）').slice(0,16)+'…':b.opts.slice(0,3).join('・')+(b.opts.length>3?'…':'');
+ const card=b=>{const r=R[b.id],n=cpTot(b),sample=b.t==='p'?b.qs[0].s.replace(/（）/g,'（　）'):b.opts.slice(0,4).join('・');
   return `<button class="tkth tkth--t cpth" type="button" data-id="${b.id}" style="--line-c:${CP_C2[b.t]}"><span class="tkthk cpk">${CP_T[b.t]}</span><b class="tkthp" lang="ja">${esc(sample)}</b><small class="tkthz">${b.t==='p'?'自己打字填入助詞':'點空格，再點選項配對'}</small><span class="cpbot">${r?`<span class="cpbest${r.best===r.tot?' full':''}">上次 ${r.last}/${r.tot}</span>`:'<span></span>'}<span class="tkthn">${n} 題</span></span></button>`};
  render(`${hdr('作文練習','單字・變化形・助詞')}
 ${COMP.map(u=>`<p class="tg-label tksec" lang="ja">${esc(u.u)}</p><div class="tkgrid stag">${u.bs.map(b=>card(Object.assign({u:u.u},b))).join('')}</div>`).join('')}`);
