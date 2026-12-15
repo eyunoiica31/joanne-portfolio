@@ -1046,6 +1046,9 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpin{border-radius:var(--radius-pill)}
 .cpt.ok{background:none;border:1.5px solid var(--line-green);color:var(--line-green)}
 .cpt.no{border-width:1.5px}
+.cpbank::after{content:none;display:none}
+.cptags{display:flex;flex-wrap:wrap;gap:6px}
+.cptg{border:1.5px solid var(--ink-muted);border-radius:var(--radius-pill);padding:1px 10px;font:var(--type-micro);font-family:var(--font-jp);font-weight:700;color:var(--ink);line-height:1.6}
 </style>
 </head>
 <body>
@@ -2304,7 +2307,7 @@ const COMP=[
    {s:'メイは迷子（）なった。',a:['に']},
    {s:'アニメの中でメイとサツキはトトロ（）猫バス（）乗った。',a:['と','に']},
    {s:'何度見ても面白い映画（）、毎年夏になる（）この映画が見たくなります。',a:['で','と']}]}]},
- {u:'和菓子・生活',bs:[
+ {u:'和菓子と生活',bs:[
   {id:'b-w',t:'w',ins:CP_W,opts:['あんこ','和菓子','饅頭'],qs:[
    {s:'日本の伝統的な御菓子を（）と言う。西洋の御菓子を洋菓子と言う。',a:'和菓子'},
    {s:'日本の（）と、中国や台湾の「マントウ」は、同じ漢字を書きますが全く違う食べ物です。',a:'饅頭'},
@@ -2345,9 +2348,9 @@ const cpTot=b=>b.t==='p'?b.qs.reduce((n,q)=>n+q.a.length,0):b.qs.length;
 const CP={cur:null};
 function comp(){if(CP.cur)return compPractice();
  const R=S.comp||{};
- const card=b=>{const r=R[b.id],n=cpTot(b),sample=b.t==='p'?b.qs[0].s.replace(/（）/g,'（　）'):b.opts.slice(0,4).join('・');
-  return `<button class="tkth tkth--t cpth" type="button" data-id="${b.id}" style="--line-c:${CP_C2[b.t]}"><span class="tkthk cpk">${CP_T[b.t]}</span><b class="tkthp" lang="ja">${esc(sample)}</b><small class="tkthz">${b.t==='p'?'自己打字填入助詞':'點空格，再點選項配對'}</small><span class="cpbot">${r?`<span class="cpbest${r.best===r.tot?' full':''}">上次 ${r.last}/${r.tot}</span>`:'<span></span>'}<span class="tkthn">${n} 題</span></span></button>`};
- render(`${hdr('作文練習','單字・變化形・助詞')}
+ const card=b=>{const r=R[b.id],n=cpTot(b),sample=b.t==='p'?`<b class="tkthp" lang="ja">${esc(b.qs[0].s.replace(/（）/g,'（　）'))}</b>`:`<span class="cptags" lang="ja">${b.opts.slice(0,4).map(o=>`<span class="cptg">${esc(o)}</span>`).join('')}</span>`;
+  return `<button class="tkth tkth--t cpth" type="button" data-id="${b.id}" style="--line-c:${CP_C2[b.t]}"><span class="tkthk cpk">${CP_T[b.t]}</span>${sample}<span class="cpbot">${r?`<span class="cpbest${r.best===r.tot?' full':''}">上次 ${r.last}/${r.tot}</span>`:'<span></span>'}<span class="tkthn">${n} 題</span></span></button>`};
+ render(`${hdr('作文練習')}
 ${COMP.map(u=>`<p class="tg-label tksec" lang="ja">${esc(u.u)}</p><div class="tkgrid stag">${u.bs.map(b=>card(Object.assign({u:u.u},b))).join('')}</div>`).join('')}`);
  main.querySelectorAll('.cpth').forEach(x=>x.onclick=()=>{CP.cur=x.dataset.id;compPractice()})}
 const CP_C2={w:'var(--line-sky)',c:'var(--line-violet)',p:'var(--line-orange)'};
@@ -2357,7 +2360,7 @@ function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(b
  const parts=s=>s.split('（）');
  const draw=()=>{const filled=P?st.fill.flat().filter(x=>x.trim()).length:st.fill.filter(x=>x!=null).length;
   cpRender(st,`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
-<div class="tktop"><span class="tktitle" lang="ja">${esc(b.u)}・${CP_T[b.t]}</span></div>
+<div class="tktop"><span class="cptags"><span class="tktitle" lang="ja">${esc(b.u)}</span><span class="tktitle">${CP_T[b.t]}</span></span></div>
 <p class="cpins" lang="ja">${esc(b.ins)}</p>
 ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div></div>`}
 <ol class="cpqs">${b.qs.map((q,i)=>{const ps=parts(q.s);let k=0;
