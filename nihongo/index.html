@@ -966,6 +966,34 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .tkart{display:block;min-height:0}
 .tkart img,.tkart--s img{width:100%;height:auto;max-height:none;object-fit:fill}
 .tkart.wait{min-height:120px;display:grid;place-items:center}
+/* 作文練習 */
+.cpth{min-height:132px}
+.cpth .cpk{background:var(--line-c);color:var(--on-line)}
+.cpbot{margin-top:auto;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.cpbot .tkthn{margin:0}
+.cpbest{font:var(--type-micro);color:var(--ink-muted);font-weight:700}
+.cpbest.full{color:var(--line-green)}
+.cpins{font:var(--type-body);font-family:var(--font-jp);color:var(--ink-muted);margin:0 0 var(--space-3)}
+.cpbank{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-3);margin:0 calc(-1*var(--space-2)) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-raised);box-shadow:0 8px 16px -12px rgba(0,0,0,.6)}
+.cpopt{min-height:44px;padding:0 var(--space-4);border-radius:var(--radius-pill);border:var(--stroke-rule) solid var(--ink);background:var(--ground);color:var(--ink);font:var(--type-body-strong);font-family:var(--font-jp);cursor:pointer;transition:opacity .2s,background .2s}
+.cpopt:active{background:var(--ink);color:var(--surface)}
+.cpopt.used,.cpopt:disabled{opacity:.3;cursor:default}
+.cpqs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-3)}
+.cpq{display:flex;gap:var(--space-2);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-raised)}
+.cpno{flex:none;font:var(--type-body-strong);color:var(--ink-muted);min-width:1.6em}
+.cps{margin:0;font:var(--type-body);font-family:var(--font-jp);line-height:2.1;color:var(--ink)}
+.cpbl{display:inline-flex;align-items:center;justify-content:center;min-width:4.5em;min-height:34px;margin:0 3px;padding:0 10px;border-radius:var(--radius-pill);border:var(--stroke-rule) dashed var(--ink-muted);background:none;color:var(--ink);font:var(--type-body-strong);font-family:var(--font-jp);vertical-align:middle;cursor:pointer;line-height:1.3}
+.cpbl.sel{border-style:solid;border-color:var(--line-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--line-c) 35%,transparent)}
+.cpbl.fill{border-style:solid;border-color:var(--ink);background:var(--ground)}
+.cpbl.ok{border:0;background:var(--line-green);color:var(--on-line);cursor:default}
+.cpbl.no{border:0;gap:6px;background:var(--ground);cursor:default}
+.cpbl del{color:var(--line-red);text-decoration-thickness:2px}
+.cpbl ins{color:var(--line-green);text-decoration:none}
+.cpin{width:3.2em;min-height:34px;margin:0 3px;padding:0 6px;border-radius:var(--radius-sm,10px);border:var(--stroke-rule) solid var(--ink-muted);background:var(--ground);color:var(--ink);font:var(--type-body-strong);font-family:var(--font-jp);text-align:center;vertical-align:middle}
+.cpin:focus{outline:none;border-color:var(--line-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--line-c) 35%,transparent)}
+.cpsum{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-raised);font:var(--type-body);color:var(--ink-muted)}
+.cpsum b{font:var(--type-title-2);color:var(--ink)}
+.cpsum.full b{color:var(--line-green)}
 </style>
 </head>
 <body>
@@ -1439,7 +1467,7 @@ const ARR=I('<path d="M7 17 17 7M8 7h9v9"/>'),LEFT=I('<path d="M19 12H5M11 6l-6 
 
 /* ---------- 共用元件 ---------- */
 const tc=w=>`background:${w.col};--t:${w.col};--line-c:${w.col}`;
-const MODE={learn:'var(--line-yellow)',review:'var(--line-green)',cards:'var(--line-pink)',dictation:'var(--line-orange)',listen:'var(--line-blue)',stats:'var(--line-violet)',talk:'var(--line-red)'};
+const MODE={learn:'var(--line-yellow)',review:'var(--line-green)',cards:'var(--line-pink)',dictation:'var(--line-orange)',listen:'var(--line-blue)',stats:'var(--line-violet)',talk:'var(--line-red)',comp:'var(--line-sky)'};
 const curBook=()=>S.set.deck==='all'?'全部單字':deckName(S.set.deck);
 /* Screen Header: two-tone title, one disc at most, label under it */
 const hdr=(a,b,right='',lab='')=>`<header class="tg-header"><h1>${a}${b?`<span>${b}</span>`:''}</h1>${right}</header>${lab?`<p class="lab tg-label">${lab}</p>`:''}`;
@@ -1595,7 +1623,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
  const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
 
 function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.filter(isDue).length;
- const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen],['看圖說話','#talk','',MODE.talk]];
+ const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen],['看圖說話','#talk','',MODE.talk],['作文練習','#comp','',MODE.comp]];
  render(`${hdr('學習',esc(curBook()),`<div class="hdrr"><a class="tg-btn tg-btn--sm tg-btn--outline swbk" href="#books">換單字本</a><a class="stbtn" href="#stats" aria-label="記憶曲線" style="--line-c:${MODE.stats}">${I('<path d="M3 4v16h18"/><path d="M6 8c3 0 4 8 7 8s3-5 7-5"/>')}</a></div>`)}
 <ul class="tg-index menu stag">${items.map((m,i)=>`<li><a href="${m[1]}"><span class="tg-bullet" style="--line-c:${m[3]}">0${i+1}</span><span class="t lb">${m[0]}</span><span class="ct num">${m[2]}</span>${CHEV}</a></li>`).join('')}</ul>`)}
 
@@ -2199,10 +2227,122 @@ function stats(){const ws=deckWords(),L=ws.filter(seen),now=Date.now(),avg=L.len
   s.innerHTML=g;if(!calm())s.querySelectorAll('.ln').forEach(p=>{if(p.getAttribute('stroke-dasharray'))return;p.style.strokeDasharray='1';p.style.strokeDashoffset='1';p.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1100,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})})};
  ro=new ResizeObserver(draw);ro.observe(s)}
 
+/* ---------- 作文練習：老師的作文造句考卷（單字配對・變化形配對・助詞填空） ---------- */
+const CP_W='選択肢の中から適切な単語を選んで記入しなさい。',CP_C='（　）に入れる言葉を選んで書いてください。必要なら形を変えて書いてください。',CP_P='適当な助詞を入れなさい。';
+const COMP=[
+ {u:'アニメ',bs:[
+  {id:'a-w',t:'w',ins:CP_W,opts:['実写','シーン','トトロ','ストイック','キャラクター','剣士','悪者','思い','とうもろこし'],qs:[
+   {s:'彼は目標のために毎日厳しいトレーニングを続ける、とても（）な人だ。',a:'ストイック'},
+   {s:'映画の最後の（）は、何度見ても感動して泣いてしまう。',a:'シーン'},
+   {s:'このマンガには、個性的で魅力的な（）がたくさん登場する。',a:'キャラクター'},
+   {s:'彼は世界一の（）になるために、三本の刀を使って必死に戦っている。',a:'剣士'},
+   {s:'好きなアニメが（）ドラマになると聞いて、配役が誰になるのか気になっている。',a:'実写'},
+   {s:'物語の中には恐ろしい（）も出てくるが、主人公たちが勇気を持って立ち向かう。',a:'悪者'},
+   {s:'雨の日にバス停で待っていたら、隣に（）が立っているかもしれない。',a:'トトロ'},
+   {s:'必死で描いた絵から、子供たちの純粋な（）が伝わってきて、感動しました。',a:'思い'},
+   {s:'札幌の（）はおいしいので、有名だ。',a:'とうもろこし'}]},
+  {id:'a-c',t:'c',ins:CP_C,opts:['グッとくる','ハマる','弱る','憧れる','向かいます','積む'],qs:[
+   {s:'最近、日本の古いアニメを見ることにも（）います。面白すぎて、休みの日はずっと見てしまいます。',a:'ハマる',f:'ハマって'},
+   {s:'卒業式で先生が言った最後の言葉は、本当に（）ました。',a:'グッとくる',f:'グッとき'},
+   {s:'私は世界中で活躍している彼のような人に（）て、毎日勉強を頑張っています。',a:'憧れる',f:'憧れ'},
+   {s:'今から駅へ（）ます。あと10分くらいで到着する予定です。',a:'向かいます',f:'向かい'},
+   {s:'最近はとても忙しくて休みがないので、体が少し（）しまいました。',a:'弱る',f:'弱って'},
+   {s:'将来、日本で経験を（）から、自分の国で会社を作りたいです。',a:'積む',f:'積んで'}]},
+  {id:'a-p',t:'p',ins:CP_P,qs:[
+   {s:'メイは迷子（）なった。',a:['に']},
+   {s:'アニメの中でメイとサツキはトトロ（）猫バス（）乗った。',a:['と','に']},
+   {s:'何度見ても面白い映画（）、毎年夏になる（）この映画が見たくなります。',a:['で','と']}]}]},
+ {u:'和菓子・生活',bs:[
+  {id:'b-w',t:'w',ins:CP_W,opts:['あんこ','和菓子','饅頭'],qs:[
+   {s:'日本の伝統的な御菓子を（）と言う。西洋の御菓子を洋菓子と言う。',a:'和菓子'},
+   {s:'日本の（）と、中国や台湾の「マントウ」は、同じ漢字を書きますが全く違う食べ物です。',a:'饅頭'},
+   {s:'（）とは、小豆（紅豆）などの豆類を砂糖と煮詰め、ペースト状にした和菓子の基本食材だ。',a:'あんこ'}]},
+  {id:'b-c',t:'c',ins:CP_C,opts:['干す','飽きる','リラックスする','くすっと笑う','かける','休める'],qs:[
+   {s:'ヨガをすると（）ことができます。',a:'リラックスする',f:'リラックスする'},
+   {s:'先生が冗談を言ったので、学生たちは（）た。',a:'くすっと笑う',f:'くすっと笑っ'},
+   {s:'ピクミン（Pikmin）は面白いから長時間やっても（）ない。',a:'飽きる',f:'飽き'},
+   {s:'ラジオを（）ながら、家事をする。',a:'かける',f:'かけ'},
+   {s:'最近忙しかったけど、やっと日曜日にきちんと（）た。',a:'休める',f:'休め'},
+   {s:'梅雨が来たので洗濯物を外になかなか（）ない。',a:'干す',f:'干せ'}]},
+  {id:'b-p',t:'p',ins:CP_P,qs:[
+   {s:'鯛焼きは魚（）形をしている。',a:['の']},
+   {s:'スマホを長時間見ると、目（）疲れます。',a:['が']},
+   {s:'とてもユニーク（）いいと思います。',a:['で']}]}]},
+ {u:'ハノイ・あだ名',bs:[
+  {id:'c-w',t:'w',ins:CP_W,opts:['桃の花','あだ名','世代','全く','のびのび','ハノイ'],qs:[
+   {s:'私の兄は仕事のために、ベトナムの（）に住んでいます。',a:'ハノイ'},
+   {s:'昨日はとても忙しくて、（）寝る時間がありませんでした。',a:'全く'},
+   {s:'春になったら、庭にきれいな（）が咲きました。',a:'桃の花'},
+   {s:'『ドラえもん』の剛田武の（）はジャイアンだ。',a:'あだ名'},
+   {s:'日本の「Z（）」は、一般的に1995年頃から2012年頃までに生まれた若者のことを指します。',a:'世代'},
+   {s:'この学校の生徒たちは、みんな（）と勉強しています。',a:'のびのび'}]}]},
+ {u:'桃太郎・花',bs:[
+  {id:'d-c',t:'c',ins:CP_C,opts:['付ける','込める','広げる','気に入る','飾る'],qs:[
+   {s:'パーティーのために、部屋にきれいな花を（）ました。',a:'飾る',f:'飾り'},
+   {s:'「ありがとう」の気持ちを（）て、手紙を書きました。',a:'込める',f:'込め'},
+   {s:'この青いシャツが（）ので、買うことにしました。',a:'気に入る',f:'気に入った'},
+   {s:'机の上に大きな地図を（）て、旅行の計画を立てました。',a:'広げる',f:'広げ'},
+   {s:'おじいさんとおばあさんはその赤ちゃんに桃太郎という名前を（）ました。',a:'付ける',f:'付け'}]},
+  {id:'d-p',t:'p',ins:CP_P,qs:[
+   {s:'インスタ（Instagram）で見たかわいい鞄が気（）なっています。',a:['に']},
+   {s:'私の名前の「ホア」は日本語（）花という意味です。',a:['で']},
+   {s:'私（）両親（）同じで、花が大好きです。',a:['も','と']}]}]}];
+const CP_T={w:'單字配對',c:'變化形配對',p:'助詞'};
+const CP_NO='①②③④⑤⑥⑦⑧⑨⑩';
+const cpBlocks=()=>COMP.flatMap(u=>u.bs.map(b=>Object.assign({u:u.u},b)));
+const cpTot=b=>b.t==='p'?b.qs.reduce((n,q)=>n+q.a.length,0):b.qs.length;
+const CP={cur:null};
+function comp(){if(CP.cur)return compPractice();
+ const R=S.comp||{};
+ const card=b=>{const r=R[b.id],n=cpTot(b),sample=b.t==='p'?b.qs[0].s.replace(/（）/g,'（　）').slice(0,16)+'…':b.opts.slice(0,3).join('・')+(b.opts.length>3?'…':'');
+  return `<button class="tkth tkth--t cpth" type="button" data-id="${b.id}" style="--line-c:${CP_C2[b.t]}"><span class="tkthk cpk">${CP_T[b.t]}</span><b class="tkthp" lang="ja">${esc(sample)}</b><small class="tkthz">${b.t==='p'?'自己打字填入助詞':'點空格，再點選項配對'}</small><span class="cpbot">${r?`<span class="cpbest${r.best===r.tot?' full':''}">上次 ${r.last}/${r.tot}</span>`:'<span></span>'}<span class="tkthn">${n} 題</span></span></button>`};
+ render(`${hdr('作文練習','單字・變化形・助詞')}
+${COMP.map(u=>`<p class="tg-label tksec" lang="ja">${esc(u.u)}</p><div class="tkgrid stag">${u.bs.map(b=>card(Object.assign({u:u.u},b))).join('')}</div>`).join('')}`);
+ main.querySelectorAll('.cpth').forEach(x=>x.onclick=()=>{CP.cur=x.dataset.id;compPractice()})}
+const CP_C2={w:'var(--line-sky)',c:'var(--line-violet)',p:'var(--line-orange)'};
+function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(bi<0){CP.cur=null;return comp()}
+ const b=L[bi],nb=L[bi+1],P=b.t==='p',tot=cpTot(b);
+ const st={fill:b.qs.map(q=>P?q.a.map(()=>''):null),sel:0,done:false};
+ const parts=s=>s.split('（）');
+ const draw=()=>{const filled=P?st.fill.flat().filter(x=>x.trim()).length:st.fill.filter(x=>x!=null).length;
+  render(`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
+<div class="tktop"><span class="tktitle" lang="ja">${esc(b.u)}・${CP_T[b.t]}</span></div>
+<p class="cpins" lang="ja">${esc(b.ins)}</p>
+${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div>`}
+<ol class="cpqs">${b.qs.map((q,i)=>{const ps=parts(q.s);let k=0;
+  return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p></li>`}).join('')}</ol>
+<div id="cpres"></div>
+<div class="row hwrow">${st.done?`<button class="tg-btn tg-btn--outline" id="cpre" type="button">再做一次</button>${nb?`<button class="tg-btn" id="cpnx" type="button" style="margin-left:auto">下一組</button>`:`<button class="tg-btn" id="cpend" type="button" style="margin-left:auto">完成</button>`}`:`<button class="tg-btn tg-btn--outline" id="cpclr" type="button"${filled?'':' disabled'}>清除</button><button class="tg-btn" id="cpck" type="button" style="margin-left:auto"${filled===tot?'':' disabled'}>對答案</button>`}</div></div>`);
+  wire()};
+ const blankW=i=>{const v=st.fill[i],q=b.qs[i];
+  if(st.done){const ok=v===q.a;return ok?`<span class="cpbl ok">${esc(b.t==='c'?q.f:q.a)}</span>`:`<span class="cpbl no"><del>${esc(v||'　')}</del><ins>${esc(b.t==='c'?q.f:q.a)}</ins></span>`}
+  return `<button class="cpbl${v!=null?' fill':''}${st.sel===i?' sel':''}" type="button" data-b="${i}" aria-label="第 ${i+1} 題的空格${v?'：'+esc(v):''}">${v!=null?esc(v):'　　'}</button>`};
+ const blankP=(i,k)=>{const v=st.fill[i][k],a=b.qs[i].a[k];
+  if(st.done){const ok=cpNorm(v)===a;return ok?`<span class="cpbl ok">${esc(a)}</span>`:`<span class="cpbl no"><del>${esc(v||'　')}</del><ins>${esc(a)}</ins></span>`}
+  return `<input class="cpin" data-i="${i}" data-k="${k}" lang="ja" value="${esc(v)}" maxlength="4" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="第 ${i+1} 句第 ${k+1} 個空格">`};
+ const next=()=>{const n=b.qs.length;for(let d=1;d<=n;d++){const j=(st.sel+d)%n;if(st.fill[j]==null)return j}return -1};
+ const wire=()=>{$('#cpb').onclick=()=>{CP.cur=null;comp()};
+  main.querySelectorAll('.cpbl[data-b]').forEach(x=>x.onclick=()=>{const i=+x.dataset.b;st.fill[i]=null;st.sel=i;draw()});
+  main.querySelectorAll('.cpopt').forEach(x=>x.onclick=()=>{const o=b.opts[+x.dataset.o];let i=st.fill[st.sel]==null?st.sel:next();if(i<0)i=st.sel;st.fill[i]=o;st.sel=i;const j=next();if(j>=0)st.sel=j;draw()});
+  main.querySelectorAll('.cpin').forEach(x=>{x.oninput=()=>{st.fill[+x.dataset.i][+x.dataset.k]=x.value;const f=st.fill.flat().filter(v=>v.trim()).length;$('#cpck').disabled=f!==tot;$('#cpclr').disabled=!f;main.querySelector('.prog .track i').style.width=f/tot*100+'%';main.querySelector('.hwn').textContent=f+'/'+tot};
+   x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...main.querySelectorAll('.cpin')],k=all.indexOf(x);if(all[k+1])all[k+1].focus();else if(!$('#cpck').disabled)$('#cpck').click()}}});
+  const ck=$('#cpck');if(ck)ck.onclick=()=>{st.done=true;let ok=0;
+   b.qs.forEach((q,i)=>{if(P)q.a.forEach((a,k)=>{if(cpNorm(st.fill[i][k])===a)ok++});else if(st.fill[i]===q.a)ok++});
+   S.comp=S.comp||{};S.comp[b.id]={last:ok,tot,best:Math.max(ok,(S.comp[b.id]||{}).best||0),ts:Date.now()};save();sfx(ok===tot);draw();
+   $('#cpres').innerHTML=`<div class="cpsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了！':b.t==='c'?'紅色是你選的，綠色是正確答案（已改成句子裡要用的形）':'紅色是你填的，綠色是正確答案'}</span></div>`;
+   $('#cpres').scrollIntoView({block:'nearest'})};
+  const cl=$('#cpclr');if(cl)cl.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;draw()};
+  const re=$('#cpre');if(re)re.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;st.done=false;draw();scrollTo(0,0)};
+  const nx=$('#cpnx');if(nx)nx.onclick=()=>{CP.cur=nb.id;compPractice();scrollTo(0,0)};
+  const en=$('#cpend');if(en)en.onclick=()=>{CP.cur=null;comp()};
+  if(P&&!st.done){const f=main.querySelector('.cpin');if(f&&!st.typed){st.typed=1;setTimeout(()=>f.focus({preventScroll:true}),50)}}};
+ draw()}
+const cpNorm=v=>String(v||'').trim().replace(/[\s（）()　]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+
 /* ---------- 路由與事件 ---------- */
-const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,talk,import:importer};
+const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,talk,comp,import:importer};
 const TABOF=v=>v==='home'?'home':v==='settings'?'settings':['books','words','import'].includes(v)?'books':'study';
-function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';talkClean();if(h!=='talk')TALK.cur=null;if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
+function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';talkClean();if(h!=='talk')TALK.cur=null;if(h!=='comp')CP.cur=null;if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
  setTab(TABOF(v));
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
