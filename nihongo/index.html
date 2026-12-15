@@ -994,6 +994,13 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpsum{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-raised);font:var(--type-body);color:var(--ink-muted)}
 .cpsum b{font:var(--type-title-2);color:var(--ink)}
 .cpsum.full b{color:var(--line-green)}
+.cpopt:not(:disabled),.cpbl.fill{touch-action:none;-webkit-user-select:none;user-select:none}
+.cpopt.dragging,.cpbl.dragging{opacity:.35}
+.cpbl.over{border-style:solid;border-color:var(--line-c);background:color-mix(in srgb,var(--line-c) 25%,transparent);transform:scale(1.06)}
+.cpghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;padding:8px 16px;border-radius:var(--radius-pill);background:var(--ink);color:var(--surface);font:var(--type-body-strong);font-family:var(--font-jp);box-shadow:0 10px 24px rgba(0,0,0,.45);white-space:nowrap}
+.cpbank::after{content:'按住選項拖到空格，或點空格再點選項';flex-basis:100%;font:var(--type-micro);color:var(--ink-muted)}
+.cpbank{gap:6px;padding:var(--space-2) var(--space-3)}
+.cpopt{min-height:38px;padding:0 var(--space-3)}
 </style>
 </head>
 <body>
@@ -2305,7 +2312,7 @@ function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(b
  const st={fill:b.qs.map(q=>P?q.a.map(()=>''):null),sel:0,done:false};
  const parts=s=>s.split('（）');
  const draw=()=>{const filled=P?st.fill.flat().filter(x=>x.trim()).length:st.fill.filter(x=>x!=null).length;
-  render(`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
+  cpRender(st,`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
 <div class="tktop"><span class="tktitle" lang="ja">${esc(b.u)}・${CP_T[b.t]}</span></div>
 <p class="cpins" lang="ja">${esc(b.ins)}</p>
 ${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div>`}
@@ -2322,8 +2329,11 @@ ${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.m
   return `<input class="cpin" data-i="${i}" data-k="${k}" lang="ja" value="${esc(v)}" maxlength="4" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="第 ${i+1} 句第 ${k+1} 個空格">`};
  const next=()=>{const n=b.qs.length;for(let d=1;d<=n;d++){const j=(st.sel+d)%n;if(st.fill[j]==null)return j}return -1};
  const wire=()=>{$('#cpb').onclick=()=>{CP.cur=null;comp()};
-  main.querySelectorAll('.cpbl[data-b]').forEach(x=>x.onclick=()=>{const i=+x.dataset.b;st.fill[i]=null;st.sel=i;draw()});
-  main.querySelectorAll('.cpopt').forEach(x=>x.onclick=()=>{const o=b.opts[+x.dataset.o];let i=st.fill[st.sel]==null?st.sel:next();if(i<0)i=st.sel;st.fill[i]=o;st.sel=i;const j=next();if(j>=0)st.sel=j;draw()});
+  if(!P&&!st.done){const put=(i,o,from)=>{if(from!=null){const old=st.fill[i];st.fill[from]=from===i?o:(old!=null?old:null)}st.fill[i]=o;st.sel=i};
+   main.querySelectorAll('.cpopt:not(:disabled)').forEach(x=>cpDrag(x,b.opts[+x.dataset.o],null,(i,o)=>{put(i,o,null);draw()}));
+   main.querySelectorAll('.cpbl.fill').forEach(x=>{const i=+x.dataset.b;cpDrag(x,st.fill[i],i,(j,o)=>{if(j==null)st.fill[i]=null;else put(j,o,i);draw()})})}
+  main.querySelectorAll('.cpbl[data-b]').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const i=+x.dataset.b;st.fill[i]=null;st.sel=i;draw()});
+  main.querySelectorAll('.cpopt').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const o=b.opts[+x.dataset.o];let i=st.fill[st.sel]==null?st.sel:next();if(i<0)i=st.sel;st.fill[i]=o;st.sel=i;const j=next();if(j>=0)st.sel=j;draw()});
   main.querySelectorAll('.cpin').forEach(x=>{x.oninput=()=>{st.fill[+x.dataset.i][+x.dataset.k]=x.value;const f=st.fill.flat().filter(v=>v.trim()).length;$('#cpck').disabled=f!==tot;$('#cpclr').disabled=!f;main.querySelector('.prog .track i').style.width=f/tot*100+'%';main.querySelector('.hwn').textContent=f+'/'+tot};
    x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...main.querySelectorAll('.cpin')],k=all.indexOf(x);if(all[k+1])all[k+1].focus();else if(!$('#cpck').disabled)$('#cpck').click()}}});
   const ck=$('#cpck');if(ck)ck.onclick=()=>{st.done=true;let ok=0;
@@ -2332,11 +2342,24 @@ ${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.m
    $('#cpres').innerHTML=`<div class="cpsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了！':b.t==='c'?'紅色是你選的，綠色是正確答案（已改成句子裡要用的形）':'紅色是你填的，綠色是正確答案'}</span></div>`;
    $('#cpres').scrollIntoView({block:'nearest'})};
   const cl=$('#cpclr');if(cl)cl.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;draw()};
-  const re=$('#cpre');if(re)re.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;st.done=false;draw();scrollTo(0,0)};
+  const re=$('#cpre');if(re)re.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;st.done=false;st.drawn=0;draw();scrollTo(0,0)};
   const nx=$('#cpnx');if(nx)nx.onclick=()=>{CP.cur=nb.id;compPractice();scrollTo(0,0)};
   const en=$('#cpend');if(en)en.onclick=()=>{CP.cur=null;comp()};
   if(P&&!st.done){const f=main.querySelector('.cpin');if(f&&!st.typed){st.typed=1;setTimeout(()=>f.focus({preventScroll:true}),50)}}};
  draw()}
+
+/* 配對題拖拉：按住選項（或已填的答案）拖到任何空格；拖回選項區就取消 */
+function cpDrag(el,word,from,drop){el.addEventListener('pointerdown',e=>{if(e.button>0)return;const sx=e.clientX,sy=e.clientY;let g=null,over=null,raf=0,py=sy,below=false;const bk=document.querySelector('.cpbank'),top0=()=>Math.max(120,bk?bk.getBoundingClientRect().bottom+30:120);
+ const target=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest('.cpbl[data-b]')};
+ const tick=()=>{if(!g)return;const H=innerHeight;const T=top0();if(py>T+20)below=true;if(py>H-110)scrollBy(0,Math.min(14,(py-(H-110))/4+4));else if(below&&py<T)scrollBy(0,-Math.min(14,(T-py)/4+4));raf=requestAnimationFrame(tick)};
+ const mv=ev=>{py=ev.clientY;if(!g){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;g=document.createElement('div');g.className='cpghost';g.lang='ja';g.textContent=word;document.body.appendChild(g);el.classList.add('dragging');raf=requestAnimationFrame(tick)}
+  g.style.transform=`translate(${ev.clientX}px,${ev.clientY}px) translate(-50%,-140%)`;const t=target(ev.clientX,ev.clientY);if(t!==over){over&&over.classList.remove('over');over=t;over&&over.classList.add('over')}ev.preventDefault()};
+ const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);cancelAnimationFrame(raf);
+  if(!g)return;g.remove();el.classList.remove('dragging');over&&over.classList.remove('over');CP.dragAt=Date.now();
+  if(ev.type==='pointercancel')return;const t=target(ev.clientX,ev.clientY);if(t)drop(+t.dataset.b,word);else if(from!=null)drop(null,word)};
+ addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+}
+const cpRender=(st,h)=>{if(!st.drawn){st.drawn=1;return render(h)}const y=scrollY;main.innerHTML=h;scrollTo(0,y)};
 const cpNorm=v=>String(v||'').trim().replace(/[\s（）()　]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 
 /* ---------- 路由與事件 ---------- */
