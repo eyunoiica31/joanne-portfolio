@@ -1025,6 +1025,10 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpbank::after{content:'按住選項一下再拖到空格，或點空格再點選項';font-size:11px}
 .cpq{padding:var(--space-3) var(--space-3) var(--space-3) var(--space-2);gap:4px}
 .cpno{min-width:1.4em;text-align:center}
+.cpbankw{position:sticky;top:0;z-index:3;background:var(--ground);padding:var(--space-2) 0 var(--space-3);margin-bottom:var(--space-1)}
+.cpbankw::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--ground),transparent);pointer-events:none}
+.cpbankw .cpbank{position:static;margin:0;padding:12px 12px 10px;gap:8px;box-shadow:none;border-radius:var(--radius-lg)}
+.cpbankw .cpbank::after{margin-top:2px;padding-left:4px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -2338,7 +2342,7 @@ function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(b
   cpRender(st,`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
 <div class="tktop"><span class="tktitle" lang="ja">${esc(b.u)}・${CP_T[b.t]}</span></div>
 <p class="cpins" lang="ja">${esc(b.ins)}</p>
-${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div>`}
+${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div></div>`}
 <ol class="cpqs">${b.qs.map((q,i)=>{const ps=parts(q.s);let k=0;
   return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><div class="cpbody"><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p>${st.done?cpExplain(b,i,st.fill[i]):''}</div></li>`}).join('')}</ol>
 <div id="cpres"></div>
@@ -2373,7 +2377,7 @@ ${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.m
 
 /* 配對題拖拉：滑鼠直接拖；手指「按住一下」再拖（直接滑就是捲動頁面）。拖到空格放開；拖回選項區就取消 */
 function cpDrag(el,word,from,drop){let g=null,over=null,raf=0,py=0,below=false;
- const bk=()=>document.querySelector('.cpbank'),top0=()=>{const b=bk();return Math.max(120,b?b.getBoundingClientRect().bottom+30:120)};
+ const bk=()=>document.querySelector('.cpbankw'),top0=()=>{const b=bk();return Math.max(120,b?b.getBoundingClientRect().bottom+30:120)};
  const target=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest('.cpbl[data-b]')};
  const tick=()=>{if(!g)return;const H=innerHeight,T=top0();if(py>T+20)below=true;if(py>H-130)scrollBy(0,Math.min(16,(py-(H-130))/4+4));else if(below&&py<T)scrollBy(0,-Math.min(16,(T-py)/4+4));raf=requestAnimationFrame(tick)};
  const start=(x,y)=>{py=y;below=false;g=document.createElement('div');g.className='cpghost';g.lang='ja';g.textContent=word;document.body.appendChild(g);el.classList.add('dragging');move(x,y);raf=requestAnimationFrame(tick);if(navigator.vibrate)navigator.vibrate(12)};
