@@ -1017,6 +1017,14 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpgl dl div{display:flex;align-items:baseline;gap:var(--space-3)}
 .cpgl dt{flex:none;min-width:7.5em;font:var(--type-body-strong);font-family:var(--font-jp);color:var(--ink)}
 .cpgl dd{margin:0;font:var(--type-body);color:var(--ink-muted)}
+.cpopt:not(:disabled),.cpbl.fill{touch-action:manipulation;-webkit-touch-callout:none}
+.stage.cp{margin-left:calc(-1*var(--space-3));margin-right:calc(-1*var(--space-3));padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.stage.cp .prog,.stage.cp .tktop,.stage.cp .cpins{margin-left:var(--space-3);margin-right:var(--space-3)}
+.cpbank{margin:0 0 var(--space-3);gap:6px;padding:var(--space-2)}
+.cpopt{min-height:34px;padding:0 12px;font-size:15px}
+.cpbank::after{content:'按住選項一下再拖到空格，或點空格再點選項';font-size:11px}
+.cpq{padding:var(--space-3) var(--space-3) var(--space-3) var(--space-2);gap:4px}
+.cpno{min-width:1.4em;text-align:center}
 </style>
 </head>
 <body>
@@ -2363,18 +2371,28 @@ ${P||st.done?'':`<div class="cpbank" role="group" aria-label="選項">${b.opts.m
   if(P&&!st.done){const f=main.querySelector('.cpin');if(f&&!st.typed){st.typed=1;setTimeout(()=>f.focus({preventScroll:true}),50)}}};
  draw()}
 
-/* 配對題拖拉：按住選項（或已填的答案）拖到任何空格；拖回選項區就取消 */
-function cpDrag(el,word,from,drop){el.addEventListener('pointerdown',e=>{if(e.button>0)return;const sx=e.clientX,sy=e.clientY;let g=null,over=null,raf=0,py=sy,below=false;const bk=document.querySelector('.cpbank'),top0=()=>Math.max(120,bk?bk.getBoundingClientRect().bottom+30:120);
+/* 配對題拖拉：滑鼠直接拖；手指「按住一下」再拖（直接滑就是捲動頁面）。拖到空格放開；拖回選項區就取消 */
+function cpDrag(el,word,from,drop){let g=null,over=null,raf=0,py=0,below=false;
+ const bk=()=>document.querySelector('.cpbank'),top0=()=>{const b=bk();return Math.max(120,b?b.getBoundingClientRect().bottom+30:120)};
  const target=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest('.cpbl[data-b]')};
- const tick=()=>{if(!g)return;const H=innerHeight;const T=top0();if(py>T+20)below=true;if(py>H-110)scrollBy(0,Math.min(14,(py-(H-110))/4+4));else if(below&&py<T)scrollBy(0,-Math.min(14,(T-py)/4+4));raf=requestAnimationFrame(tick)};
- const mv=ev=>{py=ev.clientY;if(!g){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;g=document.createElement('div');g.className='cpghost';g.lang='ja';g.textContent=word;document.body.appendChild(g);el.classList.add('dragging');raf=requestAnimationFrame(tick)}
-  g.style.transform=`translate(${ev.clientX}px,${ev.clientY}px) translate(-50%,-140%)`;const t=target(ev.clientX,ev.clientY);if(t!==over){over&&over.classList.remove('over');over=t;over&&over.classList.add('over')}ev.preventDefault()};
- const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);cancelAnimationFrame(raf);
-  if(!g)return;g.remove();el.classList.remove('dragging');over&&over.classList.remove('over');CP.dragAt=Date.now();
-  if(ev.type==='pointercancel')return;const t=target(ev.clientX,ev.clientY);if(t)drop(+t.dataset.b,word);else if(from!=null)drop(null,word)};
- addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)});
-}
-/* 作文練習的中文解說：zh＝選項的中文；q＝每句［中文翻譯, 為什麼］（助詞題的「為什麼」每個空格一條） */
+ const tick=()=>{if(!g)return;const H=innerHeight,T=top0();if(py>T+20)below=true;if(py>H-130)scrollBy(0,Math.min(16,(py-(H-130))/4+4));else if(below&&py<T)scrollBy(0,-Math.min(16,(T-py)/4+4));raf=requestAnimationFrame(tick)};
+ const start=(x,y)=>{py=y;below=false;g=document.createElement('div');g.className='cpghost';g.lang='ja';g.textContent=word;document.body.appendChild(g);el.classList.add('dragging');move(x,y);raf=requestAnimationFrame(tick);if(navigator.vibrate)navigator.vibrate(12)};
+ const move=(x,y)=>{py=y;g.style.transform=`translate(${x}px,${y}px) translate(-50%,-140%)`;const t=target(x,y);if(t!==over){over&&over.classList.remove('over');over=t;over&&over.classList.add('over')}};
+ const end=(x,y,cancel)=>{cancelAnimationFrame(raf);if(!g)return;g.remove();g=null;el.classList.remove('dragging');over&&over.classList.remove('over');over=null;CP.dragAt=Date.now();
+  if(cancel)return;const t=target(x,y);if(t)drop(+t.dataset.b,word);else if(from!=null)drop(null,word)};
+ /* 滑鼠 */
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;const sx=e.clientX,sy=e.clientY;
+  const mv=ev=>{if(!g){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;start(ev.clientX,ev.clientY)}move(ev.clientX,ev.clientY);ev.preventDefault()};
+  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);end(ev.clientX,ev.clientY,false)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+ /* 手指：按住約 0.2 秒開始拖；還沒開始前移動就當成捲動 */
+ let tm=0,t0=null;
+ el.addEventListener('touchstart',e=>{if(e.touches.length>1)return;const t=e.touches[0];t0={x:t.clientX,y:t.clientY};clearTimeout(tm);tm=setTimeout(()=>{if(t0)start(t0.x,t0.y)},200)},{passive:true});
+ el.addEventListener('touchmove',e=>{const t=e.touches[0];if(g){e.preventDefault();t0={x:t.clientX,y:t.clientY};move(t.clientX,t.clientY);return}
+  if(t0&&Math.hypot(t.clientX-t0.x,t.clientY-t0.y)>8){clearTimeout(tm);t0=null}},{passive:false});
+ const tend=(e,cancel)=>{clearTimeout(tm);const t=e.changedTouches[0];if(g){e.preventDefault();end(t.clientX,t.clientY,cancel)}t0=null};
+ el.addEventListener('touchend',e=>tend(e,false));el.addEventListener('touchcancel',e=>tend(e,true));
+ el.addEventListener('contextmenu',e=>e.preventDefault())}
 const CP_EX={
  'a-w':{zh:{'実写':'真人版','シーン':'場景、一幕','トトロ':'龍貓','ストイック':'自律、對自己很嚴格','キャラクター':'角色','剣士':'劍士','悪者':'壞人、反派','思い':'心意、想法','とうもろこし':'玉米'},q:[
   ['他為了目標每天持續嚴格的訓練，是非常自律的人。','「とても（　）な人」要放能加「な」形容人的詞；每天嚴格訓練的人就是 ストイック（自律）。'],
