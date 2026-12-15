@@ -2395,12 +2395,16 @@ ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-labe
 /* 配對題拖拉：滑鼠直接拖；手指「按住一下」再拖（直接滑就是捲動頁面）。拖到空格放開；拖回選項區就取消 */
 function cpDrag(el,word,from,drop){let g=null,over=null,raf=0,py=0,below=false;
  const bk=()=>document.querySelector('.cpbankw'),top0=()=>{const b=bk();return Math.max(120,b?b.getBoundingClientRect().bottom+30:120)};
- const target=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest('.cpbl[data-b]')};
- const tick=()=>{if(!g)return;const H=innerHeight,T=top0();if(py>T+20)below=true;if(py>H-130)scrollBy(0,Math.min(16,(py-(H-130))/4+4));else if(below&&py<T)scrollBy(0,-Math.min(16,(T-py)/4+4));raf=requestAnimationFrame(tick)};
+ const target=(x,y)=>{/* 以浮起來的字（手指上方）和手指兩個點找最近的空格，放寬 44px 容錯 */
+  const gh=g?g.offsetHeight:40,pts=[[x,y-gh*0.9],[x,y]],bt=bk()?bk().getBoundingClientRect().bottom:0;let best=null,bd=44;
+  document.querySelectorAll('.cpbl[data-b]').forEach(b=>{const r=b.getBoundingClientRect();if(r.bottom<bt||r.top>innerHeight)return;
+   pts.forEach(([px,py],k)=>{const dx=Math.max(r.left-px,0,px-r.right),dy=Math.max(r.top-py,0,py-r.bottom),d=Math.hypot(dx,dy)+(k?6:0);if(d<bd){bd=d;best=b}})});
+  if(best)return best;const t=document.elementFromPoint(x,y);return t&&t.closest('.cpbl[data-b]')};
+ const tick=()=>{if(!g)return;const bar=document.querySelector('.hwrow'),H=(bar?bar.getBoundingClientRect().top:innerHeight)-20,T=top0()-40;if(py>T+60)below=true;if(py>H)scrollBy(0,Math.min(14,(py-H)/3+3));else if(below&&py<T)scrollBy(0,-Math.min(14,(T-py)/3+3));raf=requestAnimationFrame(tick)};
  const start=(x,y)=>{py=y;below=false;g=document.createElement('div');g.className='cpghost';g.lang='ja';g.textContent=word;document.body.appendChild(g);el.classList.add('dragging');move(x,y);raf=requestAnimationFrame(tick);if(navigator.vibrate)navigator.vibrate(12)};
  const move=(x,y)=>{py=y;g.style.transform=`translate(${x}px,${y}px) translate(-50%,-140%)`;const t=target(x,y);if(t!==over){over&&over.classList.remove('over');over=t;over&&over.classList.add('over')}};
- const end=(x,y,cancel)=>{cancelAnimationFrame(raf);if(!g)return;g.remove();g=null;el.classList.remove('dragging');over&&over.classList.remove('over');over=null;CP.dragAt=Date.now();
-  if(cancel)return;const t=target(x,y);if(t)drop(+t.dataset.b,word);else if(from!=null)drop(null,word)};
+ const end=(x,y,cancel)=>{cancelAnimationFrame(raf);if(!g)return;const hit=cancel?null:target(x,y);g.remove();g=null;el.classList.remove('dragging');over&&over.classList.remove('over');over=null;CP.dragAt=Date.now();
+  if(cancel)return;const t=hit;if(t)drop(+t.dataset.b,word);else if(from!=null)drop(null,word)};
  /* 滑鼠 */
  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;const sx=e.clientX,sy=e.clientY;
   const mv=ev=>{if(!g){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;start(ev.clientX,ev.clientY)}move(ev.clientX,ev.clientY);ev.preventDefault()};
