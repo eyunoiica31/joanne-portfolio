@@ -1085,6 +1085,10 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .lcard.tkth .lc-t b{font:var(--type-body-strong);font-size:18px;font-family:var(--font-jp);line-height:1.35}
 .lcard.tkth .lc-ic{width:44px;height:44px}
 .lcard.tkth .lc-ic svg{width:22px;height:22px}
+.cpcf{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin:0 3px}
+.cpcf .cpbl{margin:0}
+.cpbl.cpbase.fill{min-width:0;padding:0 10px;font:var(--type-micro);font-weight:700;min-height:28px;border:1.5px solid var(--line-c);color:var(--line-c)}
+.cpin.cpfm{width:auto;min-width:4em;margin:0;text-align:left;padding:0 12px;border-color:var(--line-c)}
 </style>
 </head>
 <body>
@@ -2402,41 +2406,48 @@ const CP_C2={w:'var(--line-sky)',c:'var(--line-violet)',p:'var(--line-orange)'};
 function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(bi<0){CP.cur=null;return comp()}
  const b=L[bi],nb=L[bi+1],P=b.t==='p',tot=cpTot(b);
  const blank0=()=>b.qs.map(q=>P?q.a.map(()=>''):null),dr=S.cpd&&S.cpd[b.id];
- const st={fill:dr&&dr.length===b.qs.length?JSON.parse(JSON.stringify(dr)):blank0(),sel:0,done:false};
- const keep=()=>{S.cpd=S.cpd||{};const any=P?st.fill.flat().some(v=>v&&v.trim()):st.fill.some(v=>v!=null);if(any&&!st.done)S.cpd[b.id]=st.fill;else delete S.cpd[b.id];clearTimeout(CP.kt);CP.kt=setTimeout(save,400)};
+ const C=b.t==='c',dF=dr&&(Array.isArray(dr)?dr:dr.f),dM=dr&&!Array.isArray(dr)&&dr.m;
+ const st={fill:dF&&dF.length===b.qs.length?JSON.parse(JSON.stringify(dF)):blank0(),form:dM&&dM.length===b.qs.length?dM.slice():b.qs.map(()=>''),sel:0,done:false};
+ const keep=()=>{S.cpd=S.cpd||{};const any=P?st.fill.flat().some(v=>v&&v.trim()):st.fill.some(v=>v!=null);if(any&&!st.done)S.cpd[b.id]=C?{f:st.fill,m:st.form}:st.fill;else delete S.cpd[b.id];clearTimeout(CP.kt);CP.kt=setTimeout(save,400)};
  const parts=s=>s.split('（）');
- const draw=()=>{const filled=P?st.fill.flat().filter(x=>x.trim()).length:st.fill.filter(x=>x!=null).length;
+ const cnt=()=>P?st.fill.flat().filter(x=>x.trim()).length:C?st.fill.filter((x,i)=>x!=null&&st.form[i].trim()).length:st.fill.filter(x=>x!=null).length;
+ const draw=()=>{const filled=cnt();
   cpRender(st,`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
 <div class="tktop"><span class="cptags"><span class="tktitle" lang="ja">${esc(b.u)}</span><span class="tktitle">${CP_T[b.t]}</span></span></div>
 <p class="cpins" lang="ja">${esc(b.ins)}</p>
 ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div></div>`}
 <ol class="cpqs">${b.qs.map((q,i)=>{const ps=parts(q.s);let k=0;
-  return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><div class="cpbody"><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p>${st.done?cpExplain(b,i,st.fill[i]):''}</div></li>`}).join('')}</ol>
+  return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><div class="cpbody"><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p>${st.done?cpExplain(b,i,st.fill[i],st.form[i]):''}</div></li>`}).join('')}</ol>
 <div id="cpres"></div>
 <div class="row hwrow">${st.done?`<button class="tg-btn tg-btn--outline" id="cpre" type="button">再做一次</button><button class="tg-btn" id="cpend" type="button" style="margin-left:auto">完成</button>`:`<button class="tg-btn tg-btn--outline" id="cpclr" type="button"${filled?'':' disabled'}>清除</button><button class="tg-btn" id="cpck" type="button" style="margin-left:auto"${filled===tot?'':' disabled'}>對答案</button>`}</div></div>`);
   keep();wire()};
  const blankW=i=>{const v=st.fill[i],q=b.qs[i];
+  if(C&&st.done){const m=st.form[i],okW=v===q.a,okF=cpNorm(m)===cpNorm(q.f);return okW&&okF?`<span class="cpbl ok">${esc(q.f)}</span>`:`<span class="cpbl no"><del>${esc((m||'').trim()||v||'　')}</del><ins>${esc(q.f)}</ins></span>`}
+  if(C)return `<span class="cpcf"><button class="cpbl cpbase${v!=null?' fill':''}${st.sel===i?' sel':''}" type="button" data-b="${i}" aria-label="第 ${i+1} 題的原形${v?'：'+esc(v):''}">${v!=null?esc(v):'原形'}</button>${v!=null?`<input class="cpin cpfm" data-i="${i}" lang="ja" value="${esc(st.form[i])}" placeholder="變化" maxlength="12" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="第 ${i+1} 題要填的形" size="${Math.max(3,(st.form[i]||v).length+1)}">`:''}</span>`;
   if(st.done){const ok=v===q.a;return ok?`<span class="cpbl ok">${esc(b.t==='c'?q.f:q.a)}</span>`:`<span class="cpbl no"><del>${esc(v||'　')}</del><ins>${esc(b.t==='c'?q.f:q.a)}</ins></span>`}
   return `<button class="cpbl${v!=null?' fill':''}${st.sel===i?' sel':''}" type="button" data-b="${i}" aria-label="第 ${i+1} 題的空格${v?'：'+esc(v):''}">${v!=null?esc(v):'　　'}</button>`};
  const blankP=(i,k)=>{const v=st.fill[i][k],a=b.qs[i].a[k];
   if(st.done){const ok=cpNorm(v)===a;return ok?`<span class="cpbl ok">${esc(a)}</span>`:`<span class="cpbl no"><del>${esc(v||'　')}</del><ins>${esc(a)}</ins></span>`}
   return `<input class="cpin" data-i="${i}" data-k="${k}" lang="ja" value="${esc(v)}" maxlength="4" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="第 ${i+1} 句第 ${k+1} 個空格">`};
  const next=()=>{const n=b.qs.length;for(let d=1;d<=n;d++){const j=(st.sel+d)%n;if(st.fill[j]==null)return j}return -1};
+ const upd=()=>{const f=cnt();$('#cpck').disabled=f!==tot;$('#cpclr').disabled=!(f||st.fill.some(v=>v!=null));main.querySelector('.prog .track i').style.width=f/tot*100+'%';main.querySelector('.hwn').textContent=f+'/'+tot;keep()};
+ const focusF=i=>{if(!C)return;if(!st.form[i])st.form[i]=st.fill[i]||'';const el=main.querySelector(`.cpfm[data-i="${i}"]`);if(el){el.value=st.form[i];el.size=Math.max(3,el.value.length+1);el.focus({preventScroll:true});try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}upd()}};
  const wire=()=>{$('#cpb').onclick=()=>{CP.cur=null;comp()};
-  if(!P&&!st.done){const put=(i,o,from)=>{if(from!=null){const old=st.fill[i];st.fill[from]=from===i?o:(old!=null?old:null)}st.fill[i]=o;st.sel=i};
-   main.querySelectorAll('.cpopt:not(:disabled)').forEach(x=>cpDrag(x,b.opts[+x.dataset.o],null,(i,o)=>{put(i,o,null);draw()}));
+  if(!P&&!st.done){const put=(i,o,from)=>{if(from!=null){const old=st.fill[i],oldm=st.form[i];st.fill[from]=from===i?o:(old!=null?old:null);if(C&&from!==i){st.form[i]=st.form[from];st.form[from]=old!=null?oldm:''}}else if(C)st.form[i]='';st.fill[i]=o;st.sel=i};
+   main.querySelectorAll('.cpopt:not(:disabled)').forEach(x=>cpDrag(x,b.opts[+x.dataset.o],null,(i,o)=>{put(i,o,null);draw();focusF(i)}));
    main.querySelectorAll('.cpbl.fill').forEach(x=>{const i=+x.dataset.b;cpDrag(x,st.fill[i],i,(j,o)=>{if(j==null)st.fill[i]=null;else put(j,o,i);draw()})})}
-  main.querySelectorAll('.cpbl[data-b]').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const i=+x.dataset.b;st.fill[i]=null;st.sel=i;draw()});
-  main.querySelectorAll('.cpopt').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const o=b.opts[+x.dataset.o];let i=st.fill[st.sel]==null?st.sel:next();if(i<0)i=st.sel;st.fill[i]=o;st.sel=i;const j=next();if(j>=0)st.sel=j;draw()});
-  main.querySelectorAll('.cpin').forEach(x=>{x.oninput=()=>{st.fill[+x.dataset.i][+x.dataset.k]=x.value;const f=st.fill.flat().filter(v=>v.trim()).length;$('#cpck').disabled=f!==tot;$('#cpclr').disabled=!f;main.querySelector('.prog .track i').style.width=f/tot*100+'%';main.querySelector('.hwn').textContent=f+'/'+tot;keep()};
-   x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...main.querySelectorAll('.cpin')],k=all.indexOf(x);if(all[k+1])all[k+1].focus();else if(!$('#cpck').disabled)$('#cpck').click()}}});
+  main.querySelectorAll('.cpbl[data-b]').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const i=+x.dataset.b;st.fill[i]=null;if(C)st.form[i]='';st.sel=i;draw()});
+  main.querySelectorAll('.cpfm').forEach(x=>{x.oninput=()=>{st.form[+x.dataset.i]=x.value;x.size=Math.max(3,x.value.length+1);upd()};x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();x.blur()}}});
+  main.querySelectorAll('.cpopt').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const o=b.opts[+x.dataset.o];let i=st.fill[st.sel]==null?st.sel:next();if(i<0)i=st.sel;st.fill[i]=o;st.sel=i;const j=next();if(j>=0)st.sel=j;draw();focusF(i)});
+  main.querySelectorAll('.cpin:not(.cpfm)').forEach(x=>{x.oninput=()=>{st.fill[+x.dataset.i][+x.dataset.k]=x.value;upd()};
+   x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...main.querySelectorAll('.cpin:not(.cpfm)')],k=all.indexOf(x);if(all[k+1])all[k+1].focus();else if(!$('#cpck').disabled)$('#cpck').click()}}});
   const ck=$('#cpck');if(ck)ck.onclick=()=>{st.done=true;let ok=0;
-   b.qs.forEach((q,i)=>{if(P)q.a.forEach((a,k)=>{if(cpNorm(st.fill[i][k])===a)ok++});else if(st.fill[i]===q.a)ok++});
+   b.qs.forEach((q,i)=>{if(P)q.a.forEach((a,k)=>{if(cpNorm(st.fill[i][k])===a)ok++});else if(st.fill[i]===q.a&&(!C||cpNorm(st.form[i])===cpNorm(q.f)))ok++});
    S.comp=S.comp||{};S.comp[b.id]={last:ok,tot,best:Math.max(ok,(S.comp[b.id]||{}).best||0),ts:Date.now()};save();sfx(ok===tot);draw();
    const ex=CP_EX[b.id]||{};$('#cpres').innerHTML=`<div class="cpsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了！':'錯的句子下面有中文翻譯和解說'}</span></div>${ex.zh?`<div class="cpgl"><p class="tg-label">選項的中文</p><dl>${b.opts.map(o=>`<div><dt lang="ja">${esc(o)}</dt><dd>${esc(ex.zh[o]||'')}</dd></div>`).join('')}</dl></div>`:''}`;
    $('#cpres').scrollIntoView({block:'nearest'})};
-  const cl=$('#cpclr');if(cl)cl.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;draw()};
-  const re=$('#cpre');if(re)re.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;st.done=false;st.drawn=0;draw();scrollTo(0,0)};
+  const cl=$('#cpclr');if(cl)cl.onclick=()=>{st.fill=blank0();st.form=b.qs.map(()=>'');st.sel=0;draw()};
+  const re=$('#cpre');if(re)re.onclick=()=>{st.fill=blank0();st.form=b.qs.map(()=>'');st.sel=0;st.done=false;st.drawn=0;draw();scrollTo(0,0)};
   const en=$('#cpend');if(en)en.onclick=()=>{CP.cur=null;comp()};
   if(P&&!st.done){const f=main.querySelector('.cpin');if(f&&!st.typed){st.typed=1;setTimeout(()=>f.focus({preventScroll:true}),50)}}};
  draw()}
@@ -2523,9 +2534,11 @@ const CP_EX={
   ['我也和父母一樣，非常喜歡花。',['「私も」是我也，用 も。','「～と同じ」是和～一樣，用 と。']]]}};
 
 /* 答錯的句子下面：中文翻譯、正確答案和你的答案的意思、為什麼 */
-function cpExplain(b,i,v){const ex=CP_EX[b.id],q=b.qs[i];if(!ex||!ex.q[i])return'';const[tr,why]=ex.q[i];
+function cpExplain(b,i,v,m){const ex=CP_EX[b.id],q=b.qs[i];if(!ex||!ex.q[i])return'';const[tr,why]=ex.q[i];
  if(b.t==='p'){const bad=q.a.map((a,k)=>({a,k,v:v[k]})).filter(x=>cpNorm(x.v)!==x.a);if(!bad.length)return'';
   return `<div class="cpex"><p class="cptr">${esc(tr)}</p>${bad.map(x=>`<p class="cpln"><span class="cpt ok" lang="ja">${esc(x.a)}</span>${q.a.length>1?`<small>第 ${x.k+1} 格</small>`:''}${x.v&&x.v.trim()?`<small>你填的是 <s lang="ja">${esc(x.v.trim())}</s></small>`:''}</p><p class="cpwhy">${esc(why[x.k]||'')}</p>`).join('')}</div>`}
+ if(b.t==='c'&&v===q.a){if(cpNorm(m)===cpNorm(q.f))return'';
+  return `<div class="cpex"><p class="cptr">${esc(tr)}</p><p class="cpln"><span class="cpt ok" lang="ja">${esc(q.f)}</span><span>原形選對了，是 ${esc(q.a)}${m&&m.trim()?`，你寫的是 <s lang="ja">${esc(m.trim())}</s>`:''}</span></p><p class="cpwhy">${esc(why)}</p></div>`}
  if(v===q.a)return'';const zh=ex.zh||{};
  return `<div class="cpex"><p class="cptr">${esc(tr)}</p><p class="cpln"><span class="cpt ok" lang="ja">${esc(b.t==='c'?q.f:q.a)}</span><span>${esc(b.t==='c'&&q.f!==q.a?q.a+'：':'')}${esc(zh[q.a]||'')}</span></p>${v?`<p class="cpln"><span class="cpt no" lang="ja">${esc(v)}</span><span>${esc(zh[v]||'')}</span></p>`:''}<p class="cpwhy">${esc(why)}</p></div>`}
 const cpRender=(st,h)=>{if(!st.drawn){st.drawn=1;return render(h)}const y=scrollY;main.innerHTML=h;scrollTo(0,y)};
