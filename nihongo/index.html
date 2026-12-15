@@ -1049,6 +1049,24 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpbank::after{content:none;display:none}
 .cptags{display:flex;flex-wrap:wrap;gap:6px}
 .cptg{border:1.5px solid var(--ink-muted);border-radius:var(--radius-pill);padding:1px 10px;font:var(--type-micro);font-family:var(--font-jp);font-weight:700;color:var(--ink);line-height:1.6}
+.lrows li:not(:last-child)::after{display:none}
+.lrows{margin-top:0}
+.lrows li{min-height:64px}
+.lrows .rt{background:none;border:0;padding:0;text-align:left;font:inherit;cursor:pointer}
+.lrows .rt b{font:var(--type-body-strong);font-size:19px;font-family:var(--font-jp);display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3);min-width:0}
+.lrows .rt b .gl{margin-left:0;background:none;border:1.5px solid var(--hairline);padding:0 10px;font:var(--type-micro);font-weight:700;line-height:1.8}
+.lrows li.done .rt b .gl{background:none;border-color:var(--line-c);color:var(--line-c)}
+.lrows li.now .rt b .gl{border-color:var(--line-c);color:var(--line-c)}
+.lrows li.ahead b{color:var(--ink)}
+.lrows li.ahead .node::after{background:var(--line-c);opacity:.9;width:14px;height:14px}
+.tkmsg:empty{display:none}
+.tkh .tg-btn[aria-expanded="true"]{border-color:var(--line-c,var(--ink));color:var(--ink)}
+.lrows .rt.tkth,.lrows .rt.cpth{aspect-ratio:auto;min-height:56px;border-radius:0;overflow:visible;background:none;color:var(--ink)}
+.lrows .rtr{display:flex;align-items:center;gap:var(--space-2);flex:none}
+.lrows .rtr>svg{width:18px;height:18px;color:var(--ink-faint)}
+.lrows .gl{border:1.5px solid var(--hairline);border-radius:var(--radius-pill);padding:0 10px;font:var(--type-micro);font-weight:700;line-height:1.8;color:var(--ink-muted);white-space:nowrap}
+.lrows li.done .gl,.lrows li.now .gl{border-color:var(--line-c);color:var(--line-c)}
+.lrows .rt b{flex:1}
 </style>
 </head>
 <body>
@@ -1891,14 +1909,16 @@ async function talk(){if(TALK.cur&&TALK.pics)return talkPractice();
  render(`${hdr('看圖說話','口說練習')}<p class="mute" style="margin-top:var(--space-5)">讀取圖片中…</p>`);
  if(TALK.pics===null)await loadPics();if(location.hash!=='#talk')return;
  const P=TALK.pics,can=!!(AI&&AIimg);
- const th=x=>{const n=x.read&&x.read.qs.length||0,pt=x.read&&x.read.pattern||{},sim=x.kind==='sim';
-  return `<button class="tkth tkth--t${sim?' sim':''}" type="button" data-id="${esc(x.id)}" aria-label="${sim?'練習這題類似題':esc(x.title||'練習這一題')}"><span class="tkthk">${sim?'類似題':esc(x.title||'自己加的')}</span><b class="tkthp" lang="ja">${esc(pt.j||'還沒讀題')}</b>${pt.z?`<small class="tkthz">${esc(pt.z)}</small>`:''}${n?`<span class="tkthn">${n} 題</span>`:''}</button>`};
+ const th=x=>{const pt=x.read&&x.read.pattern||{},sim=x.kind==='sim',code=sim?'類似題':String(x.title||'').replace(/^第\d+課\s*/,'');
+  return `<li class="ahead" style="--line-c:${MODE.talk}"><span class="node"></span><button class="rt tkth" type="button" data-id="${esc(x.id)}"><b lang="ja">${esc(pt.j||'還沒讀題')}</b><span class="rtr">${code?`<span class="gl num">${esc(code)}</span>`:''}${CHEV}</span></button></li>`};
+ const lessons=[];P.filter(x=>x.pack).forEach(x=>{const m=String(x.title||'').match(/^第\d+課/),k=m?m[0]:'課本';let g=lessons.find(l=>l.k===k);if(!g)lessons.push(g={k,a:[]});g.a.push(x)});
+ const list=a=>`<ol class="steps lrows stag">${a.map(th).join('')}</ol>`;
  const my=P.filter(x=>!x.pack),bk=P.filter(x=>x.pack);
- render(`${hdr('看圖說話','口說練習')}
+ render(`${hdr('看圖說話')}
 ${P.length?'':`<div class="empty tkempty"><div class="tkbig">${I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>')}</div><h3>拍下課本的看圖說句子</h3><p class="mute">新增課本照片後，Claude 會把題目抄成文字、描出插圖，再告訴你每一題的答案。</p></div>`}
 <div class="tkact"><label class="tg-btn" style="--line-c:${MODE.talk}">${PLUS} 新增圖片<input type="file" accept="image/*" multiple hidden id="tkf"></label>${P.length?`<button class="tg-btn tg-btn--outline" id="tkrand" type="button">隨機一張</button>`:''}</div>
-<p class="hwmsg" id="tkmsg">${TALK.err?'圖片讀取失敗，請重開看看':TALK.col?'':'目前沒有連到雲端，圖片只會暫時存在這次開啟中'}${can?'':(TALK.col||TALK.err?'':'。')+'要在 Claude 裡開啟，才能請 Claude 讀題和評分'}</p>
-${my.length?`${bk.length?'<p class="tg-label tksec">我新增的</p>':''}<div class="tkgrid stag">${my.map(th).join('')}</div>`:''}${bk.length?`<p class="tg-label tksec">課本題目・第3課、第4課</p><div class="tkgrid stag">${bk.map(th).join('')}</div>`:''}`);
+<p class="hwmsg tkmsg" id="tkmsg">${TALK.err?'圖片讀取失敗，請重開看看':TALK.col?'':'目前沒有連到雲端，圖片只會暫時存在這次開啟中'}${can?'':(TALK.col||TALK.err?'':'。')+'要在 Claude 裡開啟，才能請 Claude 讀題和評分'}</p>
+${my.length?`${bk.length?'<p class="tg-label tksec">我新增的</p>':''}${list(my)}`:''}${lessons.map(g=>`<p class="tg-label tksec">${esc(g.k)}</p>${list(g.a)}`).join('')}`);
  const open=id=>{TALK.cur=id;TALK.qi=0;talkPractice()};
  main.querySelectorAll('.tkth').forEach(b=>b.onclick=()=>open(b.dataset.id));
  const r=$('#tkrand');if(r)r.onclick=()=>open(P[Math.random()*P.length|0].id);
@@ -1915,10 +1935,10 @@ function talkPractice(){const P=TALK.pics,p=P.find(x=>x.id===TALK.cur);if(!p){TA
 ${photo?`<div class="tkorig" id="tkorig" hidden><img alt="課本原圖" src="${esc(p.img)}"></div>`:''}
 ${qs.length>1?`<div class="tknos">${qs.map((x,k)=>`<button class="tkno${k===qi?' on':''}" type="button" data-k="${k}" aria-label="第 ${esc(x.no)} 題"${k===qi?' aria-current="true"':''}>${esc(x.no)}</button>`).join('')}</div>`:''}
 <div id="tkread"></div>
-<div class="tkin"><textarea id="tkt" lang="ja" rows="3" placeholder="${mic?'按右邊麥克風用日文說，或直接打字':'打字，或點鍵盤上的麥克風用說的'}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="你說的句子"></textarea>${mic?`<button class="tkmic" id="tkmic" type="button" aria-label="用日文說">${MICI}</button>`:''}</div><p class="prev" id="tkpart"></p>
+<div class="tkin"><textarea id="tkt" lang="ja" rows="3" placeholder="用日文說說看" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="你說的句子"></textarea>${mic?`<button class="tkmic" id="tkmic" type="button" aria-label="用日文說">${MICI}</button>`:''}</div><p class="prev" id="tkpart"></p>
 <div id="tkres"></div>
-${R?`<button class="tg-btn tg-btn--outline tksim" id="tksim" type="button">用這個句型出類似題</button><p class="hwmsg" id="tksmsg"></p>`:''}
-<button class="hwgo" id="tkdel" type="button">刪除這張${sim?'類似題':'圖'}</button>
+${R?`<button class="tg-btn tg-btn--outline tksim" id="tksim" type="button">出類似題</button><p class="hwmsg" id="tksmsg"></p>`:''}
+<button class="hwgo" id="tkdel" type="button">刪除</button>
 <div class="row hwrow"><button class="tg-btn tg-btn--outline" id="tknx" type="button"${n>1||!last?'':' disabled'}>${last?'下一張':'下一題'}</button><button class="tg-btn" id="tkck" type="button" style="margin-left:auto;--line-c:${MODE.talk}"${q?'':' disabled'}>對答案</button></div></div>`);
  const ta=$('#tkt'),res=$('#tkres'),rd=$('#tkread'),say2=t=>speak(tkSay(t)),here=()=>TALK.cur===p.id&&location.hash==='#talk'&&rd.isConnected;
  const saveRead=()=>{if(!TALK.col){if(p.pack){TALK.mem=TALK.mem.filter(x=>x.id!==p.id);TALK.mem.push({id:p.id,packOv:1,read:p.read})}return}(p.pack?TALK.col.doc(p.id).set({pack:true,read:p.read,ts:1}):TALK.col.doc(p.id).update({read:p.read})).catch(()=>{})};
@@ -1930,7 +1950,7 @@ ${R?`<button class="tg-btn tg-btn--outline tksim" id="tksim" type="button">用�
  $('#tknx').onclick=()=>{if(!last)TALK.qi=qi+1;else{TALK.qi=0;TALK.cur=P[i%n].id}talkPractice()};
  main.querySelectorAll('.tkno').forEach(b=>b.onclick=()=>{TALK.qi=+b.dataset.k;talkPractice()});
  const ob=$('#tkorigb');if(ob)ob.onclick=()=>{const o=$('#tkorig');o.hidden=!o.hidden;ob.textContent=o.hidden?'看課本原圖':'收起課本原圖';ob.setAttribute('aria-expanded',!o.hidden)};
- let dl=0;$('#tkdel').onclick=async e=>{if(!dl){dl=1;e.target.textContent='再按一次確定刪除';setTimeout(()=>{dl=0;if(e.target.isConnected)e.target.textContent=`刪除這張${sim?'類似題':'圖'}`},3000);return}
+ let dl=0;$('#tkdel').onclick=async e=>{if(!dl){dl=1;e.target.textContent='再按一次刪除';setTimeout(()=>{dl=0;if(e.target.isConnected)e.target.textContent='刪除'},3000);return}
   try{if(TALK.col)await(p.pack?TALK.col.doc(p.id).set({pack:true,hidden:true,ts:1}):TALK.col.doc(p.id).delete())}catch(x){}TALK.mem=TALK.mem.filter(x=>x.id!==p.id);if(p.pack&&!TALK.col)TALK.mem.push({id:p.id,packOv:1,hidden:true});TALK.pics=P.filter(x=>x.id!==p.id);TALK.cur=null;talk()};
 
  /* 讀題：第一次打開才請 Claude 讀，讀完存進資料庫 */
@@ -1939,13 +1959,13 @@ ${R?`<button class="tg-btn tg-btn--outline tksim" id="tksim" type="button">用�
   p._rd.then(()=>{if(here()){TALK.qi=0;talkPractice()}},e=>{if(!here())return;rd.innerHTML=`<p class="mute">${tkErr(e)}</p><button class="tg-btn tg-btn--sm" id="tkrr" type="button" style="margin-bottom:var(--space-3)">再讀一次</button>`;ta.disabled=false;$('#tkrr').onclick=doRead})};
  if(!R){if(can)doRead();else rd.innerHTML='<p class="mute">要在 Claude 裡開啟，Claude 才能讀出這張圖的題目和答案</p>'}
  else{const hid=!!TALK.hide,exL=tkExL(R),exArt=!!(tkArt(p,'ex')||tkExBox(R));
-  rd.innerHTML=`${R.pattern.j?`<div class="tkpat"><span class="cat">句型</span><b lang="ja">${esc(R.pattern.j)}</b><span>${esc(R.pattern.z)}</span></div>`:''}
+  rd.innerHTML=`${R.pattern.j?`<div class="tkpat"><b lang="ja">${esc(R.pattern.j)}</b><span>${esc(R.pattern.z)}</span></div>`:''}
 ${R.intro?`<p class="tkintro" lang="ja">${esc(R.intro)}</p>`:''}
 ${exL.length?`<div class="tkexb"><span class="cat">例</span><div class="tkexc">${exArt?'<div class="tkart tkart--s" id="tkexart"></div>':''}<div class="tklines">${exL.map(lineRow).join('')}</div></div></div>`:''}
-<div class="tkqb"><div class="tkart" id="tkqart"></div><div class="tkartbar"><span class="tkby" id="tkby"></span>${photo?'<button class="tklink" id="tkadj" type="button">調整插圖範圍</button>':''}</div>
+<div class="tkqb"><div class="tkart" id="tkqart"></div><div class="tkartbar"><span class="tkby" id="tkby"></span>${photo&&!p.pack?'<button class="tklink" id="tkadj" type="button">調整範圍</button>':''}</div>
 ${q.text&&q.text.length?`<div class="tklines tkqt">${q.text.map(lineRow).join('')}</div>`:''}</div>
 <p class="tkq">${esc(q.ask||'用日文說說看')}</p>
-<div class="tkh"><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkhint" type="button" aria-expanded="${!hid}">${hid?'看提示單字':'收起提示單字'}</button><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkpeek" type="button" aria-expanded="false">偷看答案</button></div>
+<div class="tkh"><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkhint" type="button" aria-expanded="${!hid}">提示</button><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkpeek" type="button" aria-expanded="false">答案</button></div>
 <div id="tkhelp"${hid?' hidden':''}>${q.hints.length?`<div class="tkchips">${q.hints.map(h=>`<button class="tkchip" type="button" data-s="${esc(h.k||h.j)}"><b lang="ja">${esc(h.j)}</b>${h.k&&h.k!==h.j?`<small lang="ja">${esc(h.k)}</small>`:''}</button>`).join('')}</div>`:''}</div>
 <div id="tkans" hidden></div>`;
   wire(rd);rd.querySelectorAll('.tkchip').forEach(b=>b.onclick=()=>speak(b.dataset.s));
@@ -1960,17 +1980,17 @@ ${q.text&&q.text.length?`<div class="tklines tkqt">${q.text.map(lineRow).join(''
   const ad=$('#tkadj');if(ad)ad.onclick=()=>tkAdjust(p,qi,nb=>{if(!nb)return;if(String(qi)==='ex')R.ex=Object.assign({lines:exL},{box:nb});else q.box=nb;saveRead();
    delete TALK.art[p.id+'__'+qi];const el=$('#tkqart'),by=$('#tkby');if(!el)return;el.hidden=false;el.classList.add('wait');el.innerHTML='<p class="tkwait">重新切插圖中…</p>';
    tkEnsure(p,qi,true).then(a=>{if(here()&&TALK.qi===qi)fill($('#tkqart'),qi,$('#tkby'))},e=>{if(el.isConnected)el.innerHTML=`<p class="mute">${tkErr(e)}</p>`})});
-  const hb=$('#tkhint'),help=$('#tkhelp');hb.onclick=()=>{TALK.hide=!help.hidden;help.hidden=TALK.hide;hb.textContent=TALK.hide?'看提示單字':'收起提示單字';hb.setAttribute('aria-expanded',!TALK.hide)};
+  const hb=$('#tkhint'),help=$('#tkhelp');hb.onclick=()=>{TALK.hide=!help.hidden;help.hidden=TALK.hide;hb.setAttribute('aria-expanded',!TALK.hide)};
   const ab=$('#tkans'),pb=$('#tkpeek');
   const drawAns=edit=>{const A=tkAns(q);
    ab.innerHTML=`<div class="tkansb"><p class="tg-label">正確答案${q.mine?' <span class="tkmine">你改過的</span>':''}</p>${A.map(a=>playRow(a)).join('')}
 ${edit?`<div class="tked"><textarea id="tkea" lang="ja" rows="3" aria-label="改答案" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(A.join('\n'))}</textarea><p class="hwmsg">一行一句，第一句當標準答案</p><div class="tkh"><button class="tg-btn tg-btn--sm" id="tkes" type="button" style="--line-c:${MODE.talk}">存起來</button>${q.mine?'<button class="tg-btn tg-btn--sm tg-btn--outline" id="tker" type="button">還原成原本的答案</button>':''}<button class="tg-btn tg-btn--sm tg-btn--outline" id="tkec" type="button">取消</button></div></div>`
-:`<button class="tklink" id="tkedit" type="button">答案和課本不一樣？自己改</button>`}</div>`;wire(ab);
+:`<button class="tklink" id="tkedit" type="button">改答案</button>`}</div>`;wire(ab);
    if(edit){const ea=$('#tkea');ea.focus();
     $('#tkes').onclick=()=>{const L=ea.value.split('\n').map(x=>tkS(x,160)).filter(Boolean).slice(0,3);if(!L.length){ea.classList.remove('no');void ea.offsetWidth;ea.classList.add('no');return}q.mine=L;saveRead();drawAns(false)};
     const er=$('#tker');if(er)er.onclick=()=>{delete q.mine;saveRead();drawAns(false)};$('#tkec').onclick=()=>drawAns(false)}
    else $('#tkedit').onclick=()=>drawAns(true)};
-  pb.onclick=()=>{if(!ab.hidden){ab.hidden=true;pb.textContent='偷看答案';pb.setAttribute('aria-expanded','false');return}drawAns(false);ab.hidden=false;pb.textContent='收起答案';pb.setAttribute('aria-expanded','true')}}
+  pb.onclick=()=>{if(!ab.hidden){ab.hidden=true;pb.setAttribute('aria-expanded','false');return}drawAns(false);ab.hidden=false;pb.setAttribute('aria-expanded','true')}}
 
  /* 麥克風：Claude 的聽寫 → 瀏覽器語音辨識 → 都沒有就用鍵盤上的麥克風 */
  const mb=$('#tkmic'),part=$('#tkpart');
@@ -2348,10 +2368,10 @@ const cpTot=b=>b.t==='p'?b.qs.reduce((n,q)=>n+q.a.length,0):b.qs.length;
 const CP={cur:null};
 function comp(){if(CP.cur)return compPractice();
  const R=S.comp||{};
- const card=b=>{const r=R[b.id],n=cpTot(b),sample=b.t==='p'?`<b class="tkthp" lang="ja">${esc(b.qs[0].s.replace(/（）/g,'（　）'))}</b>`:`<span class="cptags" lang="ja">${b.opts.slice(0,4).map(o=>`<span class="cptg">${esc(o)}</span>`).join('')}</span>`;
-  return `<button class="tkth tkth--t cpth" type="button" data-id="${b.id}" style="--line-c:${CP_C2[b.t]}"><span class="tkthk cpk">${CP_T[b.t]}</span>${sample}<span class="cpbot">${r?`<span class="cpbest${r.best===r.tot?' full':''}">上次 ${r.last}/${r.tot}</span>`:'<span></span>'}<span class="tkthn">${n} 題</span></span></button>`};
+ const row=b=>{const r=R[b.id],n=cpTot(b),st=r?(r.best===r.tot?'done':'now'):'ahead';
+  return `<li class="${st}" style="--line-c:${CP_C2[b.t]}"><span class="node">${st==='done'?CHK:''}</span><button class="rt cpth" type="button" data-id="${b.id}"><b>${CP_T[b.t]}</b><span class="rtr"><span class="gl num">${r?`${r.last}/${r.tot}`:n}</span>${CHEV}</span></button></li>`};
  render(`${hdr('作文練習')}
-${COMP.map(u=>`<p class="tg-label tksec" lang="ja">${esc(u.u)}</p><div class="tkgrid stag">${u.bs.map(b=>card(Object.assign({u:u.u},b))).join('')}</div>`).join('')}`);
+${COMP.map(u=>`<p class="tg-label tksec" lang="ja">${esc(u.u)}</p><ol class="steps lrows stag">${u.bs.map(b=>row(Object.assign({u:u.u},b))).join('')}</ol>`).join('')}`);
  main.querySelectorAll('.cpth').forEach(x=>x.onclick=()=>{CP.cur=x.dataset.id;compPractice()})}
 const CP_C2={w:'var(--line-sky)',c:'var(--line-violet)',p:'var(--line-orange)'};
 function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(bi<0){CP.cur=null;return comp()}
