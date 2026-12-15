@@ -1067,6 +1067,24 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .lrows .gl{border:1.5px solid var(--hairline);border-radius:var(--radius-pill);padding:0 10px;font:var(--type-micro);font-weight:700;line-height:1.8;color:var(--ink-muted);white-space:nowrap}
 .lrows li.done .gl,.lrows li.now .gl{border-color:var(--line-c);color:var(--line-c)}
 .lrows .rt b{flex:1}
+.lhead{display:flex;margin-bottom:var(--space-2)}
+.lcards{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-5)}
+.lcard{display:flex;align-items:center;gap:var(--space-4);width:100%;min-height:84px;padding:var(--space-4) var(--space-5) var(--space-4) var(--space-4);border:0;border-radius:var(--radius-md);background:var(--surface-raised);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.lcard .lc-ic{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line-c);color:var(--on-line);font:var(--type-title-3);font-family:var(--font-jp)}
+.lcard .lc-ic svg{width:24px;height:24px}
+.lcard .lc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lcard .lc-t small{font:var(--type-micro);font-weight:700;color:var(--ink-muted)}
+.lcard .lc-t b{font:var(--type-title-3);font-family:var(--font-jp);letter-spacing:0;line-height:1.3;word-break:break-word}
+.lcard .lc-r{display:flex;align-items:center;gap:var(--space-2);flex:none}
+.lcard .lc-r>svg{width:18px;height:18px;color:var(--ink-faint)}
+.lcard .gl{border:1.5px solid var(--hairline);border-radius:var(--radius-pill);padding:0 10px;font:var(--type-micro);font-weight:700;line-height:1.8;color:var(--ink-muted);white-space:nowrap}
+.lcard.done .gl{border-color:var(--line-c);color:var(--line-c)}
+.lcard:active{transform:scale(.985)}
+.tksec+.lcards{margin-top:var(--space-2)}
+.lcard.tkth{aspect-ratio:auto;overflow:visible;position:static}
+.lcard.tkth .lc-t b{font:var(--type-body-strong);font-size:18px;font-family:var(--font-jp);line-height:1.35}
+.lcard.tkth .lc-ic{width:44px;height:44px}
+.lcard.tkth .lc-ic svg{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -1910,9 +1928,10 @@ async function talk(){if(TALK.cur&&TALK.pics)return talkPractice();
  if(TALK.pics===null)await loadPics();if(location.hash!=='#talk')return;
  const P=TALK.pics,can=!!(AI&&AIimg);
  const th=x=>{const pt=x.read&&x.read.pattern||{},sim=x.kind==='sim',code=sim?'類似題':String(x.title||'').replace(/^第\d+課\s*/,'');
-  return `<li class="ahead" style="--line-c:${MODE.talk}"><span class="node"></span><button class="rt tkth" type="button" data-id="${esc(x.id)}"><b lang="ja">${esc(pt.j||'還沒讀題')}</b><span class="rtr">${code?`<span class="gl num">${esc(code)}</span>`:''}${CHEV}</span></button></li>`};
+  const n=x.read&&x.read.qs.length||0;
+  return lcard({c:MODE.talk,ic:I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'),ja:1,lab:esc(code),t:esc(pt.j||'還沒讀題'),tag:n?n+' 題':'',attr:` data-id="${esc(x.id)}"`,cls:'tkth'})};
  const lessons=[];P.filter(x=>x.pack).forEach(x=>{const m=String(x.title||'').match(/^第\d+課/),k=m?m[0]:'課本';let g=lessons.find(l=>l.k===k);if(!g)lessons.push(g={k,a:[]});g.a.push(x)});
- const list=a=>`<ol class="steps lrows stag">${a.map(th).join('')}</ol>`;
+ const list=a=>`<div class="lcards stag">${a.map(th).join('')}</div>`;
  const my=P.filter(x=>!x.pack),bk=P.filter(x=>x.pack);
  render(`${hdr('看圖說話')}
 ${P.length?'':`<div class="empty tkempty"><div class="tkbig">${I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>')}</div><h3>拍下課本的看圖說句子</h3><p class="mute">新增課本照片後，Claude 會把題目抄成文字、描出插圖，再告訴你每一題的答案。</p></div>`}
@@ -2365,18 +2384,26 @@ const CP_T={w:'單字配對',c:'變化形配對',p:'助詞'};
 const CP_NO='①②③④⑤⑥⑦⑧⑨⑩';
 const cpBlocks=()=>COMP.flatMap(u=>u.bs.map(b=>Object.assign({u:u.u},b)));
 const cpTot=b=>b.t==='p'?b.qs.reduce((n,q)=>n+q.a.length,0):b.qs.length;
-const CP={cur:null};
+const CP={cur:null,type:null};
+const CP_IC={w:'字',c:'形',p:'助'};
+const lcard=(o)=>`<button class="lcard${o.cls?' '+o.cls:''}" type="button"${o.attr||''} style="--line-c:${o.c}"><span class="lc-ic"${o.ja?' lang="ja"':''}>${o.ic}</span><span class="lc-t">${o.lab?`<small>${o.lab}</small>`:''}<b${o.ja?' lang="ja"':''}>${o.t}</b></span><span class="lc-r">${o.tag!=null&&o.tag!==''?`<span class="gl num">${o.tag}</span>`:''}${CHEV}</span></button>`;
 function comp(){if(CP.cur)return compPractice();
- const R=S.comp||{};
- const row=b=>{const r=R[b.id],n=cpTot(b),st=r?(r.best===r.tot?'done':'now'):'ahead';
-  return `<li class="${st}" style="--line-c:${CP_C2[b.t]}"><span class="node">${st==='done'?CHK:''}</span><button class="rt cpth" type="button" data-id="${b.id}"><b>${CP_T[b.t]}</b><span class="rtr"><span class="gl num">${r?`${r.last}/${r.tot}`:n}</span>${CHEV}</span></button></li>`};
- render(`${hdr('作文練習')}
-${COMP.map(u=>`<p class="tg-label tksec" lang="ja">${esc(u.u)}</p><ol class="steps lrows stag">${u.bs.map(b=>row(Object.assign({u:u.u},b))).join('')}</ol>`).join('')}`);
+ const R=S.comp||{},all=cpBlocks();
+ if(!CP.type){
+  render(`${hdr('作文練習')}<div class="lcards stag">${['w','c','p'].map(t=>{const bs=all.filter(b=>b.t===t),ok=bs.filter(b=>R[b.id]&&R[b.id].best===R[b.id].tot).length;
+   return lcard({c:CP_C2[t],ic:CP_IC[t],ja:0,t:CP_T[t],tag:`${ok}/${bs.length}`,attr:` data-t="${t}"`,cls:'cptype'})}).join('')}</div>`);
+  main.querySelectorAll('.cptype').forEach(x=>x.onclick=()=>{CP.type=x.dataset.t;comp();scrollTo(0,0)});return}
+ const t=CP.type,bs=all.filter(b=>b.t===t);
+ render(`<div class="lhead"><button class="tg-disc circ" id="cpbk" type="button" aria-label="回作文練習">${CLOSE}</button></div>${hdr(CP_T[t])}<div class="lcards stag">${bs.map(b=>{const r=R[b.id],dr=S.cpd&&S.cpd[b.id],full=r&&r.best===r.tot;
+   return lcard({c:CP_C2[t],ic:full?CHK:CP_IC[t],ja:1,t:esc(b.u),lab:dr?'寫到一半':'',tag:r?`${r.last}/${r.tot}`:cpTot(b)+' 題',attr:` data-id="${b.id}"`,cls:'cpth'+(full?' done':'')})}).join('')}</div>`);
+ $('#cpbk').onclick=()=>{CP.type=null;comp();scrollTo(0,0)};
  main.querySelectorAll('.cpth').forEach(x=>x.onclick=()=>{CP.cur=x.dataset.id;compPractice()})}
 const CP_C2={w:'var(--line-sky)',c:'var(--line-violet)',p:'var(--line-orange)'};
 function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(bi<0){CP.cur=null;return comp()}
  const b=L[bi],nb=L[bi+1],P=b.t==='p',tot=cpTot(b);
- const st={fill:b.qs.map(q=>P?q.a.map(()=>''):null),sel:0,done:false};
+ const blank0=()=>b.qs.map(q=>P?q.a.map(()=>''):null),dr=S.cpd&&S.cpd[b.id];
+ const st={fill:dr&&dr.length===b.qs.length?JSON.parse(JSON.stringify(dr)):blank0(),sel:0,done:false};
+ const keep=()=>{S.cpd=S.cpd||{};const any=P?st.fill.flat().some(v=>v&&v.trim()):st.fill.some(v=>v!=null);if(any&&!st.done)S.cpd[b.id]=st.fill;else delete S.cpd[b.id];clearTimeout(CP.kt);CP.kt=setTimeout(save,400)};
  const parts=s=>s.split('（）');
  const draw=()=>{const filled=P?st.fill.flat().filter(x=>x.trim()).length:st.fill.filter(x=>x!=null).length;
   cpRender(st,`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
@@ -2386,8 +2413,8 @@ ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-labe
 <ol class="cpqs">${b.qs.map((q,i)=>{const ps=parts(q.s);let k=0;
   return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><div class="cpbody"><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p>${st.done?cpExplain(b,i,st.fill[i]):''}</div></li>`}).join('')}</ol>
 <div id="cpres"></div>
-<div class="row hwrow">${st.done?`<button class="tg-btn tg-btn--outline" id="cpre" type="button">再做一次</button>${nb?`<button class="tg-btn" id="cpnx" type="button" style="margin-left:auto">下一組</button>`:`<button class="tg-btn" id="cpend" type="button" style="margin-left:auto">完成</button>`}`:`<button class="tg-btn tg-btn--outline" id="cpclr" type="button"${filled?'':' disabled'}>清除</button><button class="tg-btn" id="cpck" type="button" style="margin-left:auto"${filled===tot?'':' disabled'}>對答案</button>`}</div></div>`);
-  wire()};
+<div class="row hwrow">${st.done?`<button class="tg-btn tg-btn--outline" id="cpre" type="button">再做一次</button><button class="tg-btn" id="cpend" type="button" style="margin-left:auto">完成</button>`:`<button class="tg-btn tg-btn--outline" id="cpclr" type="button"${filled?'':' disabled'}>清除</button><button class="tg-btn" id="cpck" type="button" style="margin-left:auto"${filled===tot?'':' disabled'}>對答案</button>`}</div></div>`);
+  keep();wire()};
  const blankW=i=>{const v=st.fill[i],q=b.qs[i];
   if(st.done){const ok=v===q.a;return ok?`<span class="cpbl ok">${esc(b.t==='c'?q.f:q.a)}</span>`:`<span class="cpbl no"><del>${esc(v||'　')}</del><ins>${esc(b.t==='c'?q.f:q.a)}</ins></span>`}
   return `<button class="cpbl${v!=null?' fill':''}${st.sel===i?' sel':''}" type="button" data-b="${i}" aria-label="第 ${i+1} 題的空格${v?'：'+esc(v):''}">${v!=null?esc(v):'　　'}</button>`};
@@ -2401,7 +2428,7 @@ ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-labe
    main.querySelectorAll('.cpbl.fill').forEach(x=>{const i=+x.dataset.b;cpDrag(x,st.fill[i],i,(j,o)=>{if(j==null)st.fill[i]=null;else put(j,o,i);draw()})})}
   main.querySelectorAll('.cpbl[data-b]').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const i=+x.dataset.b;st.fill[i]=null;st.sel=i;draw()});
   main.querySelectorAll('.cpopt').forEach(x=>x.onclick=()=>{if(Date.now()-(CP.dragAt||0)<500)return;const o=b.opts[+x.dataset.o];let i=st.fill[st.sel]==null?st.sel:next();if(i<0)i=st.sel;st.fill[i]=o;st.sel=i;const j=next();if(j>=0)st.sel=j;draw()});
-  main.querySelectorAll('.cpin').forEach(x=>{x.oninput=()=>{st.fill[+x.dataset.i][+x.dataset.k]=x.value;const f=st.fill.flat().filter(v=>v.trim()).length;$('#cpck').disabled=f!==tot;$('#cpclr').disabled=!f;main.querySelector('.prog .track i').style.width=f/tot*100+'%';main.querySelector('.hwn').textContent=f+'/'+tot};
+  main.querySelectorAll('.cpin').forEach(x=>{x.oninput=()=>{st.fill[+x.dataset.i][+x.dataset.k]=x.value;const f=st.fill.flat().filter(v=>v.trim()).length;$('#cpck').disabled=f!==tot;$('#cpclr').disabled=!f;main.querySelector('.prog .track i').style.width=f/tot*100+'%';main.querySelector('.hwn').textContent=f+'/'+tot;keep()};
    x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...main.querySelectorAll('.cpin')],k=all.indexOf(x);if(all[k+1])all[k+1].focus();else if(!$('#cpck').disabled)$('#cpck').click()}}});
   const ck=$('#cpck');if(ck)ck.onclick=()=>{st.done=true;let ok=0;
    b.qs.forEach((q,i)=>{if(P)q.a.forEach((a,k)=>{if(cpNorm(st.fill[i][k])===a)ok++});else if(st.fill[i]===q.a)ok++});
@@ -2410,7 +2437,6 @@ ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-labe
    $('#cpres').scrollIntoView({block:'nearest'})};
   const cl=$('#cpclr');if(cl)cl.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;draw()};
   const re=$('#cpre');if(re)re.onclick=()=>{st.fill=b.qs.map(q=>P?q.a.map(()=>''):null);st.sel=0;st.done=false;st.drawn=0;draw();scrollTo(0,0)};
-  const nx=$('#cpnx');if(nx)nx.onclick=()=>{CP.cur=nb.id;compPractice();scrollTo(0,0)};
   const en=$('#cpend');if(en)en.onclick=()=>{CP.cur=null;comp()};
   if(P&&!st.done){const f=main.querySelector('.cpin');if(f&&!st.typed){st.typed=1;setTimeout(()=>f.focus({preventScroll:true}),50)}}};
  draw()}
@@ -2508,7 +2534,7 @@ const cpNorm=v=>String(v||'').trim().replace(/[\s（）()　]/g,'').replace(/[�
 /* ---------- 路由與事件 ---------- */
 const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,talk,comp,import:importer};
 const TABOF=v=>v==='home'?'home':v==='settings'?'settings':['books','words','import'].includes(v)?'books':'study';
-function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';talkClean();if(h!=='talk')TALK.cur=null;if(h!=='comp')CP.cur=null;if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
+function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';talkClean();if(h!=='talk')TALK.cur=null;if(h!=='comp'){CP.cur=null;CP.type=null}if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
  setTab(TABOF(v));
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
