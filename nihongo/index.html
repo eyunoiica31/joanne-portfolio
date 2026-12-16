@@ -1090,6 +1090,39 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpbl.cpbase.fill{min-width:0;padding:0 10px;font:var(--type-micro);font-weight:700;min-height:28px;border:1.5px solid var(--line-c);color:var(--line-c)}
 .cpin.cpfm{width:auto;min-width:4em;margin:0;text-align:left;padding:0 12px;border-color:var(--line-c)}
 .cpin.cpfm{min-width:0;max-width:100%;box-sizing:border-box}
+.stage.sn{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.snc{margin-top:var(--space-4);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg);background:var(--surface-raised);display:flex;flex-direction:column;gap:var(--space-2)}
+.snc.ok{box-shadow:inset 0 0 0 1.5px var(--line-green)}
+.snc.no{box-shadow:inset 0 0 0 1.5px var(--line-red)}
+.snword,.snq{align-items:flex-start}
+.snbig{font:var(--type-title-1);font-family:var(--font-jp);line-height:1.3;word-break:break-word}
+.snr{font:var(--type-body-strong);font-family:var(--font-jp);color:var(--ink-muted)}
+.snz{font:var(--type-body);color:var(--ink-muted);margin:0}
+.snzq{font:var(--type-title-3);line-height:1.45}
+.snj{font:var(--type-title-3);font-family:var(--font-jp);line-height:2.1;margin:0;word-break:break-word}
+.snbigc .snj{font:var(--type-title-2);font-family:var(--font-jp);line-height:2.1}
+.snj rt,.snt rt,.snans rt{font-size:.5em;color:var(--ink-muted);font-weight:600}
+.snrow{display:flex;align-items:center;gap:var(--space-2)}
+.snrow .snz{flex:1}
+.snc .mini.sl{width:auto;padding:0 10px;font:var(--type-micro);font-weight:700}
+.snopts{margin-top:var(--space-4)}
+.snans{display:flex;flex-wrap:wrap;gap:var(--space-2);min-height:64px;margin-top:var(--space-4);padding:var(--space-3) 0;border-bottom:1.5px solid var(--hairline);align-items:flex-end}
+.snans.live{border-bottom-color:var(--line-c)}
+.snph{display:block;height:44px}
+.snbank{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
+.cpopt.snt{min-height:48px;height:auto;padding:4px var(--space-4) 6px;line-height:1.5;font-size:17px}
+.cpopt.snt:disabled{opacity:.25}
+.snans .cpopt.snt:disabled{opacity:1}
+.sntx{display:block;width:100%;box-sizing:border-box;margin-top:var(--space-4);padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg);border:1.5px solid var(--hairline);background:var(--surface-raised);color:var(--ink);font:var(--type-title-3);font-family:var(--font-jp);line-height:1.6;resize:none}
+.sntx:focus{outline:none;border-color:var(--line-c)}
+.sntx.ok{border-color:var(--line-green)}
+.sntx.no{border-color:var(--line-red)}
+.snmine{margin:var(--space-3) 0 0;font:var(--type-body-strong);font-family:var(--font-jp);line-height:1.7;word-break:break-word}
+.snmine s{color:var(--line-red);text-decoration-thickness:2px}
+.snmiss b{font:var(--type-title-3);font-family:var(--font-jp)}
+.snsum{margin-top:var(--space-5)}
+.snj,.snbigc .snj{line-height:1.95}
+.snj rt,.snt rt,.snans rt{font-size:.45em;letter-spacing:-.04em}
 </style>
 </head>
 <body>
@@ -1563,7 +1596,7 @@ const ARR=I('<path d="M7 17 17 7M8 7h9v9"/>'),LEFT=I('<path d="M19 12H5M11 6l-6 
 
 /* ---------- 共用元件 ---------- */
 const tc=w=>`background:${w.col};--t:${w.col};--line-c:${w.col}`;
-const MODE={learn:'var(--line-yellow)',review:'var(--line-green)',cards:'var(--line-pink)',dictation:'var(--line-orange)',listen:'var(--line-blue)',stats:'var(--line-violet)',talk:'var(--line-red)',comp:'var(--line-sky)'};
+const MODE={learn:'var(--line-yellow)',review:'var(--line-green)',cards:'var(--line-pink)',dictation:'var(--line-orange)',listen:'var(--line-blue)',stats:'var(--line-violet)',talk:'var(--line-red)',comp:'var(--line-sky)',snt:'var(--line-blue)'};
 const curBook=()=>S.set.deck==='all'?'全部單字':deckName(S.set.deck);
 /* Screen Header: two-tone title, one disc at most, label under it */
 const hdr=(a,b,right='',lab='')=>`<header class="tg-header"><h1>${a}${b?`<span>${b}</span>`:''}</h1>${right}</header>${lab?`<p class="lab tg-label">${lab}</p>`:''}`;
@@ -1719,7 +1752,7 @@ function home(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)),due=ws.filter(isD
  const vh=$('#vh');if(vh)vh.onclick=()=>help('manual')}
 
 function study(){const ws=deckWords(),nw=ws.filter(w=>!seen(w)).length,due=ws.filter(isDue).length;
- const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen],['看圖說話','#talk','',MODE.talk],['作文練習','#comp','',MODE.comp]];
+ const items=[['學新單字','#learn',nw?nw+' 個':'',MODE.learn],['今日複習','#review',due?due+' 個':'',MODE.review],['單字卡','#cards','',MODE.cards],['聽寫測驗','#dictation','',MODE.dictation],['聽音辨字','#listen','',MODE.listen],['看圖說話','#talk','',MODE.talk],['作文練習','#comp','',MODE.comp],['背句子','#snt','',MODE.snt]];
  render(`${hdr('學習',esc(curBook()),`<div class="hdrr"><a class="tg-btn tg-btn--sm tg-btn--outline swbk" href="#books">換單字本</a><a class="stbtn" href="#stats" aria-label="記憶曲線" style="--line-c:${MODE.stats}">${I('<path d="M3 4v16h18"/><path d="M6 8c3 0 4 8 7 8s3-5 7-5"/>')}</a></div>`)}
 <ul class="tg-index menu stag">${items.map((m,i)=>`<li><a href="${m[1]}"><span class="tg-bullet" style="--line-c:${m[3]}">0${i+1}</span><span class="t lb">${m[0]}</span><span class="ct num">${m[2]}</span>${CHEV}</a></li>`).join('')}</ul>`)}
 
@@ -2547,10 +2580,149 @@ const cpRender=(st,h)=>{if(!st.drawn){st.drawn=1;return render(h)}const y=scroll
 const cpW=v=>{let w=0;for(const c of String(v||''))w+=/[\u0000-\u00ff]/.test(c)?.62:1.05;return `calc(${Math.max(3,w+1).toFixed(2)}em + 28px)`};
 const cpNorm=v=>String(v||'').trim().replace(/[\s（）()　]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 
+/* ---------- 背句子：造句講義的單字和句子 ---------- */
+/* 句子格式：空白分開拼句方塊，{漢字|かな} 是可以寫漢字或假名的部分，_ 是方塊裡的空格 */
+const SN_I={
+ w1:{j:'ばかり',r:'ばかり',z:'只、光是',g:'g1',s:'{私|わたし}は {肉|にく}ばかり {食|た}べます。',sz:'我只吃肉。'},
+ w2:{j:'〜を〔人〕に伝える',r:'〜をひとにつたえる',z:'把～告訴、轉達給（某人）',g:'g1',s:'{私|わたし}は {気持|きも}ちを {先生|せんせい}に {伝|つた}えます。',sz:'我把心意告訴老師。'},
+ w3:{j:'きっと',r:'きっと',z:'一定',g:'g1',s:'{私|わたし}は きっと {合格|ごうかく}します。',sz:'我一定會考上。'},
+ w4:{j:'〜させてあげたい',r:'〜させてあげたい',z:'想讓（某人）做～',g:'g1',s:'{私|わたし}は {妹|いもうと}に ケーキを {食|た}べさせて あげたい。',sz:'我想讓妹妹吃蛋糕。'},
+ w5:{j:'感動的',r:'かんどうてき',z:'令人感動的',g:'g2',s:'{私|わたし}は {感動的|かんどうてき}な {映画|えいが}が {好|す}きです。',sz:'我喜歡感人的電影。'},
+ w6:{j:'個性的',r:'こせいてき',z:'有個性的',g:'g2',s:'{私|わたし}は {個性的|こせいてき} です。',sz:'我很有個性。'},
+ w7:{j:'不思議',r:'ふしぎ',z:'不可思議、奇妙的',g:'g2',s:'{私|わたし}は {不思議|ふしぎ}な {夢|ゆめ}を {見|み}ました。',sz:'我做了一個不可思議的夢。'},
+ w8:{j:'必死',r:'ひっし',z:'拼命',g:'g2',s:'{私|わたし}は {毎日|まいにち} {必死|ひっし}に {勉強|べんきょう}します。',sz:'我每天拼命讀書。'},
+ w9:{j:'ストイック',r:'ストイック',z:'嚴以律己、很自律',g:'g2',s:'{私|わたし}は ストイック です。',sz:'我很自律。'},
+ w10:{j:'奥が深い',r:'おくがふかい',z:'深奧、耐人尋味',g:'g2',s:'{私|わたし}は {奥|おく}が{深|ふか}い {話|はなし}が {好|す}きです。',sz:'我喜歡深奧的故事。'},
+ w11:{j:'心優しい',r:'こころやさしい',z:'心地善良',g:'g2',s:'{私|わたし}は {心優|こころやさ}しい {人|ひと}です。',sz:'我是心地善良的人。'},
+ w12:{j:'厳しい',r:'きびしい',z:'嚴格',g:'g2',s:'{私|わたし}は {自分|じぶん}に {厳|きび}しいです。',sz:'我對自己很嚴格。'},
+ w13:{j:'グッとくる',r:'グッとくる',z:'深受感動、觸動心弦',g:'g3',s:'{私|わたし}は この{歌|うた}に グッときます。',sz:'這首歌很觸動我。'},
+ w14:{j:'すっきりする',r:'すっきりする',z:'心情變輕鬆、舒暢',g:'g3',s:'{私|わたし}は {部屋|へや}を {掃除|そうじ}して、 すっきりしました。',sz:'我打掃完房間，心情很舒暢。'},
+ w15:{j:'あこがれる',r:'あこがれる',z:'崇拜、嚮往',g:'g3',s:'{私|わたし}は {先生|せんせい}に あこがれています。',sz:'我很崇拜老師。'},
+ w16:{j:'〜は〜より〜',r:'〜は〜より〜',z:'A 比 B 更～',g:'g4',s:'{私|わたし}は {妹|いもうと}より {背|せ}が {高|たか}いです。',sz:'我比妹妹高。'},
+ w17:{j:'〜は〜ほど〜ない',r:'〜は〜ほど〜ない',z:'A 沒有 B 那麼～',g:'g4',s:'{私|わたし}は {妹|いもうと}ほど {背|せ}が {高|たか}くありません。',sz:'我沒有妹妹那麼高。'},
+ w18:{j:'〜は〜と違って',r:'〜は〜とちがって',z:'A 和 B 不一樣，～',g:'g4',s:'{私|わたし}は {妹|いもうと}と{違|ちが}って、 {静|しず}かです。',sz:'我跟妹妹不一樣，很安靜。'},
+ w19:{j:'なかなか〜ない',r:'なかなか〜ない',z:'怎麼也不～、不容易～',g:'g3',s:'{私|わたし}は なかなか {寝|ね}られません。',sz:'我怎麼也睡不著。'},
+ w20:{j:'気になる',r:'きになる',z:'在意、擔心、想知道',g:'g3',s:'{私|わたし}は テストの{結果|けっか}が {気|き}になります。',sz:'我很在意考試結果。'},
+ w21:{j:'欠かせない',r:'かかせない',z:'不可或缺',g:'g3',s:'{私|わたし}には {朝|あさ}の コーヒーが {欠|か}かせません。',sz:'對我來說，早上的咖啡不可或缺。'},
+ w22:{j:'だから',r:'だから',z:'所以',g:'g5',s:'{私|わたし}は {疲|つか}れました。 だから、 {早|はや}く {寝|ね}ました。',sz:'我很累，所以早早睡了。'},
+ w23:{j:'なぜなら',r:'なぜなら',z:'因為',g:'g5',s:'{私|わたし}は {日本語|にほんご}を {勉強|べんきょう}しています。 なぜなら、 {日本|にほん}が {好|す}きだからです。',sz:'我在學日文，因為我喜歡日本。'},
+ w24:{j:'しかし',r:'しかし',z:'但是',g:'g5',s:'{私|わたし}は {疲|つか}れました。 しかし、 {勉強|べんきょう}します。',sz:'我很累，但是還是要讀書。'},
+ w25:{j:'たとえば',r:'たとえば',z:'例如',g:'g5',s:'{私|わたし}は {果物|くだもの}が {好|す}きです。 たとえば、 りんごや バナナです。',sz:'我喜歡水果，例如蘋果和香蕉。'},
+ w26:{j:'そして',r:'そして',z:'而且、還有',g:'g5',s:'{私|わたし}は {日本語|にほんご}を {勉強|べんきょう}します。 そして、 {英語|えいご}も {勉強|べんきょう}します。',sz:'我學日文，而且也學英文。'},
+ v1:{j:'主人公',r:'しゅじんこう',z:'主角',g:'g6'},
+ v2:{j:'ストーリー',r:'ストーリー',z:'故事、劇情',g:'g6'},
+ v3:{j:'〜という',r:'〜という',z:'叫做～的',g:'g6'},
+ v4:{j:'一番',r:'いちばん',z:'最',g:'g6'},
+ v5:{j:'かなり',r:'かなり',z:'相當、頗',g:'g6'},
+ v6:{j:'〜に比べて',r:'〜にくらべて',z:'跟～比起來',g:'g6'},
+ v7:{j:'同じくらい',r:'おなじくらい',z:'差不多一樣',g:'g6'},
+ v8:{j:'学者',r:'がくしゃ',z:'學者',g:'g6'},
+ v9:{j:'研究',r:'けんきゅう',z:'研究',g:'g6'},
+ v10:{j:'〜によると',r:'〜によると',z:'根據～',g:'g6'},
+ v11:{j:'〜そうです',r:'〜そうです',z:'聽說～',g:'g6'},
+ f1:{g:'f1',s:'{映画|えいが}『バットマン_ビギンズ』は ストーリーが {面白|おもしろ}いです。 {主人公|しゅじんこう}は、 {優|やさ}しい{人|ひと}です。',sz:'電影《蝙蝠俠：開戰時刻》故事很有趣。主角是溫柔的人。'},
+ f2:{g:'f1',s:'アニメ『{鬼滅|きめつ}の{刃|やいば}』の {炭治郎|たんじろう}という キャラクターが {大好|だいす}きです。 {炭治郎|たんじろう}は、 {優|やさ}しいです。',sz:'我很喜歡動畫《鬼滅之刃》裡的炭治郎。炭治郎很溫柔。'},
+ f3:{g:'f1',s:'{日本|にほん}で {食|た}べた{物|もの}の{中|なか}で、 すしが {一番|いちばん} {好|す}きです。',sz:'在日本吃過的東西裡，我最喜歡壽司。'},
+ f4:{g:'f2',s:'{冬|ふゆ}は {夏|なつ}より かなり {寒|さむ}いです。',sz:'冬天比夏天冷得多。'},
+ f5:{g:'f2',s:'{今日|きょう}は {昨日|きのう}に{比|くら}べて、 {少|すこ}し {寒|さむ}いです。',sz:'今天跟昨天比起來，有點冷。'},
+ f6:{g:'f2',s:'{映画|えいが}と {同|おな}じくらい {音楽|おんがく}も {好|す}きです。',sz:'我喜歡音樂，跟喜歡電影差不多。'},
+ f7:{g:'f2',s:'コーヒーほど {好|す}きな{飲|の}み{物|もの}は ありません。',sz:'沒有比咖啡更喜歡的飲料了。'},
+ f8:{g:'f2',s:'この{世|よ}に {母|はは}の{料理|りょうり}ほど おいしいものは {無|な}いと {思|おも}います。',sz:'我覺得這世上沒有比媽媽做的菜更好吃的東西。'},
+ f9:{g:'f3',s:'ある{学者|がくしゃ}の {研究|けんきゅう}によると、 {運動|うんどう}は {体|からだ}に いいそうです。',sz:'根據某位學者的研究，聽說運動對身體好。'},
+ f10:{g:'f3',s:'{母|はは}の{話|はなし}では、 {私|わたし}は よく {泣|な}いたそうです。',sz:'聽媽媽說，我以前很常哭。'},
+ f11:{g:'f3',s:'ニュースによれば、 {明日|あした}は {雨|あめ}だそうです。',sz:'根據新聞，聽說明天會下雨。'}};
+const SN_G={g1:'常用說法',g2:'形容人和事物',g3:'心情',g4:'比較',g5:'連接詞',g6:'填空句的單字',f1:'介紹作品',f2:'比較和喜好',f3:'聽說'};
+const SN_T={w:'單字',s:'句子'},SN_IC={w:'字',s:'文'};
+const SN_SETS=[...['g1','g2','g3','g4','g5','g6'].map(g=>({id:'w-'+g,t:'w',g})),...['g1','g2','g3','g4','g5','f1','f2','f3'].map(g=>({id:'s-'+g,t:'s',g}))];
+const snKeys=set=>Object.keys(SN_I).filter(k=>SN_I[k].g===set.g&&(set.t==='w'?SN_I[k].j:SN_I[k].s));
+const SN={cur:null,type:null};
+/* 句子工具 */
+const snRuby=s=>esc(s).replace(/ +/g,'').replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>').replace(/_/g,' ');
+const snPlain=(s,k)=>s.replace(/ +/g,'').replace(/\{([^|}]+)\|([^}]+)\}/g,k?'$2':'$1').replace(/_/g,' ');
+const snTiles=s=>s.split(' ').filter(Boolean);
+const snN=c=>{if(/[\s　_。、，,．.!！?？「」『』〜～・]/.test(c))return'';return /[ァ-ヶ]/.test(c)?String.fromCharCode(c.charCodeAt(0)-96):c};
+const snNorm=v=>[...String(v||'')].map(snN).join('');
+const snRe=s=>{let r='';s.replace(/\{([^|}]+)\|([^}]+)\}|([^{])/g,(m,a,b,c)=>{const q=x=>snNorm(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');r+=c!=null?q(c):`(?:${q(a)}|${q(b)})`;return''});return new RegExp('^'+r+'$')};
+const snSay=t=>String(t).replace(/[〜～〔〕]/g,'');
+/* 打錯的字：用最長共同子序列標出你多打、打錯的字 */
+const snDiff=(inp,s)=>{const src=[...String(inp||'')].map(o=>({o,c:snN(o)}));const a=src.filter(x=>x.c);
+ const best=[snPlain(s,0),snPlain(s,1)].map(t=>{const b=snNorm(t),n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i].c===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const keep=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i].c===b[j]){keep.add(a[i]);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return{keep,sc:L[0][0]/Math.max(m,1)}}).sort((x,y)=>y.sc-x.sc)[0];
+ return src.map(x=>!x.c||best.keep.has(x)?esc(x.o):`<s>${esc(x.o)}</s>`).join('')};
+
+function snt(){if(SN.cur)return sntPractice();
+ const R=S.snt||{};
+ if(!SN.type){render(`${hdr('背句子')}<div class="lcards stag">${['w','s'].map(t=>{const ss=SN_SETS.filter(x=>x.t===t),ok=ss.filter(x=>R[x.id]&&R[x.id].best===R[x.id].tot).length;
+   return lcard({c:MODE.snt,ic:SN_IC[t],ja:1,t:SN_T[t],tag:`${ok}/${ss.length}`,attr:` data-t="${t}"`,cls:'sntype'})}).join('')}</div>`);
+  main.querySelectorAll('.sntype').forEach(x=>x.onclick=()=>{SN.type=x.dataset.t;snt();scrollTo(0,0)});return}
+ const t=SN.type,ss=SN_SETS.filter(x=>x.t===t);
+ render(`<div class="lhead"><button class="tg-disc circ" id="snbk" type="button" aria-label="回背句子">${CLOSE}</button></div>${hdr(SN_T[t])}<div class="lcards stag">${ss.map(x=>{const r=R[x.id],d=S.snd&&S.snd[x.id],full=r&&r.best===r.tot,n=snKeys(x).length;
+   return lcard({c:MODE.snt,ic:full?CHK:SN_IC[t],ja:1,t:SN_G[x.g],lab:d?'做到一半':'',tag:r?`${r.last}/${r.tot}`:`${n} ${t==='w'?'個':'句'}`,attr:` data-id="${x.id}"`,cls:'snth'+(full?' done':'')})}).join('')}</div>`);
+ $('#snbk').onclick=()=>{SN.type=null;snt();scrollTo(0,0)};
+ main.querySelectorAll('.snth').forEach(x=>x.onclick=()=>{SN.cur=x.dataset.id;sntPractice()})}
+
+function snQueue(set){const ks=shuffle(snKeys(set)),q=[];
+ if(set.t==='w'){ks.forEach(k=>q.push({t:'wi',k},{t:'jz',k}));shuffle(ks).forEach(k=>q.push({t:'zj',k}))}
+ else{ks.forEach(k=>q.push({t:'si',k},{t:'so',k}));shuffle(ks).forEach(k=>q.push({t:'st',k}))}
+ return q}
+
+function sntPractice(){const set=SN_SETS.find(x=>x.id===SN.cur);if(!set){SN.cur=null;return snt()}
+ S.snd=S.snd||{};let D=S.snd[set.id];if(!D||!Array.isArray(D.q)||D.q.some(x=>!SN_I[x.k]))D=S.snd[set.id]={q:snQueue(set),i:0,ok:0,tot:0,miss:[]};
+ const keep=()=>{S.snd[set.id]=D;clearTimeout(SN.kt);SN.kt=setTimeout(save,300)};
+ const pool=Object.keys(SN_I).filter(k=>SN_I[k].j);
+ const opts=(k,f)=>{const seen=new Set([f(SN_I[k])]),o=[k];for(const x of shuffle(pool)){if(o.length>=4)break;const v=f(SN_I[x]);if(!seen.has(v)){seen.add(v);o.push(x)}}return shuffle(o)};
+ const stage=(body,bar)=>{const n=D.q.length,i=Math.min(D.i,n);
+  render(`<div class="stage sn" style="--line-c:${MODE.snt}"><div class="prog"><button class="tg-disc circ" id="snx" type="button" aria-label="回列表">${CLOSE}</button><div class="track"><i style="width:${i/n*100}%"></i></div><span class="num hwn">${i}/${n}</span></div>${body}<div class="row hwrow">${bar}</div></div>`);
+  $('#snx').onclick=()=>{keep();save();SN.cur=null;snt()};
+  main.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,b.dataset.slow?.6:undefined))};
+ const play=(t,slow)=>`<button class="mini" type="button" data-say="${esc(t)}" aria-label="播放">${SPK}</button>${slow?`<button class="mini sl" type="button" data-say="${esc(t)}" data-slow="1" aria-label="慢速播放">0.5×</button>`:''}`;
+ const next=()=>{D.i++;keep();step()};
+ const grade=(it,ok)=>{if(!it.r){D.tot++;if(ok)D.ok++;else if(!D.miss.includes(it.k))D.miss.push(it.k)}if(!ok&&!it.r)D.q.push({t:it.t,k:it.k,r:1});keep();sfx(ok)};
+ const sentCard=(w,cls)=>`<div class="snc${cls?' '+cls:''}"><p class="snj" lang="ja">${snRuby(w.s)}</p><div class="snrow">${play(snPlain(w.s),1)}<p class="snz">${esc(w.sz)}</p></div></div>`;
+ const step=()=>{if(D.i>=D.q.length)return finish();const it=D.q[D.i],w=SN_I[it.k];
+  if(it.t==='wi'){stage(`<div class="snc snword"><b class="snbig" lang="ja">${esc(w.j)}</b>${w.r!==w.j?`<span class="snr" lang="ja">${esc(w.r)}</span>`:''}<p class="snz">${esc(w.z)}</p><div class="snrow">${play(snSay(w.r),1)}</div></div>`,`<button class="tg-btn" id="snn" type="button" style="margin-left:auto">繼續</button>`);
+   setTimeout(()=>speak(snSay(w.r)),300);$('#snn').onclick=next;return}
+  if(it.t==='jz'||it.t==='zj'){const jz=it.t==='jz',f=jz?(x=>x.z):(x=>x.j),o=opts(it.k,f);
+   stage(`<div class="snc snq">${jz?`<b class="snbig" lang="ja">${esc(w.j)}</b><div class="snrow">${play(snSay(w.r))}</div>`:`<b class="snbig">${esc(w.z)}</b>`}</div><div class="opts snopts">${o.map(x=>`<button class="opt${jz?' zh':''}" type="button" data-k="${x}"${jz?'':' lang="ja"'}><span>${esc(f(SN_I[x]))}</span></button>`).join('')}</div>`,`<button class="tg-btn" id="snn" type="button" style="margin-left:auto" disabled>繼續</button>`);
+   if(jz)setTimeout(()=>speak(snSay(w.r)),300);
+   main.querySelectorAll('.snopts .opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.k===it.k;main.querySelector('.snopts').classList.add('done');
+    main.querySelectorAll('.snopts .opt').forEach(x=>{if(x.dataset.k===it.k)x.classList.add('ok');else if(x===b)x.classList.add('no');else x.classList.add('dim')});
+    grade(it,ok);if(!jz)speak(snSay(w.r));const n=$('#snn');n.disabled=false;n.focus()});
+   $('#snn').onclick=next;return}
+  if(it.t==='si'){stage(sentCard(w,'snbigc'),`<button class="tg-btn" id="snn" type="button" style="margin-left:auto">繼續</button>`);setTimeout(()=>speak(snPlain(w.s)),300);$('#snn').onclick=next;return}
+  if(it.t==='so'){const tiles=snTiles(w.s);let bank=shuffle(tiles.map((x,i)=>i));if(tiles.length>1)while(bank.every((x,i)=>x===i))bank=shuffle(bank);const put=[];let done=false;
+   const draw=()=>{stage(`<div class="snc snq"><b class="snzq">${esc(w.sz)}</b></div><div class="snans${done?'':' live'}" lang="ja">${put.map((x,j)=>`<button class="cpopt snt" type="button" data-p="${j}"${done?' disabled':''}>${snRuby(tiles[x])}</button>`).join('')||'<span class="snph"></span>'}</div>
+${done?'':`<div class="snbank" lang="ja">${bank.map(x=>`<button class="cpopt snt" type="button" data-b="${x}"${put.includes(x)?' disabled':''}>${snRuby(tiles[x])}</button>`).join('')}</div>`}<div id="snres">${done?done:''}</div>`,
+    done?`<button class="tg-btn" id="snn" type="button" style="margin-left:auto">繼續</button>`:`<button class="tg-btn tg-btn--outline" id="snc" type="button"${put.length?'':' disabled'}>清除</button><button class="tg-btn" id="snk" type="button" style="margin-left:auto"${put.length===tiles.length?'':' disabled'}>確認</button>`);
+    if(done){$('#snn').onclick=next;return}
+    main.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{put.push(+b.dataset.b);draw()});
+    main.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{put.splice(+b.dataset.p,1);draw()});
+    $('#snc').onclick=()=>{put.length=0;draw()};
+    $('#snk').onclick=()=>{const ok=put.map(x=>tiles[x]).join(' ')===tiles.join(' ');grade(it,ok);speak(snPlain(w.s));
+     done=ok?sentCard(w,'ok'):sentCard(w,'no');draw()}};
+   draw();return}
+  if(it.t==='st'){stage(`<div class="snc snq"><b class="snzq">${esc(w.sz)}</b></div><textarea class="sntx" id="snt" lang="ja" rows="3" placeholder="用日文寫出整句" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="整句日文"></textarea><div id="snres"></div>`,
+    `<button class="tg-btn tg-btn--outline" id="snidk" type="button">不知道</button><button class="tg-btn" id="snk" type="button" style="margin-left:auto" disabled>確認</button>`);
+   const ta=$('#snt'),k=$('#snk');ta.oninput=()=>{k.disabled=!ta.value.trim()};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!k.disabled)k.click()}};
+   const show=(v,ok)=>{grade(it,ok);speak(snPlain(w.s));ta.disabled=true;ta.classList.add(ok?'ok':'no');
+    $('#snres').innerHTML=`${!ok&&v?`<p class="snmine" lang="ja">${snDiff(v,w.s)}</p>`:''}${sentCard(w,ok?'ok':'no')}`;
+    main.querySelectorAll('#snres [data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,b.dataset.slow?.6:undefined));
+    main.querySelector('.hwrow').innerHTML=`<button class="tg-btn" id="snn" type="button" style="margin-left:auto">繼續</button>`;$('#snn').onclick=next};
+   k.onclick=()=>{const v=ta.value;show(v,snRe(w.s).test(snNorm(v)))};$('#snidk').onclick=()=>show('',false);
+   setTimeout(()=>ta.focus({preventScroll:true}),200);return}};
+ const finish=()=>{const tot=D.tot||1,ok=D.ok,miss=D.miss.slice();delete S.snd[set.id];
+  S.snt=S.snt||{};const prev=S.snt[set.id];S.snt[set.id]={last:ok,tot,best:Math.max(ok,prev&&prev.best||0),ts:Date.now()};save();
+  stage(`<div class="cpsum snsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了':'下面是答錯的'}</span></div>${miss.map(k=>{const w=SN_I[k];return set.t==='w'?`<div class="snc snmiss"><b lang="ja">${esc(w.j)}</b>${w.r!==w.j?`<span class="snr" lang="ja">${esc(w.r)}</span>`:''}<p class="snz">${esc(w.z)}</p></div>`:sentCard(w)}).join('')}`,
+   `<button class="tg-btn tg-btn--outline" id="snre" type="button">再做一次</button><button class="tg-btn" id="snend" type="button" style="margin-left:auto">完成</button>`);
+  $('#snre').onclick=()=>{SN.cur=set.id;sntPractice();scrollTo(0,0)};$('#snend').onclick=()=>{SN.cur=null;snt()}};
+ step()}
+
 /* ---------- 路由與事件 ---------- */
-const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,talk,comp,import:importer};
+const VIEWS={home,study,settings,learn,review,cards,dictation,listen,words,stats,books,talk,comp,snt,import:importer};
 const TABOF=v=>v==='home'?'home':v==='settings'?'settings':['books','words','import'].includes(v)?'books':'study';
-function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';talkClean();if(h!=='talk')TALK.cur=null;if(h!=='comp'){CP.cur=null;CP.type=null}if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
+function route(){const h=location.hash.slice(1),v=VIEWS[h]?h:'home';talkClean();if(h!=='talk')TALK.cur=null;if(h!=='comp'){CP.cur=null;CP.type=null}if(h!=='snt'){SN.cur=null;SN.type=null}if(SES&&SES.kind==='learn'&&SES.batch)learnGrade(SES,SES.batch);SES=null;stopTTS();closeFb();if(ro){ro.disconnect();ro=null}document.querySelectorAll('.sheet').forEach(x=>x.remove());
  setTab(TABOF(v));
  VIEWS[v]();scrollTo(0,0)}
 addEventListener('hashchange',route);
