@@ -1125,6 +1125,8 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .snj rt,.snt rt,.snans rt{font-size:.45em;letter-spacing:-.04em}
 .cpex ruby rt,.cpgl ruby rt{font-size:.55em;font-weight:400;color:var(--ink-muted);letter-spacing:0}
 .cpex .cpln,.cpgl dl div{align-items:flex-end}
+.cpq .cpsay{align-self:flex-start;margin-left:auto;width:36px;height:36px;margin-top:2px;background:var(--line-c,var(--line-blue))}
+.cpq .cpsay svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -2446,6 +2448,8 @@ function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(b
  const st={fill:dF&&dF.length===b.qs.length?JSON.parse(JSON.stringify(dF)):blank0(),form:dM&&dM.length===b.qs.length?dM.slice():b.qs.map(()=>''),sel:0,done:false};
  const keep=()=>{S.cpd=S.cpd||{};const any=P?st.fill.flat().some(v=>v&&v.trim()):st.fill.some(v=>v!=null);if(any&&!st.done)S.cpd[b.id]=C?{f:st.fill,m:st.form}:st.fill;else delete S.cpd[b.id];clearTimeout(CP.kt);CP.kt=setTimeout(save,400)};
  const parts=s=>s.split('（）');
+/* 對完答案後唸的整句：空格填入正確答案，去掉括號裡的補充 */
+const cpFull=q=>{let k=0;const ans=Array.isArray(q.a)?q.a:[q.f||q.a];return q.s.split('（）').map((t,j)=>j===0?t:(ans[k++]||'')+t).join('').replace(/（[^）]*）|\([^)]*\)/g,'')};
  const cnt=()=>P?st.fill.flat().filter(x=>x.trim()).length:C?st.fill.filter((x,i)=>x!=null&&st.form[i].trim()).length:st.fill.filter(x=>x!=null).length;
  const draw=()=>{const filled=cnt();
   cpRender(st,`<div class="stage cp" style="--line-c:${CP_C2[b.t]}"><div class="prog"><button class="tg-disc circ" id="cpb" type="button" aria-label="回作文練習">${CLOSE}</button><div class="track"><i style="width:${filled/tot*100}%"></i></div><span class="num hwn">${filled}/${tot}</span></div>
@@ -2453,7 +2457,7 @@ function compPractice(){const L=cpBlocks(),bi=L.findIndex(b=>b.id===CP.cur);if(b
 <p class="cpins" lang="ja">${esc(b.ins)}</p>
 ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-label="選項">${b.opts.map((o,i)=>{const used=st.fill.includes(o);return `<button class="cpopt${used?' used':''}" type="button" data-o="${i}" lang="ja"${st.done||used?' disabled':''}>${esc(o)}</button>`}).join('')}</div></div>`}
 <ol class="cpqs">${b.qs.map((q,i)=>{const ps=parts(q.s);let k=0;
-  return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><div class="cpbody"><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p>${st.done?cpExplain(b,i,st.fill[i],st.form[i]):''}</div></li>`}).join('')}</ol>
+  return `<li class="cpq"><span class="cpno">${P?`（${i+1}）`:CP_NO[i]||i+1}</span><div class="cpbody"><p class="cps" lang="ja">${ps.map((t,j)=>{if(j===0)return esc(t);const bl=P?blankP(i,k++):blankW(i);return bl+esc(t)}).join('')}</p>${st.done?cpExplain(b,i,st.fill[i],st.form[i]):''}</div>${st.done?`<button class="mini cpsay" type="button" data-say="${esc(cpFull(q))}" aria-label="播放整句">${SPK}</button>`:''}</li>`}).join('')}</ol>
 <div id="cpres"></div>
 <div class="row hwrow">${st.done?`<button class="tg-btn tg-btn--outline" id="cpre" type="button">再做一次</button><button class="tg-btn" id="cpend" type="button" style="margin-left:auto">完成</button>`:`<button class="tg-btn tg-btn--outline" id="cpclr" type="button"${filled?'':' disabled'}>清除</button><button class="tg-btn" id="cpck" type="button" style="margin-left:auto"${filled===tot?'':' disabled'}>對答案</button>`}</div></div>`);
   keep();wire()};
