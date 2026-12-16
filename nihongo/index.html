@@ -1123,6 +1123,8 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .snsum{margin-top:var(--space-5)}
 .snj,.snbigc .snj{line-height:1.95}
 .snj rt,.snt rt,.snans rt{font-size:.45em;letter-spacing:-.04em}
+.cpex ruby rt,.cpgl ruby rt{font-size:.55em;font-weight:400;color:var(--ink-muted);letter-spacing:0}
+.cpex .cpln,.cpgl dl div{align-items:flex-end}
 </style>
 </head>
 <body>
@@ -2478,7 +2480,7 @@ ${P||st.done?'':`<div class="cpbankw"><div class="cpbank" role="group" aria-labe
   const ck=$('#cpck');if(ck)ck.onclick=()=>{st.done=true;let ok=0;
    b.qs.forEach((q,i)=>{if(P)q.a.forEach((a,k)=>{if(cpNorm(st.fill[i][k])===a)ok++});else if(st.fill[i]===q.a&&(!C||cpNorm(st.form[i])===cpNorm(q.f)))ok++});
    S.comp=S.comp||{};S.comp[b.id]={last:ok,tot,best:Math.max(ok,(S.comp[b.id]||{}).best||0),ts:Date.now()};save();sfx(ok===tot);draw();
-   const ex=CP_EX[b.id]||{};$('#cpres').innerHTML=`<div class="cpsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了！':'錯的句子下面有中文翻譯和解說'}</span></div>${ex.zh?`<div class="cpgl"><p class="tg-label">選項的中文</p><dl>${b.opts.map(o=>`<div><dt lang="ja">${esc(o)}</dt><dd>${esc(ex.zh[o]||'')}</dd></div>`).join('')}</dl></div>`:''}`;
+   const ex=CP_EX[b.id]||{};$('#cpres').innerHTML=`<div class="cpsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了！':'錯的句子下面有中文翻譯和解說'}</span></div>${ex.zh?`<div class="cpgl"><p class="tg-label">選項的中文</p><dl>${b.opts.map(o=>`<div><dt lang="ja">${cpJ(o)}</dt><dd>${esc(ex.zh[o]||'')}</dd></div>`).join('')}</dl></div>`:''}`;
    $('#cpres').scrollIntoView({block:'nearest'})};
   const cl=$('#cpclr');if(cl)cl.onclick=()=>{st.fill=blank0();st.form=b.qs.map(()=>'');st.sel=0;draw()};
   const re=$('#cpre');if(re)re.onclick=()=>{st.fill=blank0();st.form=b.qs.map(()=>'');st.sel=0;st.done=false;st.drawn=0;draw();scrollTo(0,0)};
@@ -2568,13 +2570,18 @@ const CP_EX={
   ['我也和父母一樣，非常喜歡花。',['「私も」是我也，用 も。','「～と同じ」是和～一樣，用 と。']]]}};
 
 /* 答錯的句子下面：中文翻譯、正確答案和你的答案的意思、為什麼 */
+/* 選項讀音：解析和選項的中文裡顯示在漢字上方 */
+const CP_R={"実写": "じっしゃ", "剣士": "けんし", "悪者": "わるもの", "思い": "おもい", "弱る": "よわる", "憧れる": "あこがれる", "向かいます": "むかいます", "積む": "つむ", "和菓子": "わがし", "饅頭": "まんじゅう", "干す": "ほす", "飽きる": "あきる", "くすっと笑う": "くすっとわらう", "休める": "やすめる", "桃の花": "もものはな", "あだ名": "あだな", "世代": "せだい", "全く": "まったく", "付ける": "つける", "込める": "こめる", "広げる": "ひろげる", "気に入る": "きにいる", "飾る": "かざる", "憧れ": "あこがれ", "向かい": "むかい", "弱って": "よわって", "積んで": "つんで", "くすっと笑っ": "くすっとわらっ", "飽き": "あき", "休め": "やすめ", "干せ": "ほせ", "飾り": "かざり", "込め": "こめ", "気に入った": "きにいった", "広げ": "ひろげ", "付け": "つけ"};
+const cpJ=w=>{const r=CP_R[w];if(!r)return esc(w);const parts=String(w).match(/[\u4e00-\u9fff々]+|[^\u4e00-\u9fff々]+/g);
+ const m=r.match(new RegExp('^'+parts.map(x=>/[\u4e00-\u9fff々]/.test(x)?'(.+?)':'('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')').join('')+'$'));
+ if(!m)return `<ruby>${esc(w)}<rt>${r}</rt></ruby>`;return parts.map((x,k)=>/[\u4e00-\u9fff々]/.test(x)?`<ruby>${esc(x)}<rt>${m[k+1]}</rt></ruby>`:esc(x)).join('')};
 function cpExplain(b,i,v,m){const ex=CP_EX[b.id],q=b.qs[i];if(!ex||!ex.q[i])return'';const[tr,why]=ex.q[i];
  if(b.t==='p'){const bad=q.a.map((a,k)=>({a,k,v:v[k]})).filter(x=>cpNorm(x.v)!==x.a);if(!bad.length)return'';
   return `<div class="cpex"><p class="cptr">${esc(tr)}</p>${bad.map(x=>`<p class="cpln"><span class="cpt ok" lang="ja">${esc(x.a)}</span>${q.a.length>1?`<small>第 ${x.k+1} 格</small>`:''}${x.v&&x.v.trim()?`<small>你填的是 <s lang="ja">${esc(x.v.trim())}</s></small>`:''}</p><p class="cpwhy">${esc(why[x.k]||'')}</p>`).join('')}</div>`}
  if(b.t==='c'&&v===q.a){if(cpNorm(m)===cpNorm(q.f))return'';
-  return `<div class="cpex"><p class="cptr">${esc(tr)}</p><p class="cpln"><span class="cpt ok" lang="ja">${esc(q.f)}</span><span>原形選對了，是 ${esc(q.a)}${m&&m.trim()?`，你寫的是 <s lang="ja">${esc(m.trim())}</s>`:''}</span></p><p class="cpwhy">${esc(why)}</p></div>`}
+  return `<div class="cpex"><p class="cptr">${esc(tr)}</p><p class="cpln"><span class="cpt ok" lang="ja">${cpJ(q.f)}</span><span>原形選對了，是 <span lang="ja">${cpJ(q.a)}</span>${m&&m.trim()?`，你寫的是 <s lang="ja">${esc(m.trim())}</s>`:''}</span></p><p class="cpwhy">${esc(why)}</p></div>`}
  if(v===q.a)return'';const zh=ex.zh||{};
- return `<div class="cpex"><p class="cptr">${esc(tr)}</p><p class="cpln"><span class="cpt ok" lang="ja">${esc(b.t==='c'?q.f:q.a)}</span><span>${esc(b.t==='c'&&q.f!==q.a?q.a+'：':'')}${esc(zh[q.a]||'')}</span></p>${v?`<p class="cpln"><span class="cpt no" lang="ja">${esc(v)}</span><span>${esc(zh[v]||'')}</span></p>`:''}<p class="cpwhy">${esc(why)}</p></div>`}
+ return `<div class="cpex"><p class="cptr">${esc(tr)}</p><p class="cpln"><span class="cpt ok" lang="ja">${cpJ(b.t==='c'?q.f:q.a)}</span><span>${b.t==='c'&&q.f!==q.a?'<span lang="ja">'+cpJ(q.a)+'</span>：':''}${esc(zh[q.a]||'')}</span></p>${v?`<p class="cpln"><span class="cpt no" lang="ja">${cpJ(v)}</span><span>${esc(zh[v]||'')}</span></p>`:''}<p class="cpwhy">${esc(why)}</p></div>`}
 const cpRender=(st,h)=>{if(!st.drawn){st.drawn=1;return render(h)}const y=scrollY;main.innerHTML=h;scrollTo(0,y)};
 /* 輸入框寬度：全形字一個約 1em，半形約 0.6em，再加左右留白 */
 const cpW=v=>{let w=0;for(const c of String(v||''))w+=/[\u0000-\u00ff]/.test(c)?.62:1.05;return `calc(${Math.max(3,w+1).toFixed(2)}em + 28px)`};
