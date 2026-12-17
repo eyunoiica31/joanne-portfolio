@@ -1127,6 +1127,10 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .cpex .cpln,.cpgl dl div{align-items:flex-end}
 .cpq .cpsay{align-self:flex-start;margin-left:auto;width:36px;height:36px;margin-top:2px;background:var(--line-c,var(--line-blue))}
 .cpq .cpsay svg{width:18px;height:18px}
+.tkqb{flex-direction:row;gap:var(--space-2);align-items:flex-start;padding:var(--space-3);border-radius:var(--radius-lg);background:var(--surface)}
+.tkqb .tklines{flex:1;min-width:0}
+.tkscene{margin:0;flex:1;font:var(--type-body);color:var(--ink)}
+.tkqb .tkqt{padding:0;background:none;border-radius:0}
 </style>
 </head>
 <body>
@@ -2022,9 +2026,8 @@ ${R?`<button class="tg-btn tg-btn--outline tksim" id="tksim" type="button">出�
  else{const hid=!!TALK.hide,exL=tkExL(R),exArt=!!(tkArt(p,'ex')||tkExBox(R));
   rd.innerHTML=`${R.pattern.j?`<div class="tkpat"><b lang="ja">${esc(R.pattern.j)}</b><span>${esc(R.pattern.z)}</span></div>`:''}
 ${R.intro?`<p class="tkintro" lang="ja">${esc(R.intro)}</p>`:''}
-${exL.length?`<div class="tkexb"><span class="cat">例</span><div class="tkexc">${exArt?'<div class="tkart tkart--s" id="tkexart"></div>':''}<div class="tklines">${exL.map(lineRow).join('')}</div></div></div>`:''}
-<div class="tkqb"><div class="tkart" id="tkqart"></div><div class="tkartbar"><span class="tkby" id="tkby"></span>${photo&&!p.pack?'<button class="tklink" id="tkadj" type="button">調整範圍</button>':''}</div>
-${q.text&&q.text.length?`<div class="tklines tkqt">${q.text.map(lineRow).join('')}</div>`:''}</div>
+${exL.length?`<div class="tkexb"><span class="cat">例</span><div class="tkexc"><div class="tklines">${exL.map(lineRow).join('')}</div></div></div>`:''}
+<div class="tkqb"><span class="cat">${esc(q.no)}</span>${q.text&&q.text.length?`<div class="tklines tkqt">${q.text.map(lineRow).join('')}</div>`:q.desc&&!/^文字題/.test(q.desc)?`<p class="tkscene">${esc(q.desc)}</p>`:''}</div>
 <p class="tkq">${esc(q.ask||'用日文說說看')}</p>
 <div class="tkh"><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkhint" type="button" aria-expanded="${!hid}">提示</button><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkpeek" type="button" aria-expanded="false">答案</button></div>
 <div id="tkhelp"${hid?' hidden':''}>${q.hints.length?`<div class="tkchips">${q.hints.map(h=>`<button class="tkchip" type="button" data-s="${esc(h.k||h.j)}"><b lang="ja">${esc(h.j)}</b>${h.k&&h.k!==h.j?`<small lang="ja">${esc(h.k)}</small>`:''}</button>`).join('')}</div>`:''}</div>
@@ -2096,16 +2099,14 @@ ${oth.length?`<div class="tkansb"><p class="tg-label">其他也對的說法</p>$
 
  /* 出類似題：同句型、類似單字，3 題，每題附 Claude 畫的插圖（風格照這一課描出來的課本線稿） */
  const sb=$('#tksim');if(sb)sb.onclick=async()=>{const sm=$('#tksmsg');if(!AI){sm.textContent='要在 Claude 裡開啟，才能請 Claude 出題';return}
-  sb.disabled=true;sb.textContent='Claude 出題、畫圖中…';sm.textContent='大約要等 30 秒到 1 分鐘，可以先繼續練這題';
+  sb.disabled=true;sb.textContent='Claude 出題中…';sm.textContent='大約要等 30 秒到 1 分鐘，可以先繼續練這題';
   try{const r=await AI.json(`請幫日文初級（約 N4）學習者出「看圖說句子」的口說練習題。
 句型：${R.pattern.j||'（看下面的答案判斷）'}${R.pattern.z?`（${R.pattern.z}）`:''}
 ${tkExL(R).length?`課本例題：${tkExL(R).join(' ')}\n`:''}原本的題目和答案：
 ${R.qs.map(x=>`- ${(x.text||[]).join(' ')} ${x.ask||''} → ${tkAns(x)[0]}`).join('\n')}
 
-請用同一個句型、類似難度但不同的單字和情境，出 3 題新題目。每題附一張你自己畫的 SVG 插畫，畫出這題要描述的場景，看圖就知道要說什麼。
-插畫風格：像《大家的日本語》課本插圖——${TK_STYLE}
-viewBox="0 0 320 240"。${TK_SVG_RULE}
-只回 JSON 物件：{"qs":[{"text":["像課本那樣的提示（可省略）"],"ask":"用繁體中文問這題要說什麼","ans":["最標準的正確答案（照句型）","另一種也對的說法（可省略）"],"hints":[{"j":"日文","k":"平假名讀音","z":"繁體中文意思"}],"desc":"用繁體中文仔細描述插畫內容（判斷答案時會用）","svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 320 240\\">…</svg>"}]}
+請用同一個句型、類似難度但不同的單字和情境，出 3 題新題目。不要畫圖：每題用文字寫出像課本那樣的提示（例如「A：～　B：～」或要描述的動作），只看文字就知道要說什麼。
+只回 JSON 物件：{"qs":[{"text":["像課本那樣的日文提示（必填）"],"ask":"用繁體中文問這題要說什麼","ans":["最標準的正確答案（照句型）","另一種也對的說法（可省略）"],"hints":[{"j":"日文","k":"平假名讀音","z":"繁體中文意思"}],"desc":"用繁體中文描述這題的情境（判斷答案時會用）"}]}
 hints 每題 4～6 個。`);
    const items=(Array.isArray(r&&r.qs)?r.qs:[]).slice(0,3).map(x=>{try{const rd2=tkNorm({pattern:R.pattern,ex:{lines:tkExL(R)},qs:[Object.assign({},x,{no:'1',box:null})]});return{img:tkSvg(x&&x.svg)||TK_PH,read:rd2}}catch(e){return null}}).filter(Boolean);
    if(!items.length)throw{code:'invalid_json'};
