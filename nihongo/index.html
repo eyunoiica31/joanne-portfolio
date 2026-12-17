@@ -1131,6 +1131,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .tkqb .tklines{flex:1;min-width:0}
 .tkscene{margin:0;flex:1;font:var(--type-body);color:var(--ink)}
 .tkqb .tkqt{padding:0;background:none;border-radius:0}
+.tkqart{margin-bottom:var(--space-3)}
 </style>
 </head>
 <body>
@@ -1931,6 +1932,8 @@ async function tkTrace(url,box){const IT=await tkTracer();
 const tkBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.85));
 
 /* 插圖存在 speakart：key = 圖片 id + "__" + 題號（例＝ex） */
+/* 課本上這題本來就有插圖（切自課本的圖），才在練習畫面顯示圖片 */
+const tkPic=p=>p.kind==='sim'?false:p.pack?p.artBy==='crop':!!(p.img&&p.read&&p.read.qs.some(q=>q.box));
 function tkArt(p,k){if(p.kind==='sim'&&String(k)==='0')return{src:p.img,by:'sim'};const a=TALK.art[p.id+'__'+k];if(a&&a.svg&&!(p.img&&p.kind!=='sim'&&(a.by==='trace'||a.by==='redraw')))return{src:a.svg,by:a.by};
  if(p.pack&&p.packArt&&p.packArt[k])return{src:p.packArt[k],by:p.artBy||'trace'};return null}
 function tkArtBox(p,k){return String(k)==='ex'?tkExBox(p.read):p.read.qs[k]&&p.read.qs[k].box||null}
@@ -1973,10 +1976,11 @@ async function talk(){if(TALK.cur&&TALK.pics)return talkPractice();
  render(`${hdr('看圖說話','口說練習')}<p class="mute" style="margin-top:var(--space-5)">讀取圖片中…</p>`);
  if(TALK.pics===null)await loadPics();if(location.hash!=='#talk')return;
  const P=TALK.pics,can=!!(AI&&AIimg);
- const th=x=>{const pt=x.read&&x.read.pattern||{},sim=x.kind==='sim',code=sim?'類似題':String(x.title||'').replace(/^第\d+課\s*/,'');
+ const th=x=>{const pt=x.read&&x.read.pattern||{},sim=x.kind==='sim',code=sim?'類似題':String(x.title||'');
   const n=x.read&&x.read.qs.length||0;
   return lcard({c:MODE.talk,ic:I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'),ja:1,lab:esc(code),t:esc(pt.j||'還沒讀題'),tag:n?n+' 題':'',attr:` data-id="${esc(x.id)}"`,cls:'tkth'})};
- const lessons=[];P.filter(x=>x.pack).forEach(x=>{const m=String(x.title||'').match(/^第\d+課/),k=m?m[0]:'課本';let g=lessons.find(l=>l.k===k);if(!g)lessons.push(g={k,a:[]});g.a.push(x)});
+ const my0=P.filter(x=>!x.pack),bk0=P.filter(x=>x.pack),lessons=[{k:'有圖片',a:bk0.filter(tkPic)},{k:'沒圖片',a:bk0.filter(x=>!tkPic(x))}].filter(g=>g.a.length);
+ TALK.pics=[...my0,...lessons.flatMap(g=>g.a)];
  const list=a=>`<div class="lcards stag">${a.map(th).join('')}</div>`;
  const my=P.filter(x=>!x.pack),bk=P.filter(x=>x.pack);
  render(`${hdr('看圖說話')}
@@ -2023,11 +2027,11 @@ ${R?`<button class="tg-btn tg-btn--outline tksim" id="tksim" type="button">出�
   rd.innerHTML='<p class="tkwait">Claude 讀題中…第一次要等一下，讀完就存起來了</p>';ta.disabled=true;
   p._rd.then(()=>{if(here()){TALK.qi=0;talkPractice()}},e=>{if(!here())return;rd.innerHTML=`<p class="mute">${tkErr(e)}</p><button class="tg-btn tg-btn--sm" id="tkrr" type="button" style="margin-bottom:var(--space-3)">再讀一次</button>`;ta.disabled=false;$('#tkrr').onclick=doRead})};
  if(!R){if(can)doRead();else rd.innerHTML='<p class="mute">要在 Claude 裡開啟，Claude 才能讀出這張圖的題目和答案</p>'}
- else{const hid=!!TALK.hide,exL=tkExL(R),exArt=!!(tkArt(p,'ex')||tkExBox(R));
+ else{const hid=!!TALK.hide,exL=tkExL(R),pic=tkPic(p),exArt=pic&&!!(tkArt(p,'ex')||tkExBox(R));
   rd.innerHTML=`${R.pattern.j?`<div class="tkpat"><b lang="ja">${esc(R.pattern.j)}</b><span>${esc(R.pattern.z)}</span></div>`:''}
 ${R.intro?`<p class="tkintro" lang="ja">${esc(R.intro)}</p>`:''}
-${exL.length?`<div class="tkexb"><span class="cat">例</span><div class="tkexc"><div class="tklines">${exL.map(lineRow).join('')}</div></div></div>`:''}
-<div class="tkqb"><span class="cat">${esc(q.no)}</span>${q.text&&q.text.length?`<div class="tklines tkqt">${q.text.map(lineRow).join('')}</div>`:q.desc&&!/^文字題/.test(q.desc)?`<p class="tkscene">${esc(q.desc)}</p>`:''}</div>
+${exL.length?`<div class="tkexb"><span class="cat">例</span><div class="tkexc">${exArt?'<div class="tkart tkart--s" id="tkexart"></div>':''}<div class="tklines">${exL.map(lineRow).join('')}</div></div></div>`:''}
+${pic&&(tkArt(p,qi)||tkArtBox(p,qi))?`<div class="tkqart"><div class="tkart" id="tkqart"></div></div>`:''}<div class="tkqb">${q.text&&q.text[0]&&/^\s*([①-⑳]|\d+[)）])/.test(q.text[0])?'':`<span class="cat">${esc(q.no)}</span>`}${q.text&&q.text.length?`<div class="tklines tkqt">${q.text.map(lineRow).join('')}</div>`:q.desc&&!/^文字題/.test(q.desc)?`<p class="tkscene">${esc(q.desc)}</p>`:''}</div>
 <p class="tkq">${esc(q.ask||'用日文說說看')}</p>
 <div class="tkh"><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkhint" type="button" aria-expanded="${!hid}">提示</button><button class="tg-btn tg-btn--sm tg-btn--outline" id="tkpeek" type="button" aria-expanded="false">答案</button></div>
 <div id="tkhelp"${hid?' hidden':''}>${q.hints.length?`<div class="tkchips">${q.hints.map(h=>`<button class="tkchip" type="button" data-s="${esc(h.k||h.j)}"><b lang="ja">${esc(h.j)}</b>${h.k&&h.k!==h.j?`<small lang="ja">${esc(h.k)}</small>`:''}</button>`).join('')}</div>`:''}</div>
