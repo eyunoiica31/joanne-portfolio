@@ -2723,7 +2723,7 @@ ${done?'':`<div class="snbank" lang="ja">${bank.map(x=>`<button class="cpopt snt
      done=ok?sentCard(w,'ok'):sentCard(w,'no');draw()}};
    draw();return}
   if(it.t==='mk'){const here=()=>SN.cur===set.id&&D.q[D.i]===it&&location.hash==='#snt';
-   stage(`<div class="snc snq snword"><b class="snbig" lang="ja">${esc(w.j)}</b>${w.r!==w.j?`<span class="snr" lang="ja">${esc(w.r)}</span>`:''}<p class="snz">${esc(w.z)}</p><div class="snrow">${play(snSay(w.r))}</div></div><textarea class="sntx" id="snt" lang="ja" rows="3" placeholder="用這個寫出整句日文" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="你造的句子"></textarea><div id="snres"></div>`,
+   stage(`<div class="snc snq snword"><b class="snbig" lang="ja">${esc(w.j)}</b>${w.r!==w.j?`<span class="snr" lang="ja">${esc(w.r)}</span>`:''}<div class="snrow">${play(snSay(w.r))}</div></div><textarea class="sntx" id="snt" lang="ja" rows="3" placeholder="用這個寫出整句日文" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="你造的句子"></textarea><div id="snres"></div>`,
     `<button class="tg-btn tg-btn--outline" id="snidk" type="button">看例句</button><button class="tg-btn" id="snk" type="button" style="margin-left:auto" disabled>批改</button>`);
    const ta=$('#snt'),k=$('#snk'),res=$('#snres'),bar=()=>main.querySelector('.hwrow');ta.oninput=()=>{k.disabled=!ta.value.trim()};
    const wireSay=()=>res.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,b.dataset.slow?.6:undefined));
