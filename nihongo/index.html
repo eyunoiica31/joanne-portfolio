@@ -1132,6 +1132,8 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .tkscene{margin:0;flex:1;font:var(--type-body);color:var(--ink)}
 .tkqb .tkqt{padding:0;background:none;border-radius:0}
 .tkqart{margin-bottom:var(--space-3)}
+.snexl{margin:var(--space-4) 0 var(--space-2)}
+.stage.sn .tkr{margin-top:var(--space-3)}
 </style>
 </head>
 <body>
@@ -2648,9 +2650,9 @@ const SN_I={
  f10:{g:'f3',s:'{母|はは}の{話|はなし}では、 {私|わたし}は よく {泣|な}いたそうです。',sz:'聽媽媽說，我以前很常哭。'},
  f11:{g:'f3',s:'ニュースによれば、 {明日|あした}は {雨|あめ}だそうです。',sz:'根據新聞，聽說明天會下雨。'}};
 const SN_G={g1:'常用說法',g2:'形容人和事物',g3:'心情',g4:'比較',g5:'連接詞',g6:'填空句的單字',f1:'介紹作品',f2:'比較和喜好',f3:'聽說'};
-const SN_T={w:'單字',s:'句子'},SN_IC={w:'字',s:'文'};
-const SN_SETS=[...['g1','g2','g3','g4','g5','g6'].map(g=>({id:'w-'+g,t:'w',g})),...['g1','g2','g3','g4','g5','f1','f2','f3'].map(g=>({id:'s-'+g,t:'s',g}))];
-const snKeys=set=>Object.keys(SN_I).filter(k=>SN_I[k].g===set.g&&(set.t==='w'?SN_I[k].j:SN_I[k].s));
+const SN_T={w:'單字',s:'句子',m:'造句'},SN_IC={w:'字',s:'文',m:'造'};
+const SN_SETS=[...['g1','g2','g3','g4','g5','g6'].map(g=>({id:'w-'+g,t:'w',g})),...['g1','g2','g3','g4','g5','f1','f2','f3'].map(g=>({id:'s-'+g,t:'s',g})),...['g1','g2','g3','g4','g5','g6'].map(g=>({id:'m-'+g,t:'m',g}))];
+const snKeys=set=>Object.keys(SN_I).filter(k=>SN_I[k].g===set.g&&(set.t!=='s'?SN_I[k].j:SN_I[k].s));
 const SN={cur:null,type:null};
 /* 句子工具 */
 const snRuby=s=>esc(s).replace(/ +/g,'').replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>').replace(/_/g,' ');
@@ -2670,17 +2672,18 @@ const snDiff=(inp,s)=>{const src=[...String(inp||'')].map(o=>({o,c:snN(o)}));con
 
 function snt(){if(SN.cur)return sntPractice();
  const R=S.snt||{};
- if(!SN.type){render(`${hdr('背句子')}<div class="lcards stag">${['w','s'].map(t=>{const ss=SN_SETS.filter(x=>x.t===t),ok=ss.filter(x=>R[x.id]&&R[x.id].best===R[x.id].tot).length;
+ if(!SN.type){render(`${hdr('背句子')}<div class="lcards stag">${['w','s','m'].map(t=>{const ss=SN_SETS.filter(x=>x.t===t),ok=ss.filter(x=>R[x.id]&&R[x.id].best===R[x.id].tot).length;
    return lcard({c:MODE.snt,ic:SN_IC[t],ja:1,t:SN_T[t],tag:`${ok}/${ss.length}`,attr:` data-t="${t}"`,cls:'sntype'})}).join('')}</div>`);
   main.querySelectorAll('.sntype').forEach(x=>x.onclick=()=>{SN.type=x.dataset.t;snt();scrollTo(0,0)});return}
  const t=SN.type,ss=SN_SETS.filter(x=>x.t===t);
  render(`<div class="lhead"><button class="tg-disc circ" id="snbk" type="button" aria-label="回背句子">${CLOSE}</button></div>${hdr(SN_T[t])}<div class="lcards stag">${ss.map(x=>{const r=R[x.id],d=S.snd&&S.snd[x.id],full=r&&r.best===r.tot,n=snKeys(x).length;
-   return lcard({c:MODE.snt,ic:full?CHK:SN_IC[t],ja:1,t:SN_G[x.g],lab:d?'做到一半':'',tag:r?`${r.last}/${r.tot}`:`${n} ${t==='w'?'個':'句'}`,attr:` data-id="${x.id}"`,cls:'snth'+(full?' done':'')})}).join('')}</div>`);
+   return lcard({c:MODE.snt,ic:full?CHK:SN_IC[t],ja:1,t:SN_G[x.g],lab:d?'做到一半':'',tag:r?`${r.last}/${r.tot}`:`${n} ${t==='s'?'句':'個'}`,attr:` data-id="${x.id}"`,cls:'snth'+(full?' done':'')})}).join('')}</div>`);
  $('#snbk').onclick=()=>{SN.type=null;snt();scrollTo(0,0)};
  main.querySelectorAll('.snth').forEach(x=>x.onclick=()=>{SN.cur=x.dataset.id;sntPractice()})}
 
 function snQueue(set){const ks=shuffle(snKeys(set)),q=[];
  if(set.t==='w'){ks.forEach(k=>q.push({t:'wi',k},{t:'jz',k}));shuffle(ks).forEach(k=>q.push({t:'zj',k}))}
+ else if(set.t==='m')ks.forEach(k=>q.push({t:'mk',k}));
  else{ks.forEach(k=>q.push({t:'si',k},{t:'so',k}));shuffle(ks).forEach(k=>q.push({t:'st',k}))}
  return q}
 
@@ -2719,6 +2722,39 @@ ${done?'':`<div class="snbank" lang="ja">${bank.map(x=>`<button class="cpopt snt
     $('#snk').onclick=()=>{const ok=put.map(x=>tiles[x]).join(' ')===tiles.join(' ');grade(it,ok);speak(snPlain(w.s));
      done=ok?sentCard(w,'ok'):sentCard(w,'no');draw()}};
    draw();return}
+  if(it.t==='mk'){const here=()=>SN.cur===set.id&&D.q[D.i]===it&&location.hash==='#snt';
+   stage(`<div class="snc snq snword"><b class="snbig" lang="ja">${esc(w.j)}</b>${w.r!==w.j?`<span class="snr" lang="ja">${esc(w.r)}</span>`:''}<p class="snz">${esc(w.z)}</p><div class="snrow">${play(snSay(w.r))}</div></div><textarea class="sntx" id="snt" lang="ja" rows="3" placeholder="用這個寫出整句日文" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="你造的句子"></textarea><div id="snres"></div>`,
+    `<button class="tg-btn tg-btn--outline" id="snidk" type="button">看例句</button><button class="tg-btn" id="snk" type="button" style="margin-left:auto" disabled>批改</button>`);
+   const ta=$('#snt'),k=$('#snk'),res=$('#snres'),bar=()=>main.querySelector('.hwrow');ta.oninput=()=>{k.disabled=!ta.value.trim()};
+   const wireSay=()=>res.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,b.dataset.slow?.6:undefined));
+   const ex=`<p class="tg-label snexl">例句</p>${sentCard(w)}`;
+   const done=ok=>{grade(it,ok);bar().innerHTML=`<button class="tg-btn" id="snn" type="button" style="margin-left:auto">繼續</button>`;$('#snn').onclick=next};
+   $('#snidk').onclick=()=>{ta.disabled=true;res.innerHTML=ex;wireSay();done(false)};
+   k.onclick=async()=>{const v=ta.value.trim();if(!v)return;ta.disabled=true;
+    if(!AI){res.innerHTML=ex;wireSay();bar().innerHTML=`<button class="tg-btn tg-btn--outline" id="snno" type="button">還不太對</button><button class="tg-btn" id="snok" type="button" style="margin-left:auto">寫對了</button>`;
+     $('#snno').onclick=()=>done(false);$('#snok').onclick=()=>{done(true);next()};return}
+    k.disabled=true;k.textContent='批改中…';$('#snidk').disabled=true;
+    try{const r=await AI.json(`這是日文寫作考試「用指定的單字或句型造句」的練習。學習者是日文初級（約 N4）的台灣學生。
+指定要用：「${w.j}」（${w.z}）
+參考例句：${snPlain(w.s)}（${w.sz}）
+學習者寫的句子：「${v.slice(0,300)}」
+
+判斷標準：有用到指定的單字或句型（可以活用、變化形），文法、助詞、用字都對，意思通順，就算對（level=ok），內容不用和例句一樣。有用到但有小錯（助詞、活用、用字），算 almost。沒有用到指定的單字或句型、意思不通、或錯很多，算 retry。漢字或假名寫法都算對。
+只回 JSON 物件：{"level":"ok、almost 或 retry","summary":"一句繁體中文總評","marks":[{"t":"學習者原句的一段","fix":"這段錯了才加這個欄位：要改成什麼"}],"fixed":"把學習者的句子改對，盡量保留他的意思和說法；完全正確就照抄","zh":"改對後句子的繁體中文意思","points":[{"t":"助詞、文法、用字、句型其中一類","m":"繁體中文說明錯在哪、為什麼"}]}
+marks 依序串起來要等於學習者的原句；漏掉的字用 {"t":"","fix":"要補的字"}，多出來的字用 {"t":"多的字","fix":""}。完全正確時 marks 只放一段整句，points 給空陣列。`);
+     if(!here())return;
+     const lv=['ok','almost','retry'].includes(r&&r.level)?r.level:'almost',pts=(Array.isArray(r&&r.points)?r.points:[]).slice(0,5);
+     const mk=(Array.isArray(r&&r.marks)?r.marks:[]).slice(0,30).filter(m=>m&&(m.t||m.fix));
+     const said=mk.length?mk.map(m=>{const t=tkS(m.t,200),f=m.fix==null?null:tkS(m.fix,200);return f!==null&&f!==t?`${t?`<del>${esc(t)}</del>`:''}${f?`<ins>${esc(f)}</ins>`:''}`:esc(t)}).join(''):esc(v);
+     const fixed=tkS(r&&r.fixed,300),zh=tkS(r&&r.zh,200),L={ok:['寫對了','var(--line-green)'],almost:['差一點','var(--line-yellow)'],retry:['再試一次','var(--line-red)']}[lv];
+     ta.classList.add(lv==='ok'?'ok':'no');
+     res.innerHTML=`<div class="tkr"><div class="tkv" style="--line-c:${L[1]}"><b>${L[0]}</b></div>${r.summary?`<p class="tks">${esc(tkS(r.summary,160))}</p>`:''}
+<div class="tkf tksaid"><div><small>你寫的</small><p lang="ja" class="tkmk">${said}</p></div></div>
+${pts.length?`<ul class="tkp">${pts.map(x=>`<li><span class="cat">${esc(tkS(x&&x.t,10)||'說明')}</span>${esc(tkS(x&&x.m,200))}</li>`).join('')}</ul>`:''}
+${fixed?`<div class="snc${lv==='ok'?' ok':''}"><p class="snj" lang="ja">${esc(fixed)}</p><div class="snrow">${play(fixed)}${zh?`<p class="snz">${esc(zh)}</p>`:''}</div></div>`:''}</div>${ex}`;
+     wireSay();done(lv==='ok')}
+    catch(e){if(!here())return;ta.disabled=false;k.disabled=false;k.textContent='批改';$('#snidk').disabled=false;res.innerHTML=`<p class="mute">${tkErr(e)}</p>`}};
+   setTimeout(()=>ta.focus({preventScroll:true}),200);return}
   if(it.t==='st'){stage(`<div class="snc snq"><b class="snzq">${esc(w.sz)}</b></div><textarea class="sntx" id="snt" lang="ja" rows="3" placeholder="用日文寫出整句" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="整句日文"></textarea><div id="snres"></div>`,
     `<button class="tg-btn tg-btn--outline" id="snidk" type="button">不知道</button><button class="tg-btn" id="snk" type="button" style="margin-left:auto" disabled>確認</button>`);
    const ta=$('#snt'),k=$('#snk');ta.oninput=()=>{k.disabled=!ta.value.trim()};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!k.disabled)k.click()}};
@@ -2730,7 +2766,7 @@ ${done?'':`<div class="snbank" lang="ja">${bank.map(x=>`<button class="cpopt snt
    setTimeout(()=>ta.focus({preventScroll:true}),200);return}};
  const finish=()=>{const tot=D.tot||1,ok=D.ok,miss=D.miss.slice();delete S.snd[set.id];
   S.snt=S.snt||{};const prev=S.snt[set.id];S.snt[set.id]={last:ok,tot,best:Math.max(ok,prev&&prev.best||0),ts:Date.now()};save();
-  stage(`<div class="cpsum snsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了':'下面是答錯的'}</span></div>${miss.map(k=>{const w=SN_I[k];return set.t==='w'?`<div class="snc snmiss"><b lang="ja">${esc(w.j)}</b>${w.r!==w.j?`<span class="snr" lang="ja">${esc(w.r)}</span>`:''}<p class="snz">${esc(w.z)}</p></div>`:sentCard(w)}).join('')}`,
+  stage(`<div class="cpsum snsum${ok===tot?' full':''}"><b class="num">${ok}/${tot}</b><span>${ok===tot?'全部答對了':'下面是答錯的'}</span></div>${miss.map(k=>{const w=SN_I[k];return set.t!=='s'?`<div class="snc snmiss"><b lang="ja">${esc(w.j)}</b>${w.r!==w.j?`<span class="snr" lang="ja">${esc(w.r)}</span>`:''}<p class="snz">${esc(w.z)}</p></div>`:sentCard(w)}).join('')}`,
    `<button class="tg-btn tg-btn--outline" id="snre" type="button">再做一次</button><button class="tg-btn" id="snend" type="button" style="margin-left:auto">完成</button>`);
   $('#snre').onclick=()=>{SN.cur=set.id;sntPractice();scrollTo(0,0)};$('#snend').onclick=()=>{SN.cur=null;snt()}};
  step()}
